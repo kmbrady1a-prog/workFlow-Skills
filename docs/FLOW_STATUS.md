@@ -7,7 +7,7 @@
 - **hasRiskSurface**: `false`
 - **hasSpecs**: `true`
 - **hasGit**: `true`
-- **lastDetected**: `2026-12-17T23:39:06Z`
+- **lastDetected**: `2026-12-19T21:05:28Z`
 
 ### User Overrides
 *(None)*
@@ -17,8 +17,8 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `SEC` | `ReleaseBlocker` | `false` | `—` | `—` | `—` | `—` | `0` | `0` | `—` | `Not applicable (no auth/DB/API/payments/deploy risk surface)` |
 | `QA` | `ReleaseBlocker` | `N/A` | `—` | `—` | `—` | `—` | `0` | `0` | `—` | `Never run` |
-| `MAP` | `ReleaseBlocker` | `N/A` | `—` | `M3` | `2026-12-18T03:07:16Z` | `86bb158` | `0` | `0` | `docs/PROJECT_MAP.md, GEMINI.md, scripts/save-guard.sh, scripts/validate-suite.ps1` | `Mode 3 clean (0 blockers); dirty spec edits pending commit` |
-| `REF` | `MilestoneTracked` | `N/A` | `—` | `—` | `—` | `—` | `0` | `2` | `—` | `Never run (2026-12-14 audit-history entry was Mode 1 only)` |
+| `MAP` | `ReleaseBlocker` | `N/A` | `—` | `M3` | `2026-12-19T21:05:28Z` | `168711f` | `0` | `0` | `docs/PROJECT_MAP.md, GEMINI.md, scripts/save-guard.sh, scripts/check-cheat.sh, scripts/validate-suite.ps1` | `Mode 3 clean (0 blockers); save-guard.sh + check-cheat.sh + 12-plugin parity green` |
+| `REF` | `MilestoneTracked` | `N/A` | `—` | `—` | `—` | `—` | `0` | `3` | `—` | `Never run (2026-12-14 audit-history entry was Mode 1 only)` |
 | `SPEC` | `MilestoneTracked` | `N/A` | `—` | `M2` | `2026-12-18T01:29:00Z` | `d481410` | `0` | `0` | `docs/specs/deep-dive-series-requirements.md, docs/deep-dive*, docs/research/*, scripts/*deep-dive*, scripts/save-guard.sh` | `Mode 2 clean: 16/16 Implemented, 0 Floor violations, 3 Built-But-Unspecified extras` |
 
 ## Waivers & Milestone Snooze
@@ -34,3 +34,4 @@
 - `2026-12-17`: `/flow-project-map` Mode 3 Health Check passed at `d481410` (`0` blockers, `98/200` map lines, `43/43` watched files mapped, `save-guard.sh` green); synced `deep-dive-series-requirements.md` (`v1.2`) and `BACKLOG.md` (uncommitted edits pending commit).
 - `2026-12-17`: Shipped `PLAN-REQ-10`, `PLAN-REQ-11`, and `REQ-22` (3-tier sizing ladder, auto-batching, Light Cycle, Skip-Spec off-ramp) via `/flow-plan`; incremented `REF` `Slices Since Pass` to `2`.
 - `2026-12-18`: `/flow-project-map` Mode 3 Health Check passed at `86bb158` (`0` blockers, `98/200` map lines, `43/43` watched files mapped, `save-guard.sh` green, 12-plugin parity clean); `flow-plan-requirements.md` (`v1.7`) and `flow-discuss-design-requirements.md` (`v1.9`) have uncommitted edits pending commit.
+- `2026-12-19`: `/flow-project-map` Mode 3 Health Check passed at `168711f` (`0` blockers, `101/200` map lines, `134` case-exact paths, `44/44` watched files mapped, `save-guard.sh` + `check-cheat.sh` + 12-plugin parity green); incremented `REF` `Slices Since Pass` to `3` for `CHEAT-REQ-01`..`05` (`168711f`); unstaged `[x]` sync in `docs/specs/flow-cheat-scan-requirements.md` pending commit.

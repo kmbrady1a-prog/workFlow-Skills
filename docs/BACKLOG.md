@@ -7,9 +7,9 @@
 | :--- | :--- | :--- |
 | `SEC` | `Not applicable` | Static showcase & Markdown skill repo (`hasRiskSurface = false`) |
 | `QA` | `Never run` | Run `/flow-qa` Mode 1 or Mode 2 on showcase UI pages (`docs/*.html`) |
-| `MAP` | `Needs re-check` | Mode 3 passed at `86bb158` (`0` blockers), but working tree has uncommitted spec/backlog/status edits — commit clean and re-verify |
-| `REF` | `Never run` | Advisory (`MilestoneTracked`, `2` slices since baseline): run `/flow-refactor-audit` Mode 2 or Mode 3 when ready |
-| `SPEC` | `Needs re-check` | Mode 2 passed at `d481410` on `deep-dive-series-requirements.md`, but `flow-plan-requirements.md` (`v1.7`) & `flow-discuss-design-requirements.md` (`v1.9`) changed since pass |
+| `MAP` | `Ready` | Mode 3 passed at `168711f` (`0` blockers, `101/200` map lines, `44/44` watched files, `save-guard.sh` + `check-cheat.sh` + 12-plugin parity green) |
+| `REF` | `Never run` | Advisory (`MilestoneTracked`, `3` slices since baseline): run `/flow-refactor-audit` Mode 2 or Mode 3 when ready |
+| `SPEC` | `Needs re-check` | Mode 2 passed at `d481410` on `deep-dive-series-requirements.md`, but `flow-cheat-scan-requirements.md` (new, unstaged `[x]` sync), `flow-plan-requirements.md`, & `flow-discuss-design-requirements.md` changed since pass |
 
 ## ① Urgent & Overdue *(Failed/stale SEC items, overdue review dates, or unconfirmed ready version)*
 *(None)*
@@ -29,6 +29,7 @@
 *(None)*
 
 ## ⑥ Later *(Open `Later` spec slices)*
+- [`CHEAT` (`Later`)](docs/specs/flow-cheat-scan-requirements.md) — Sync GitHub Pages showcase JS (`docs/data.js`, relevant deep-dive parts) and re-render 4K flowchart PNGs (`docs/charts/*.html` -> `docs/*.png`) if desired during a future doc refresh
 - [`DDS` (`Later`)](docs/specs/deep-dive-series-requirements.md) — Periodic refresh of Stage-1 research dossiers as new 2027+ empirical AI-engineering studies emerge
 - [`MECH` (`Later`)](docs/specs/flow-mechanical-guardrails-requirements.md) — Evaluate optional stack-specific CI templates (e.g., GitHub Actions reusable workflow snippets) if real demand emerges
 - [`ENH` (`Later`)](docs/specs/flow-suite-enhancements-requirements.md) — Revisit deferred Parking Lot items (Git worktrees/branch finish, session transcript forensics, tactical debugging playbooks) only if real workflow pain emerges
