@@ -1,6 +1,6 @@
 # Flow Spec Check (`/flow-spec-check`)
 
-An Antigravity plugin for **zero-history Goldfish spec stress-testing**, **spec-vs-code drift, Floor & Test-Quality checking**, and **high-stakes Doubt diff verification**—paired with an always-on global `AGENTS.md` rule and two on-demand `model_decision` topic rules (`test-quality.md`, `receiving-code-review.md`).
+An Antigravity plugin for **zero-history Goldfish spec stress-testing**, **spec-vs-code drift, Floor & Test-Quality checking**, and **high-stakes Doubt diff verification**—paired with an always-on global `AGENTS.md` rule and three on-demand `model_decision` topic rules (`test-quality.md`, `receiving-code-review.md`, `reliability-loop.md`).
 
 ## Operating Modes
 
@@ -13,7 +13,7 @@ An Antigravity plugin for **zero-history Goldfish spec stress-testing**, **spec-
 ## Always-On Rule & Topic Overlays (`rules/`)
 
 - **Always-On (`rules/AGENTS.md`, `<= 10` lines, no YAML frontmatter)**:
-  - **Execution Floor Guard, Evidence-Before-Done & Prove-It / Thin Slices**: Blocks unapproved suppressions (`@ts-ignore`, `eslint-disable`, `// ignore:`, `# noqa`), skipped/deleted tests, weakened assertions, empty `catch` blocks, and production `TODO` stubs; requires observed CLI evidence and failing-test-first bug reproduction.
+  - **Execution Floor Guard, Evidence-Before-Done & Prove-It / Thin Slices**: Blocks unapproved suppressions (`@ts-ignore`, `eslint-disable`, `// ignore:`, `# noqa`), skipped/deleted tests, weakened assertions, empty `catch` blocks, production `TODO` stubs, and `--no-verify` / `FLOW_ALLOW_CHEAT=1` bypasses (paired with deterministic `scripts/check-cheat.sh` in `save-guard.sh`); requires observed CLI evidence and failing-test-first bug reproduction.
   - **Test Quality (`"Name the Break"`)**: Requires concrete regression intent and hand-derived expectations (pointing to `test-quality.md`).
   - **Technical Rigor & Clarify-First**: Bans performative agreement (*"You're absolutely right!"*), requires codebase verification (or explicit unverifiability), single-pass evidence-backed pushback + override respect, batched multi-item clarification before editing, and `receiving-code-review.md`.
 - **On-Demand Topic Rules (`trigger: model_decision`)**:
@@ -30,7 +30,8 @@ flow-spec-check/
 ├── rules/
 │   ├── AGENTS.md                                   # Always-on Floor Guard, Test Quality & Technical Rigor (<= 10 lines)
 │   ├── test-quality.md                             # model_decision rule: "Name the Break" & Allowed Boundaries
-│   └── receiving-code-review.md                    # model_decision rule: codebase check, YAGNI grep & clarify-first
+│   ├── receiving-code-review.md                    # model_decision rule: codebase check, YAGNI grep & clarify-first
+│   └── reliability-loop.md                         # model_decision rule: save guard, cheat scan, snapshots & safety recipes
 └── skills/
     └── flow-spec-check/
         ├── SKILL.md                                # 3-mode verification & review workflow

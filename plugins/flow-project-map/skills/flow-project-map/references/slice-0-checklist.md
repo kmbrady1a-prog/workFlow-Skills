@@ -1,6 +1,6 @@
 # Slice #0: Stack-Specific How-To Notes (`flow-project-map`)
 
-For the canonical **Slice #0** checklist items (Universal Core and UI-only items—omit UI items for CLI, backend, or library repos), load `plugins/flow-refactor-audit/rules/day-0-greenfield.md`. Completing Slice #0 via `/flow-plan` (which auto-bundles missing items as **Phase 0** inside Cycle 1 on brand-new repos, or via built-in `/plan`) before Feature #1 ensures future AI sessions follow clean patterns instead of prototype shortcuts. See [mechanical-checks.md](mechanical-checks.md) for deterministic map-freshness, boundary-check, and local save-guard (`scripts/save-guard.sh`) installation recipes.
+For the canonical **Slice #0** checklist items (Universal Core and UI-only items—omit UI items for CLI, backend, or library repos), load `plugins/flow-refactor-audit/rules/day-0-greenfield.md`. Completing Slice #0 via `/flow-plan` (which auto-bundles missing items as **Phase 0** inside Cycle 1 on brand-new repos, or via built-in `/plan`) before Feature #1 ensures future AI sessions follow clean patterns instead of prototype shortcuts. See [mechanical-checks.md](mechanical-checks.md) for deterministic map-freshness, boundary-check, and local save-guard (`scripts/save-guard.sh` + `scripts/check-cheat.sh`) installation recipes.
 
 ---
 
