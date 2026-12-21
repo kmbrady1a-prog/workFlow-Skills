@@ -314,11 +314,11 @@ Antigravity re-sends your active prefix (system prompt, enabled MCP tools, `alwa
 2. **Keep Long Chats Clean & Cache-Warm**: Reference exact targets with `@file` or `Ctrl+L` (`Cmd+L` on macOS) instead of letting the agent search blindly (`docs/PROJECT_MAP.md` automates this across sessions). Use `/btw <question>` for side questions that shouldn't pollute main history, and **Hover → Undo to this point** when a branch goes wrong instead of arguing over bad turns.
 3. **Compact Deliberately at Milestones**: Turn off automatic compaction surprises when working in CLI and trigger `/compact` explicitly at natural handoffs (after exporting a spec in `/flow-discuss-design`, saving a resolution in `/flow-research-resolve`, or between `/flow-refactor-audit` phases)—e.g.:
    `/compact keep the key decisions, modified file paths, and failing tests, then do the next step`
-4. **Avoid Manual Mid-Chat Model Switches**: Switching models manually mid-conversation invalidates your prompt cache prefix and re-ingests the whole history at full cost. Select **Orchestrator** at the start of complex tasks when you want a frontier planner paired with a fast executor.
+4. **Avoid Manual Mid-Chat Model Switches (Route at Turn 1 or Fresh Chat)**: Switching models manually mid-conversation invalidates your prompt cache prefix and re-ingests the whole history at full cost. Right-size at **Turn 1** or in a **fresh chat** instead: `Low`/`Medium` for routine `/flow-debug` fixes and Light Cycles, `High` effort or **Orchestrator** for Risk-Zone Standard Cycles and security/deep audits, and `/swarm` for 4+ independent parallel slices or modules.
 5. **Keep `GEMINI.md` & `always_on` Rules Lean**: Store project screen/module lookup tables in `docs/PROJECT_MAP.md` (loaded on demand), keep `GEMINI.md` under ~120 lines, keep plugin `rules/AGENTS.md` to compact universal invariants, and place topic/stack rules in `rules/<topic>.md` with `trigger: model_decision` or `trigger: glob`.
 
 ### Plugin & MCP Hygiene Guide (Toggle Between Chats Only)
-Toggling plugins or MCP servers *mid-chat* breaks prompt caching—adjust them **between** conversations under **Customizations → Installed** (or `config.json` / `agy plugin enable|disable`):
+Toggling plugins or MCP servers *mid-chat* breaks prompt caching—adjust them **between** conversations under **Customizations → Installed** (or `config.json` / `agy plugin enable|disable`). Watch for **idle raw MCP tool-schema bloat**: leaving 4–5 unused MCP servers enabled can silently burn 10k–15k+ input tokens on every turn before any skill even runs; audit with `/context` and disable unused MCPs per workspace:
 
 | Category | Installed Plugins | Guidance |
 | :--- | :--- | :--- |

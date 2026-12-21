@@ -29,7 +29,7 @@ Run a systematic, multi-lens health audit and safe refactoring workflow across a
    - Inspect manifests (`pubspec.yaml`, `package.json`, `pyproject.toml`, `requirements.txt`, `*.csproj`/`*.sln`, `Cargo.toml`, `go.mod`, `firebase.json`, `firestore.rules`, `supabase/`, `prisma/`, `dataconnect/`, SQL migrations) for language, storage, and build/lint/test commands.
    - Auto-load overlays: **Flutter/Dart/Android/Wear OS** (`pubspec.yaml`, `android/`) → [flutter-android-lenses.md](references/flutter-android-lenses.md); **Web/React/JS/TS/Firebase/Firestore** (`package.json`, `firebase.json`, `firestore.rules`) → [web-firestore-lenses.md](references/web-firestore-lenses.md).
    - **Multi-Package Workspaces**: Scan shared core packages alongside consuming apps and sequence fixes `shared_core -> apps`.
-3. **Determine Audit Mode** (from prompt, or `ask_question` if ambiguous):
+3. **Determine Audit Mode** (from prompt, or `ask_question` if ambiguous; Turn-1 tip: High effort for Mode 3, `/swarm` for 4+ parallel modules, never mid-chat):
    - **Mode 1 — Module Lock-In** *(5-min hardening)*: Single just-prototyped feature, `SCR-xxx` screen, or uncommitted/latest diff + immediate dependencies.
    - **Mode 2 — Pit-Stop Audit** *(every ~4–5 features or pivot)*: Files across last ~5–15 commits + shared front doors, state controllers, security/data boundaries.
    - **Mode 3 — Deep Overhaul Audit**: Exhaustive sweep across all screens, state, shared capabilities, repositories, backend functions, schemas/rules, and release config.

@@ -10,7 +10,7 @@ description: >-
 Fast-start, read-only-first bug triage and minimal verified fixes. **Never** edit workspace files before explicit user confirmation. If any `ready-*` tag is unconfirmed, note `"never confirmed live; say *it's live* if it went out"` (`reliability-loop.md` § Release tags).
 
 ## 1. Startup Routing & Strict Read Budget (Read-Only Turn 1)
-Cap initial triage to **<= 4 targeted reads/greps** (`SKILL.md` excluded; `docs/PROJECT_MAP.md` in Path B counts as 1; **ban** recursive dir listings and unprompted `README.md` / `docs/specs/` reads):
+Cap initial triage to **<= 4 targeted reads/greps** (`SKILL.md` excluded; `docs/PROJECT_MAP.md` in Path B = 1; check `docs/lessons.md` if present for known dead ends; **ban** dir listings & unprompted `README.md`/`docs/specs/` reads):
 
 - **Path A — Anchor-First** *(errors, stack traces, build/lint failures, failing tests)*:
   1. Open the cited `file:line` or grep the exact error, symbol, or test (skip `README.md`, `docs/specs/`, `docs/PROJECT_MAP.md` on turn 1).
@@ -56,4 +56,4 @@ After explicit `Apply fix`, first follow `reliability-loop.md` § Checkpoint rec
    - If the diff hits `reliability-loop.md` § Risk zones (path or keywords), auto-run embedded `/flow-spec-check` Mode 3 (`inherit`+ tier; diff + contract + attacker checklist) and list any `Valid + Actionable` findings concisely in the summary (no extra card; withhold checkpoint save until fixed or accepted as `Valid Trade-Off`).
    - **Lessons (`reliability-loop.md` § Lesson card)**: For an **escaped bug** (existed in last working checkpoint/live version, or user-reported), draft a 1-line lesson and show the `"Save lesson?"` card writing to `docs/lessons.md` (flag `liveUsers: true` if it reached live users; `+ "say *add rule*"` tip on 2nd match of `category` and `escapedPast`). For a **same-session bug** (introduced and fixed before a checkpoint here), show only a 1-line `"say *save lesson*"` tip (no card).
    - **Next Steps**: Re-verify the fixed flow (or continue with **`/flow-research-resolve`** if escalated), and say *save checkpoint* to save your fix (without Git, include `reliability-loop.md` § Checkpoint recipe no-Git lines).
-   - **Session Hygiene**: *Tip: stay in this warm chat for a follow-up error in the same files, or start a fresh chat for an unrelated bug.*
+   - **Session Hygiene**: *Stay warm for same-file follow-ups, or start a fresh chat (Low/Med effort for routine bugs; never switch models mid-chat).*

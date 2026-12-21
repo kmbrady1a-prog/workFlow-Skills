@@ -84,7 +84,7 @@ Keep existing maps accurate, lean, and ghost-free without touching source code o
 4. **Size Budget & Always-On Audit**:
    - Check line and byte counts: `GEMINI.md` <= ~120 lines (flag oversized `GEMINI.md` > ~120 lines or > ~6 KB carrying screen/module tables that belong on-demand in `docs/PROJECT_MAP.md`); `docs/PROJECT_MAP.md` (and each linked sub-map) <= ~200 lines.
    - Collapse verbose descriptions into crisp 1-line rows, remove duplicate entries, and strip any appended changelog/history prose.
-   - Remind the user they can run `/context` and `/usage` (CLI) to inspect live always-on rule/tool token overhead.
+   - Remind user to run `/context` and `/usage` (CLI) to audit always-on rules and idle raw MCP tool schemas (toggle unused MCPs off between chats).
 5. **Report Summary**: Quote the map-check output and summarize fixed paths, newly mapped items, trimmed lines, save-guard status, `docs/BACKLOG.md` refresh, plain-language readiness table (`Ready` / `Needs re-check` / `Never run` / `Blocked`), and clickable links, then close below.
 
 ---

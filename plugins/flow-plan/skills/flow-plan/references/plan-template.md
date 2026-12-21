@@ -164,5 +164,5 @@ When zero-spec mode selects `Capture Quick Outline (docs/specs/<slug>-requiremen
 ### Standardized `Next Steps` & Session Hygiene Footer
 ```markdown
 **Next Steps**: <Logical follow-up: e.g., run `/flow-plan` for Slice 2, `/flow-qa` to verify live journeys, `/flow-refactor-audit` Mode 1 Lock-In, or `/flow-project-map` to initialize the Context Kit.>
-**Session Hygiene**: Stay in this warm chat for direct follow-up tweaks in the same files, or run `/compact keep shipped files, decisions, and open shortcuts` / start a fresh chat *(referencing `@<active-spec-or-resolution-path>` when a spec/resolution exists)*.
+**Session Hygiene**: Stay in this warm chat for direct follow-up tweaks in the same files, or run `/compact keep shipped files, decisions, and open shortcuts` / start a fresh chat *(referencing `@<active-spec-or-resolution-path>` when a spec/resolution exists; match next-chat effort/mode cache-safely at Turn 1 or fresh chat — Low/Med for Light Cycles, High/Orchestrator for Risk Zones, `/swarm` for 4+ parallel slices; never switch models mid-chat)*.
 ```

@@ -26,7 +26,7 @@ Run an attacker-mindset threat model or red-team security audit across designs, 
 
 1. **Routing & History**: Check `docs/PROJECT_MAP.md` (`SCR-xxx`, Front Doors, functions, specs), `GEMINI.md`, and `<workspace>/docs/security-history.md` (if present).
 2. **Detect Stack & Load Overlays**: Inspect manifests (`package.json`, `firebase.json`, `firestore.rules`, `storage.rules`, `pubspec.yaml`, `android/`, `pyproject.toml`, `requirements.txt`, `go.mod`, `Cargo.toml`, `*.csproj`, `supabase/`, `prisma/`, `dataconnect/`). Always read [universal-redteam-lenses.md](references/universal-redteam-lenses.md) first, then auto-load **Web/React/JS/TS/Firebase** → [web-firebase-security-overlay.md](references/web-firebase-security-overlay.md) (+ `firebase-security-rules-auditor`) and **Android/Flutter/Dart/SQLite** → [android-flutter-security-overlay.md](references/android-flutter-security-overlay.md).
-3. **Determine Audit Mode** (from prompt, or `ask_question` if ambiguous):
+3. **Determine Audit Mode** (from prompt, or `ask_question` if ambiguous; Turn-1 tip: suggest High effort/Orchestrator on lighter tiers, never mid-chat):
    - **Mode 1 — Design Threat Model (Pre-Code)**: Reviews `docs/specs/<slug>-requirements.md` or design doc for assets, trust boundaries, STRIDE abuse cases, and `NFR-*` controls.
    - **Mode 2 — Targeted Red-Team Check**: Attacker review of a specific auth flow, endpoint/Function, webhook, payment path, upload/export, AI feature, or recent Git diff.
    - **Mode 3 — Full Pre-Launch Red-Team Audit**: **3 parallel zero-history read-only `research` subagents** + stack overlays + local automated checks.
