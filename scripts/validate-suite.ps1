@@ -493,17 +493,46 @@ if ($null -eq $agentsBytes) { $agentsBytes = 0 }
 $totalFlowMdBytes = ($allFlowMdFiles | Measure-Object -Property Length -Sum).Sum
 if ($null -eq $totalFlowMdBytes) { $totalFlowMdBytes = 0 }
 
-if ($skillRulesBytes -gt 134066) {
-    Add-Failure "Byte budget exceeded: SKILL.md + rules/*.md = $skillRulesBytes bytes (limit <= 134066)"
+if ($skillRulesBytes -gt 122500) {
+    Add-Failure "Byte budget exceeded: SKILL.md + rules/*.md = $skillRulesBytes bytes (limit <= 122500)"
 }
 else {
-    Pass-Check "Byte budget SKILL.md + rules/*.md: $skillRulesBytes / 134066 bytes"
+    Pass-Check "Byte budget SKILL.md + rules/*.md: $skillRulesBytes / 122500 bytes"
 }
-if ($agentsBytes -gt 8542) {
-    Add-Failure "Byte budget exceeded: flow-* AGENTS.md = $agentsBytes bytes (limit <= 8542)"
+if ($agentsBytes -gt 6000) {
+    Add-Failure "Byte budget exceeded: flow-* AGENTS.md = $agentsBytes bytes (limit <= 6000)"
 }
 else {
-    Pass-Check "Byte budget flow-* AGENTS.md: $agentsBytes / 8542 bytes"
+    Pass-Check "Byte budget flow-* AGENTS.md: $agentsBytes / 6000 bytes"
+}
+$perFileFails = 0
+foreach ($af in $agentsFiles) {
+    if ($af.Length -gt 2100) {
+        $perFileFails++
+        Add-Failure "Per-file byte cap exceeded: $($af.FullName) = $($af.Length) bytes (limit <= 2100)"
+    }
+}
+foreach ($sf in ($skillAndRuleFiles | Where-Object { $_.Name -eq 'SKILL.md' })) {
+    if ($sf.Length -gt 12500) {
+        $perFileFails++
+        Add-Failure "Per-file byte cap exceeded: $($sf.FullName) = $($sf.Length) bytes (limit <= 12500)"
+    }
+}
+$refFiles = @()
+foreach ($dir in $flowDirs) {
+    $refDir = Join-Path $dir.FullName "skills\$($dir.Name)\references"
+    if (Test-Path $refDir) {
+        $refFiles += Get-ChildItem -Path $refDir -Filter '*.md' -File
+    }
+}
+foreach ($rf in $refFiles) {
+    if ($rf.Length -gt 12000) {
+        $perFileFails++
+        Add-Failure "Per-file byte cap exceeded: $($rf.FullName) = $($rf.Length) bytes (limit <= 12000)"
+    }
+}
+if ($perFileFails -eq 0) {
+    Pass-Check "Per-file byte caps passed (AGENTS <= 2100, SKILL <= 12500, references <= 12000 across $($refFiles.Count) refs)"
 }
 Pass-Check "Total flow-* markdown: $totalFlowMdBytes bytes (visibility)"
 

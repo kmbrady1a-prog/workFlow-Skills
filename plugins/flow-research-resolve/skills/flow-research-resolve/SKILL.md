@@ -23,9 +23,7 @@ Investigate how an existing feature, bug, or workflow actually works in code rig
      - **Wrap-Up Choice A**: `<workspace>/docs/specs/<slug>-resolution.md`
      - **Wrap-Up Choice B**: `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (followed by the `plugins/flow-research-resolve/rules/AGENTS.md` approval gate)
      - **Wrap-Up Choice C (`Save findings & undo experiment`)**: records experiment findings in `docs/specs/<slug>-resolution.md`, previews & undoes all experiment edits via `reliability-loop.md` § Revert, and deletes `refs/flow/experiment/<id>`
-- **Read-Only Plan Mode Handling**:
-  - During Steps 0–3, if Plan Mode denies `write_file` for `research-resolution-board.md`, present the structured Board inline in chat so Plan Mode stays active until Step 4.
-  - At **Step 4 Choice B**, if Plan Mode denies `write_file` for `implementation_plan.md`, follow the Read-Only Plan Mode hand-off and `"More to discuss"` pause in `plugins/flow-research-resolve/rules/AGENTS.md`; **NEVER** start execution before explicit `Approve`.
+- **Read-Only Plan Mode**: Steps 0–3 render the Board inline if `write_file` is blocked; Step 4 Choice B follows `plugins/flow-research-resolve/rules/AGENTS.md` §3.
 
 ---
 
@@ -78,7 +76,7 @@ Conduct a focused back-and-forth discussion using the **Interactive Clickable Qu
 
 1. **Auto-Trace Follow-Up Local Code & External Technical Docs**:
    - Whenever a question arises during discussion (*"What else calls that method?"*, *"Does the backup restore or Wear OS companion touch this state?"*, *"Does the SDK support X?"*), **automatically run a targeted read-only code trace or `search_web` technical documentation lookup** right away.
-   - Update `research-resolution-board.md` with the newly verified findings and `file:line` citations (or note the update inline in chat if read-only Plan Mode blocks `write_file`).
+   - Patch `research-resolution-board.md` with targeted `edit_file` edits (never full `write_file(Overwrite: true)` rewrites after initial creation) with newly verified `file:line` citations (or note inline if Plan Mode blocks `write_file`).
 2. **Steward the 4-Point Foundation & Reuse Check**:
    - As the user converges on a preferred option, populate the **4-Point Foundation & Reuse Check** on the Board per `plugins/flow-research-resolve/rules/AGENTS.md` (and legacy `DEBUG_SCREEN_ID_MAP.csv` only if present).
    - Use `is_multi_select: true` on `ask_question` cards whenever multiple edge cases, states, or behaviors apply together; fall back to plain text *only* for open-ended prompts with no sensible preset options.
@@ -91,21 +89,15 @@ Conduct a focused back-and-forth discussion using the **Interactive Clickable Qu
 
 When the user confirms the chosen solution, present the **Choice A** vs. **Choice B** wrap-up fork via clickable `ask_question` (if not already selected in Step 3), then execute their chosen deliverable:
 
-### Choice A: Save a Workspace Resolution Specification (`docs/specs/<slug>-resolution.md`)
-- Best when the user wants a permanent, version-controlled technical resolution record in the repository or plans to run `/flow-plan` in a separate session.
-- Read [resolution-template.md](references/resolution-template.md) and write `<workspace>/docs/specs/<slug>-resolution.md` (creating `docs/specs/` if needed).
-- Preserve all verified "As-Is" `file:line` citations, the Mermaid flow diagram, the locked solution design, exact file touchpoints, the 4-point Foundation & Reuse Check, verification cases, and any remaining open questions.
-- Provide a clickable link to `docs/specs/<slug>-resolution.md` and end with this harmonized closing block:
-  - **Next Steps**: Run **`/flow-plan`** referencing `@docs/specs/<slug>-resolution.md` (or built-in `/plan` as fallback) to plan & build the resolution.
-  - **Session Hygiene**: *Tip: run `/compact keep docs/specs/<slug>-resolution.md, chosen option, and touchpoint paths` (CLI) or start `/flow-plan` in a fresh chat referencing `@docs/specs/<slug>-resolution.md`.*
+### Choice A: Save Workspace Resolution Spec (`docs/specs/<slug>-resolution.md`)
+Read [resolution-template.md](references/resolution-template.md) and write `<workspace>/docs/specs/<slug>-resolution.md` preserving verified `file:line` citations, Mermaid diagram, locked option, file touchpoints, 4-point check, verification cases, and open questions. Link the file and end with:
+- **Next Steps**: Run **`/flow-plan`** referencing `@docs/specs/<slug>-resolution.md`.
+- **Session Hygiene**: *`/compact keep resolution path & touchpoints` or start `/flow-plan` in a fresh chat (`@docs/specs/<slug>-resolution.md`).*
 
-### Choice B: Generate `implementation_plan.md` Directly (Ready to Build Now)
-- Best when the user wants to move immediately into implementation after approving the plan.
-- Read [resolution-template.md](references/resolution-template.md) (§2) and follow `plugins/flow-research-resolve/rules/AGENTS.md` (including Read-Only Plan Mode hand-off if `write_file` is blocked). Write `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFacing: true`, `RequestFeedback: true`) structured per [resolution-template.md](references/resolution-template.md) §2 (including the 4-Point Check per `plugins/flow-research-resolve/rules/AGENTS.md`, `shared_core -> app` ordering, and `firestore-rules-author` delegation).
-- Present the `Approve` / `More to discuss` gate and **STOP AND WAIT** per `plugins/flow-research-resolve/rules/AGENTS.md` (on `"More to discuss"`, pause per that rule, then re-present the gate, switch to Choice A `docs/specs/<slug>-resolution.md`, or cancel). **NEVER** execute workspace edits until explicit `Approve` arrives in a subsequent turn (even after `/grill-me`).
-- **Next Steps & Session Hygiene (`PLAN-REQ-08`)**: After execution & verification complete post-`Approve`, close with:
-  - **Next Steps**: Run **`/flow-qa`** or **`/flow-spec-check`** Mode 2 if validating against a spec, or continue with **`/flow-plan`** for the next slice.
-  - **Session Hygiene**: *Tip: stay in this warm chat for direct follow-up fixes in the same files, or `/compact keep verified changes and open decisions` / start a fresh chat for unrelated work.*
+### Choice B: Generate `implementation_plan.md` Directly
+Read [resolution-template.md](references/resolution-template.md) §2 and follow `plugins/flow-research-resolve/rules/AGENTS.md` §3 (`implementation_plan.md`, 4-Point Check, `shared_core -> app`, `firestore-rules-author`, `Approve` / `More to discuss` gate). After post-`Approve` execution & verification, close with:
+- **Next Steps**: Run **`/flow-qa`**, **`/flow-spec-check`** Mode 2, or **`/flow-plan`** next slice.
+- **Session Hygiene**: *Stay warm for same-file tweaks, or `/compact` / fresh chat for unrelated work.*
 
 ### Choice C: Safe Experiment (`Try it safely first` -> `Save findings & undo experiment`)
 - Follow [resolution-template.md](references/resolution-template.md) (§3) and `reliability-loop.md` § Checkpoint recipe / § Revert: take `refs/flow/experiment/<id>` first (no branch), allow **at most 3 attempts in place** (stop and write findings at 3 failures), and on **`Save findings & undo experiment`** write findings to `docs/specs/<slug>-resolution.md`, preview and undo all experiment edits via `§ Revert` (keeping untouched paths unchanged), and delete `refs/flow/experiment/<id>`. **Never** merge experiment code directly—rebuild any winning approach cleanly via `/flow-plan` with tests first.

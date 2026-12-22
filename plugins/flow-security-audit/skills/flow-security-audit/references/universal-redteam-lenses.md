@@ -75,7 +75,5 @@ Load conditional Layer 2 overlays (`web-firebase-security-overlay.md`, `android-
 - **Security Audit Logging, Alerting & Exception Cleanup (`OWASP A09:2025`, `A10:2025`)**:
   - Verify failed logins, permission denials (`403`), role/privilege changes, webhook verification failures, and high-value mutations emit structured audit logs (`CWE-778`) with anomaly alerting hooks, while neutralizing CRLF/ANSI control chars against log injection (`CWE-117`), keeping PII/tokens out of logs (`CWE-532`), and releasing file/stream/lock handles in `finally`/cleanup blocks on exceptions (`CWE-460`).
 - **Wallet-Drain, Billing Exhaustion & Resilience (`LLM10` / `OWASP X01:2025`)**:
-  - Check paid or metered capabilities (SMS/Twilio, email, LLM/AI inference, image/video generation, expensive DB aggregations, PDF/export rendering):
-    - Are endpoints protected by authentication, per-user/IP **rate limiting** (backed by a shared store like Redis/Firestore when multi-instance or serverless—never in-memory only), **token/cost/size quotas**, and bot/app attestation (e.g., Firebase App Check) where appropriate?
-    - Are auth/login/OTP/reset endpoints strictly rate-limited (e.g., ~10 attempts per 15 min) against brute-force and SMS-pumping attacks?
-    - Are database queries bounded (`limit`/pagination, max page size), uploads size-capped, and regexes safe from catastrophic backtracking (ReDoS)?
+  - Check paid/metered capabilities (SMS/Twilio, email, LLM/AI, image/video gen, expensive DB queries, PDF/export): require auth, shared-store per-user/IP **rate limiting** (never in-memory only on multi-instance/serverless), **token/cost/size quotas**, and bot/app attestation (e.g., App Check) where appropriate.
+  - Rate-limit auth/login/OTP/reset strictly (~10 attempts/15 min); bound DB queries (`limit`/pagination), cap upload sizes, and guard regexes against ReDoS.

@@ -41,10 +41,10 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
 2. **Read Reference Rubrics**: Read [goldfish-lenses.md](references/goldfish-lenses.md) and [report-templates.md](references/report-templates.md).
 3. **Spawn 3 Parallel Zero-History `research` Subagents**:
    - Invoke 3 `research` subagents in parallel with an explicit zero-history mandate (*"Evaluate strictly from the target spec text. You have zero parent conversation history and zero author assumptions. Do NOT validate or flatter."*):
-     - **Goldfish A (Comprehension & Self-Containment Reader)** (`Model: "flash"` — fast-tier literal reader, unless the user requests all-frontier): receives **only** the target spec file path (no codebase search).
-     - **Goldfish B (Contrarian / YAGNI & Alternatives Critic)** (`Model: "inherit"` — deep architectural reasoning): receives the target spec file path plus read-only code/module search segmented exclusively to implementation files and shared Front-Door modules (**explicitly excluding `docs/specs/*`, `README.md`, and rationale logs**) to catch reuse opportunities without leaking author bias.
-     - **Goldfish C (Blind-Spot, UX-State & Contradiction/TRIZ Critic)** (`Model: "inherit"` — deep edge-case & contradiction reasoning): receives **only** the target spec file path (no codebase search).
-     - Pass each subagent **only its own assigned lens section** from [goldfish-lenses.md](references/goldfish-lenses.md) (do not paste unrelated mode/lens blocks).
+     - **Goldfish A (Comprehension & Self-Containment Reader)** (`Model: "flash"` — fast-tier literal reader, unless the user requests all-frontier): receives **only** the target spec file path (no codebase search) and the path/lines for Goldfish A in `references/goldfish-lenses.md`.
+     - **Goldfish B (Contrarian / YAGNI & Alternatives Critic)** (`Model: "inherit"` — deep architectural reasoning): receives the target spec file path, the path/lines for Goldfish B in `references/goldfish-lenses.md`, plus read-only code/module search segmented exclusively to implementation files and shared Front-Door modules (**explicitly excluding `docs/specs/*`, `README.md`, and rationale logs**) to catch reuse opportunities without leaking author bias.
+     - **Goldfish C (Blind-Spot, UX-State & Contradiction/TRIZ Critic)** (`Model: "inherit"` — deep edge-case & contradiction reasoning): receives **only** the target spec file path (no codebase search) and the path/lines for Goldfish C in `references/goldfish-lenses.md`.
+     - Pass each subagent **only its own `StartLine`–`EndLine` (or section heading) in `references/goldfish-lenses.md`** to read directly via `read_file`—do not copy-paste rubric text into subagent prompts.
 4. **Handle Partial & Total Failures Gracefully**: Wait for all 3 subagents. If 1–2 fail/time out, never fabricate findings—synthesize completed lenses and list missing ones under **Skipped / Incomplete Lenses**. If all 3 fail, halt and report.
 5. **Synthesize Report Artifact**:
    - Write `<appDataDir>/brain/<conversation-id>/spec_stress_test_report.md` (`UserFacing: true`, `RequestFeedback: false`) using Mode 1 in [report-templates.md](references/report-templates.md) (**Paraphrase Check**, **Must Fix**, **Worth Considering**, **Intentional Trade-Offs**, **Skipped / Incomplete Lenses**); cite exact headings/lines and propose plain-English edits.
@@ -73,7 +73,7 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
    - Run fast read-only lint/boundary/test checks (`N/A` if unconfigured) and record observed output.
 5. **Write Drift Report & Offer Next Steps**:
    - Write `<appDataDir>/brain/<conversation-id>/spec_drift_report.md` (`UserFacing: true`, `RequestFeedback: false`).
-   - **Readiness Stamp (Mode 2)**: Follow `plugins/flow-project-map/skills/flow-project-map/references/readiness-ledger.md` to record `SPEC` in `docs/FLOW_STATUS.md` (`0` Missing/Broken active `REQ-*` & `0` Floor violations -> `openBlockers = 0`; else `Failed`).
+   - **Readiness Stamp (Mode 2)**: Follow `plugins/flow-project-map/skills/flow-project-map/references/readiness-stamp.md` to record `SPEC` in `docs/FLOW_STATUS.md` (`0` Missing/Broken active `REQ-*` & `0` Floor violations -> `openBlockers = 0`; else `Failed`).
    - Call `ask_question` with clickable next steps:
      - `(Recommended) Hand Real Gaps & Floor violations to /flow-plan (or /flow-debug)`
      - `Sync Intentional Evolution to living spec & update verified [x] checkboxes (immutable IDs)`

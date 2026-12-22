@@ -2,7 +2,7 @@
 
 Maintain a single user-facing artifact named `requirements-board.md` (or `<slug>-requirements-board.md`) inside the conversation's `<appDataDir>/brain/<conversation-id>/` artifact directory (`UserFacing: true`, `RequestFeedback: false` during ongoing discussion turns).
 
-Update the Board whenever decisions are made, assumptions are surfaced, or external research is completed/deferred so the user always sees a live shared whiteboard.
+Patch the Board with targeted `edit_file` edits whenever decisions are made, assumptions are surfaced, or external research is completed/deferred (avoid full `write_file(Overwrite: true)` rewrites after initial creation).
 
 ## Template Structure
 

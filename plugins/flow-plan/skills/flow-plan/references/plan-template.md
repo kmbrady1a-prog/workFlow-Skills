@@ -9,16 +9,16 @@ Templates for `implementation_plan.md`, conditional Boundary Contracts, and Step
 Use **only** on brand-new repositories with no existing production feature screens/modules (never auto-trigger on populated brownfield repos). Follow `plugins/flow-refactor-audit/rules/day-0-greenfield.md` for the canonical Slice #0 checklist (Universal Core + UI Applications Only + 1 anchor screen `SCR-001` cap). Inspect each item individually so retries bundle **only** missing items.
 
 ### Quick Stack Reminders *(Select Matching Stack Only)*
-- **Web / React / TS / Firebase**: `tsc --strict` + ESLint (`no-restricted-imports` + `no-restricted-globals` on UI layers) + Node `check-map.mjs`; no secrets in `VITE_*`/`REACT_APP_*`; `AbortController` on async fetches; responsive breakpoints & keyboard a11y; local Firebase Emulator for auth/rules tests.
-- **Flutter / Dart / Android**: Strict `analysis_options.yaml` (`strict-casts`, `strict-inference`, `unawaited_futures`, `cancel_subscriptions`) + Dart boundary & `project_map_test.dart` tests; Dart 3 `sealed class`/`enum` state unions; release R8 rules & secure storage.
-- **Native Android / Kotlin (Compose)**: Strict Kotlin warnings; Detekt `ForbiddenImport` + `ProjectMapTest.kt`; `sealed interface` UI states; safe-area/IME insets + `collectAsStateWithLifecycle`; Room/DataStore migrations; release R8/ProGuard rules.
-- **Python**: Ruff (`TID251` banned-api) + `pytest` `test_project_map.py` alongside `mypy`/`pyright`.
+- **Web/React/TS/Firebase**: `tsc --strict` + ESLint (`no-restricted-imports`/`globals` on UI) + `check-map.mjs`; no secrets in `VITE_*`/`REACT_APP_*`; `AbortController`; responsive & a11y; local Firebase Emulator.
+- **Flutter/Dart/Android**: Strict `analysis_options.yaml` (`strict-casts`, `strict-inference`, `unawaited_futures`, `cancel_subscriptions`) + boundary & `project_map_test.dart`; `sealed class`/`enum` states; R8 & secure storage.
+- **Android/Kotlin (Compose)**: Strict warnings; Detekt `ForbiddenImport` + `ProjectMapTest.kt`; `sealed interface` states; insets + `collectAsStateWithLifecycle`; Room/DataStore migrations; R8.
+- **Python**: Ruff `TID251` + `pytest` `test_project_map.py` + `mypy`/`pyright`.
 
 ---
 
 ## 2. `implementation_plan.md` Cycle Templates
 
-Write to `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFacing: true`, `RequestFeedback: true`). Select **Light Cycle (`2B`)** automatically when scope fits `<= ~10` prod files, no Phase 0, no `reliability-loop.md` § Risk zones match, no new DB schema/migration, and no new external/shared boundary contract; otherwise use **Standard Cycle (`2A`)**.
+Write to `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFacing: true`, `RequestFeedback: true`). For **Light Cycle** (`<= ~10` prod files, no Phase 0, no `reliability-loop.md` § Risk zones match, no new DB schema/migration, no new external/shared boundary contract), load [plan-light-template.md](plan-light-template.md) instead of this file; otherwise use **Standard Cycle (`2A`)** below.
 
 ### 2A. Standard Cycle Template
 
@@ -61,16 +61,15 @@ Write to `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFac
 4. **Evolution, Backward Compat & Security**: `<Clean refactor vs. flags, legacy data compat, firestore-rules-author delegation, PROJECT_MAP/GEMINI sync>`
 - **Intentional Prototype Shortcut *(Optional)* **: `<None | Rule bent (never Floor Guard or Security) | Why needed now | Cleanup trigger>`
 
-## Review Focus *(Domain & Input-Data Edge Cases — Distinct from `## 3. 4-Point Foundation & Reuse Check`)*
-*(List `1–5` domain, boundary, or input-data edge cases that could break this slice—e.g., empty/Unicode strings, timezone midnight, zero/negative values, partial nulls—or write `None — <reason>` for trivial slices. Map each item to a concrete step, automated test, or manual check.)*
-- **Edge Case 1**: `<Domain/input failure mode>` -> **Target**: `<Step N / Test case / Manual check>`
-- **Riskiest Step & Early Signal**: `<Single step most likely to go wrong + concrete early check/signal | None — <reason> for trivial slices>`
+## Review Focus *(Domain & Input-Data Edge Cases — Distinct from §3)*
+*(1–5 domain/input edge cases—empty/Unicode, timezone midnight, zero/negative, partial nulls—or `None — <reason>`.)*
+- **Edge Case 1**: `<failure mode>` -> **Target**: `<Step N / Test / Manual check>`
+- **Riskiest Step & Early Signal**: `<step + concrete signal | None — <reason>>`
 
 ## 4. Ordered Thin-Slice File Changes, Pre-Flight & Sizing
-- **`firestore.rules` Pre-Flight**: `<N/A | firestore-rules-author available and delegated | Blocked/split prior to approval>`
-- **Cycle Size Check**: `<N prod files (<= ~10-15) | Split/checkpoint recommended if > ~10-15 prod files or Phase 0 + > 1 anchor screen>`
-*(Update checkboxes post-`Approve` strictly after observed output: `[ ]` pending, `[/]` in-progress or failing with a 1-line blocker/error note, `[x]` verified—reverting to `[/]` if a later step regresses it, `[~]` descoped.)*
-*(Order logic/data acceptance tests BEFORE production code per `reliability-loop.md` § Tests-red. If no test runner exists, first item sets one up; if removed, checks run manually as `"not automated"`. Zero-spec cycles list 1–3 acceptance checks here.)*
+- **`firestore.rules` Pre-Flight**: `<N/A | firestore-rules-author delegated | Blocked>`
+- **Cycle Size Check**: `<N prod files (<= ~10–15) | Split if > ~10–15 or Phase 0 + > 1 screen>`
+*(Checkboxes post-`Approve`: `[ ]` pending, `[/]` active/failing w/ note, `[x]` verified, `[~]` descoped. Order logic/data acceptance tests BEFORE code per `reliability-loop.md` § Tests-red; zero-spec lists 1–3 checks.)*
 - [ ] **Phase 0 *(if bundled)* ** -> **Green Checkpoint**: `<strict lint + 1 smoke test green>`
 - [ ] `[TEST]` `<Acceptance test(s) for REQ-* (observe failing -> refs/flow/tests-red/<id>)>`
 - [ ] `[NEW/MODIFY] <shared_core / domain / data files>`
@@ -82,29 +81,8 @@ Write to `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFac
 - **Visual / Device Attestation *(if non-automatable UI)* **: `<Explicit UI checks requiring user confirmation>`
 ```
 
-### 2B. Compact Light Cycle Template (~15–25 Lines)
-
-*(Auto-selected when `<= ~10` prod files, no Phase 0, no `reliability-loop.md` § Risk zones match, no new DB schema/migration, and no new external/shared boundary contract. Automatically upgrades to **Standard Cycle (`2A`)** if a Risk Zone, schema/contract, or `> ~10–15` prod files is discovered.)*
-
-```markdown
-# Light Implementation Plan: <Cycle / Slice Title>
-
-## Goal & Scope
-- **Source & Active Scope**: `<docs/specs/<slug>-requirements.md | Prompt (zero-spec)>` — `<Slice N / Batched Slices N–M (REQ-*) | Straightforward change (<= ~10 prod files)>` *(Confirm or trim bundled slices at `Approve`.)*
-- **Before Snapshot / Save Guard**: `<First Approve takes hidden before snapshot · Save guard active / offer install | No Git: limited undo + declinable Git setup>`
-- **Bucket ① / Live Reminder** *(include only if non-empty)*: `<Top Bucket ① item | unconfirmed ready-* tag ("never confirmed live; say *it's live* if it went out")>`
-
-## Ordered Steps & Files (`<= ~10` prod files; logic/data tests before code)
-- [ ] `[TEST]` `<Acceptance test(s) for REQ-* / zero-spec 1–3 checks -> refs/flow/tests-red/<id>>`
-- [ ] `[NEW/MODIFY]` `<file path> — <what changes>`
-
-## Verification Commands
-- `<Exact build, lint, and unit/integration test commands (+ visual attestation if UI)>`
-
-## Reuse, State & Risk Check
-- **Front Doors & States**: Reuses `<PROJECT_MAP.md / GEMINI.md modules & tokens>`; handles `<empty/loading/error states>`.
-- **Risk & Hard Boundaries**: Zero Risk Zones, DB schema/migrations, or external boundary contracts (`escalates to Standard Cycle if discovered`); `<Hard Boundaries preserved | N/A>`.
-```
+### 2B. Light Cycle Template
+Moved to [plan-light-template.md](plan-light-template.md) — load only that file on Light Cycles.
 
 ---
 
@@ -129,20 +107,11 @@ Write to `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFac
   - working checkpoint saved: <Pending Option 1 click / N/A (no Git)>
 ```
 
-### Light Cycle Compact Close-Out *(Use Instead of Full `Done means...` Bullet List When All Checks Pass Cleanly)*
-Present the compact `Change Table` above plus a 1-line pass summary (expanding into full item-by-item `Done means...` lines **only** if any check failed, deviated, or has an active Prototype Shortcut):
-```markdown
-- **Done means**: All checks green through save guard (`<tests + lint + build + Cheat scan 0 issues>`); `<acceptance tests + UI states verified; map synced/skipped (non-structural); ready to save working checkpoint>`.
-```
+### Light Cycle Compact Close-Out
+See [plan-light-template.md](plan-light-template.md).
 
-### Close-Out Gate (3 Options + Mode 2 Tip)
-- **Order on Option 1**: green checks + no unresolved `Valid + Actionable` findings (or user chose `Accept as trade-off & save working checkpoint`) + no non-ignored secret changes -> user click -> sync `docs/PROJECT_MAP.md` (skip on non-structural Light Cycles) -> build passes -> save guard passes & save working checkpoint of change-table files + `docs/FLOW_STATUS.md` only (citing slice(s) + REQ IDs; prune >10 old snapshots) -> mark verified slice(s) `[x]` **only** after commit succeeds (on build/guard failure, name failing check, leave spec unchanged, and return to Building).
-- **Batched Cycles (`PLAN-REQ-10`)**: Produce **1** Change Table, **1** working checkpoint commit (citing all shipped slices + `REQ-*` IDs), **1** `docs/FLOW_STATUS.md` `slicesSincePass` increment, and check off `[x]` all verified bundled slices together (partial delivery checks off verified slices only and leaves unfinished ones `[ ]`).
-- **Options** (plain-language labels; no second card for Mode 3 findings; omit/withhold Option 1's working-checkpoint save if red or secret-like file changed; without Git, use `Update living spec & check off verified slice`):
-  1. `Update spec & save working checkpoint` *(on **zero-spec Light Cycles**, defaults to `Save working checkpoint` leaving `docs/specs/` untouched — Quick Outline capture is opt-in only; on zero-spec Standard Cycles, uses `Capture Quick Outline & save working checkpoint`; relabels `Accept as trade-off & save working checkpoint` when open `Valid + Actionable` findings remain; adapts for partial slice `(leave slice [ ] unchecked)` or `*-resolution.md`)*
-  2. `Keep tweaking first` *(fix open findings before saving)*
-  3. `Skip spec update for now` *(or `Skip for now` on zero-spec Light Cycles)*
-- **1-Line Tip**: `*Tip: run /flow-spec-check Mode 2 to verify spec-vs-code drift (or Mode 3 when no spec exists).*`
+- **Standard Close-Out Gate**: See `plan-light-template.md` for the 3-option close-out card & Mode 2 tip, adapting Option 1 for: zero-spec Standard Cycle (`Capture Quick Outline & save working checkpoint`), open `Valid + Actionable` findings (`Accept as trade-off & save working checkpoint`), partial slice (`(leave slice [ ] unchecked)`), or `*-resolution.md`. Run in order: green checks + no unresolved `Valid + Actionable` + no non-ignored secret -> click -> sync map -> build -> save guard & commit change-table files + `docs/FLOW_STATUS.md` (citing slice(s) + REQ IDs; prune >10 snapshots) -> check off `[x]` **only** after commit succeeds.
+- **Batched Cycles (`PLAN-REQ-10`)**: Emit **1** Change Table, **1** working checkpoint commit, **1** `slicesSincePass` increment, and check off all verified bundled slices together (partial delivery leaves unfinished slices `[ ]`).
 
 ### Quick Outline Template (Zero-Spec Cycle Close-Out)
 When zero-spec mode selects `Capture Quick Outline (docs/specs/<slug>-requirements.md)`, write using `/flow-discuss-design`'s standard template (`docs/specs/<slug>-requirements.md`), then immediately register it in `docs/PROJECT_MAP.md`'s Smart Doc Index (if present):
@@ -154,15 +123,11 @@ When zero-spec mode selects `Capture Quick Outline (docs/specs/<slug>-requiremen
 - **Revision History**
 
 ### Verification-Backed Checkbox & Heading-Based Spec Sync Rules
-- **Automatable criterion**: Check `[x]` only with observed passing build/lint/test output.
-- **Non-automatable UI criterion**: Check `[x]` only after explicit user confirmation + inline annotation: `(automated checks + user visual confirmation)`.
-- **Open Prototype Shortcut Persistence** *(match target spec's `Open Questions / Unconfirmed Assumptions / Pending Research` heading regardless of section number; append heading if absent)*:
-  `- [ ] **Prototype Shortcut Cleanup**: <Rule bent> — <Why needed now> — Trigger: <Cleanup trigger>`
-- **Revision History Append** *(match target spec's `Revision History` heading regardless of section number; append heading if absent)*:
-  `| YYYY-MM-DD | vX.Y | Shipped <Slice / Cycle summary> via /flow-plan; verified <checks>. |`
+- Automatable criterion -> `[x]` only with observed passing output; non-automatable UI -> `[x]` after user confirmation + `(automated checks + user visual confirmation)`.
+- Match headings regardless of section number (append if absent):
+  - `Open Questions / Unconfirmed Assumptions / Pending Research`: `- [ ] **Prototype Shortcut Cleanup**: <Rule bent> — <Why> — Trigger: <Trigger>`
+  - `Revision History`: `| YYYY-MM-DD | vX.Y | Shipped <Slice> via /flow-plan; verified <checks>. |`
 
 ### Standardized `Next Steps` & Session Hygiene Footer
-```markdown
-**Next Steps**: <Logical follow-up: e.g., run `/flow-plan` for Slice 2, `/flow-qa` to verify live journeys, `/flow-refactor-audit` Mode 1 Lock-In, or `/flow-project-map` to initialize the Context Kit.>
-**Session Hygiene**: Stay in this warm chat for direct follow-up tweaks in the same files, or run `/compact keep shipped files, decisions, and open shortcuts` / start a fresh chat *(referencing `@<active-spec-or-resolution-path>` when a spec/resolution exists; match next-chat effort/mode cache-safely at Turn 1 or fresh chat — Low/Med for Light Cycles, High/Orchestrator for Risk Zones, `/swarm` for 4+ parallel slices; never switch models mid-chat)*.
-```
+- **Next Steps**: `<Logical follow-up: /flow-plan next slice, /flow-qa, /flow-refactor-audit Mode 1, or /flow-project-map>`
+- **Session Hygiene**: `Stay warm for same-file tweaks, or /compact keep shipped files/decisions/shortcuts / fresh chat (@<spec-or-resolution-path>). Cache-safe routing (Turn 1 / next chat only): Low/Med Light, High/Orchestrator Risk Zone, /swarm 4+ parallel.`

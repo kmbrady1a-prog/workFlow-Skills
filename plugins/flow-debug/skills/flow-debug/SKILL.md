@@ -35,7 +35,7 @@ For localized fixes (`<= 2` prod files passing Section 2 and `reliability-loop.m
 - **Blast Radius**: Affected callers/screens (confirm non-Front-Door).
 - **Verification**: Exact test, build, or lint command to run.
 - *(Optional)* **`⚠️ Risk Note`**: Add **only** for non-Front-Door, reversible non-schema query/null-guard fixes.
-- *(Live-app bug — user wording or redacted host/Sentry log)*: Load [cold-paths.md](references/cold-paths.md) §3 and follow `reliability-loop.md` § Hotfix: flag **Live-App Bug**, give a host rollback tip (explain only), and before editing state the `live-*` date + newer checkpoints and ask **"Is this still what's live?"** (or list `ready-*`/recent checkpoints with dates and ask which is live if no `live-*` exists).
+- *(Live-app bug — user wording or redacted host/Sentry log)*: Load [cold-paths.md](references/cold-paths.md) §3 and `plugins/flow-spec-check/skills/flow-spec-check/references/release-and-recovery.md` § Hotfix before editing.
 - **Snapshot Note**: State that `Apply fix` saves a hidden before snapshot (or without Git, follow `reliability-loop.md` § Checkpoint recipe no-Git lines).
 
 Call `ask_question` with `["Apply fix", "Escalate to /flow-research-resolve", "More to discuss", "Cancel / Diagnosis only"]` *(numbered plain-text fallback)*.
@@ -54,6 +54,6 @@ After explicit `Apply fix`, first follow `reliability-loop.md` § Checkpoint rec
 4. **Close-Out, Evidence & Next Steps**: Before finishing:
    - Show a compact `reliability-loop.md` § Change table (highlighting riskiest change) and report applicable `"Done means…"` items (`GEMINI.md`) as met/not met with exact command output.
    - If the diff hits `reliability-loop.md` § Risk zones (path or keywords), auto-run embedded `/flow-spec-check` Mode 3 (`inherit`+ tier; diff + contract + attacker checklist) and list any `Valid + Actionable` findings concisely in the summary (no extra card; withhold checkpoint save until fixed or accepted as `Valid Trade-Off`).
-   - **Lessons (`reliability-loop.md` § Lesson card)**: For an **escaped bug** (existed in last working checkpoint/live version, or user-reported), draft a 1-line lesson and show the `"Save lesson?"` card writing to `docs/lessons.md` (flag `liveUsers: true` if it reached live users; `+ "say *add rule*"` tip on 2nd match of `category` and `escapedPast`). For a **same-session bug** (introduced and fixed before a checkpoint here), show only a 1-line `"say *save lesson*"` tip (no card).
+   - **Lessons**: Follow `plugins/flow-spec-check/skills/flow-spec-check/references/release-and-recovery.md` § Lesson card (`"Save lesson?"` card for escaped bugs; 1-line `"say *save lesson*"` tip for same-session bugs).
    - **Next Steps**: Re-verify the fixed flow (or continue with **`/flow-research-resolve`** if escalated), and say *save checkpoint* to save your fix (without Git, include `reliability-loop.md` § Checkpoint recipe no-Git lines).
    - **Session Hygiene**: *Stay warm for same-file follow-ups, or start a fresh chat (Low/Med effort for routine bugs; never switch models mid-chat).*

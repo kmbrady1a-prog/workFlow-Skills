@@ -39,7 +39,7 @@ Run a systematic, multi-lens health audit and safe refactoring workflow across a
 ## Step 1: Baseline Diagnostics & Parallel 4-Specialist Read-Only Scan
 
 1. **Baseline Diagnostics**: Check `git status --short` (plus recent commits in Pit-Stop), scan source files `>400` LOC (skipping `node_modules`, `.dart_tool`, `build`, `dist`), and run static analyzer/linter + fast baseline tests.
-2. **Scan with Specialist Lenses** (pass **only each specialist's section** from [universal-core-lenses.md](references/universal-core-lenses.md) + matching active overlay slice. Scale subagents: **Mode 3 / broad Mode 2** = 4 parallel read-only `research` subagents; **focused Mode 2** with `<=5` single-layer files = 2 subagents (`inherit` A+C, `flash` B+D); **1–3 file Mode 1** = direct or 1 subagent. Record failed/timed-out subagents under **Skipped / Incomplete Lenses**, or halt if all fail):
+2. **Scan with Specialist Lenses** (pass **only each specialist's `StartLine`–`EndLine` (or section heading)** in [universal-core-lenses.md](references/universal-core-lenses.md) + matching active overlay slice for the subagent to read directly via `read_file`—do not copy-paste rubric prose into subagent prompts. Scale subagents: **Mode 3 / broad Mode 2** = 4 parallel read-only `research` subagents; **focused Mode 2** with `<=5` single-layer files = 2 subagents (`inherit` A+C, `flash` B+D); **1–3 file Mode 1** = direct or 1 subagent. Record failed/timed-out subagents under **Skipped / Incomplete Lenses**, or halt if all fail):
    - **Specialist A** *(Lenses 1, 2, 11-UI, 12 — `Model: "inherit"`)*: Micro UI state, UX, accessibility & concurrency (`universal-core-lenses.md` § Specialist A).
    - **Specialist B** *(Lenses 4, 7, 8, 13, 17 — `Model: "flash"`, unless all-frontier requested)*: Shared Front Doors, barrel-file logic checks, brownfield **Scoped Ratchet** boundary checks, architecture drift & business rules (`universal-core-lenses.md` § Specialist B).
    - **Specialist C** *(Lenses 3, 5, 9, 11-DB — `Model: "inherit"`)*: Data integrity, schema evolution, multi-layer security & resilience (`universal-core-lenses.md` § Specialist C).
@@ -74,7 +74,7 @@ If the user opts to proceed with fixes:
 1. Execute one sub-phase at a time; run characterization tests *before* splitting fragile modules.
 2. End each sub-phase with a green gate (0 static analyzer/linter issues + passing tests) before advancing, or halt with rollback guidance to the restore tag. Between major phases (`Phase 1` → `Phase 2`), suggest `/compact keep pre-refactor tag, Phase 1 verified files, and Phase 2 plan steps` or a fresh chat pointing at `implementation_plan.md`.
 3. Sync `docs/PROJECT_MAP.md`, `GEMINI.md` (and legacy `DEBUG_SCREEN_ID_MAP.csv` if present) for added/split/updated modules, and log date, mode, `pre-refactor-YYYYMMDD`, resolved `REF-xxx`, and accepted/deferred items in `<workspace>/docs/audit-history.md`.
-4. **Readiness Stamp (Modes 2–3, incl. `Audit Report Only`)**: Follow `plugins/flow-project-map/skills/flow-project-map/references/readiness-ledger.md` to record `REF` in `docs/FLOW_STATUS.md` (`0` open P0/P1 on clean scope -> reset `slicesSincePass` & clear `pit-stop` snooze; open P0/P1 incl. `Audit Report Only` -> `Failed`).
+4. **Readiness Stamp (Modes 2–3, incl. `Audit Report Only`)**: Follow `plugins/flow-project-map/skills/flow-project-map/references/readiness-stamp.md` to record `REF` in `docs/FLOW_STATUS.md` (`0` open P0/P1 on clean scope -> reset `slicesSincePass` & clear `pit-stop` snooze; open P0/P1 incl. `Audit Report Only` -> `Failed`).
 
 ---
 

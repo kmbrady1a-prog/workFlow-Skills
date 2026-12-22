@@ -2,7 +2,7 @@
 
 Maintain a single user-facing artifact named `research-resolution-board.md` (or `<slug>-resolution-board.md`) inside `<appDataDir>/brain/<conversation-id>/` (`UserFacing: true`, `RequestFeedback: false` during ongoing investigation and discussion turns).
 
-Update the Board whenever code paths are traced, follow-up questions are answered, options are refined, or a solution is locked in.
+Patch the Board with targeted `edit_file` edits whenever code paths are traced, follow-up questions are answered, options are refined, or a solution is locked in (avoid full `write_file(Overwrite: true)` rewrites after initial creation).
 
 ---
 
