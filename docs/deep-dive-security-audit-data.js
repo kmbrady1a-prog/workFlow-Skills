@@ -15,8 +15,8 @@ window.FLOW_DEEP_DIVE_DATA = {
         "body": "plugins/flow-security-audit/ carries zero always-on rules (0 baseline prefix tokens), defaults Steps 0\u20132 to read-only report generation, and blocks remote staging/prod probing under SEC-NFR-01."
       },
       {
-        "title": "3 Zero-History Lenses + Overlays",
-        "body": "Mode 3 strips warm-chat bias and isolates Red-Team 1 (inherit), Red-Team 2 (inherit), and Red-Team 3 (flash) across universal lenses plus Web/Firebase and Android/Flutter overlays."
+        "title": "3 Zero-History Lenses + Conditional Overlays",
+        "body": "Mode 3 strips warm-chat bias across Red-Team 1 (inherit), Red-Team 2 (inherit), and Red-Team 3 (flash or inherit) aligned to OWASP Top 10:2025, plus conditional Web/Firebase, Android/Flutter, and Desktop/CLI/System overlays."
       },
       {
         "title": "Prove-It Tests & SEC ReleaseBlocker",
@@ -37,9 +37,9 @@ window.FLOW_DEEP_DIVE_DATA = {
       },
       {
         "tabLabel": "Red-Team 1\u20133 & Overlays",
-        "tool": "references/universal-redteam-lenses.md + Auto-Detected Layer 2 Overlays",
-        "code": "# Red-Team 1 (Model: \"inherit\") -> OWASP A01 IDOR, Admin SDK rule bypass, PKCE/cookies, raw-body HMAC, TOCTOU\n# Red-Team 2 (Model: \"inherit\") -> SQL/NoSQL/cmd (shell:false), XSS, SSRF (169.254.169.254), Zip-Slip, OWASP LLM 2025\n# Red-Team 3 (Model: \"flash\")   -> Secrets + git log -p (REDACTED), VITE_*/BuildConfig leaks, lockfile CVEs, LLM10 DoS\n#\n# Auto-Detected Layer 2 Overlays:\n# - Web / Firebase  (package.json, firebase.json, firestore.rules, storage.rules) + firebase-security-rules-auditor\n# - Android/Flutter (pubspec.yaml, android/) -> Keystore, rawQuery ?, exported IPC, local_auth Frida, FLAG_SECURE",
-        "catches": "Cross-tenant auth gaps, Admin SDK rule bypasses, SSRF/prompt injection, APK/VITE_* leaked keys, and embedded Mode 3 risk-zone diffs via /flow-spec-check.",
+        "tool": "references/universal-redteam-lenses.md (OWASP 2025) + Conditional Layer 2 Overlays",
+        "code": "# Red-Team 1 (inherit)          -> A01/A06/A07/A10: IDOR, Admin SDK bypass, CSRF/session, fail-closed & rollback\n# Red-Team 2 (inherit)          -> A01/A02/A05/A08/X01: SQL/cmd/-- args, deserialization/mass-assign, SSRF/XXE/zip-bombs, LLM 2025\n# Red-Team 3 (flash or inherit) -> A03/A04/A08/A09/LLM10: Secrets, CSPRNG/crypto, SRI/CI/hooks, audit logs, wallet-drain\n#\n# Conditional Layer 2 Overlays (0 tokens when absent):\n# - Web / Firebase      (package.json, firebase.json, firestore.rules, storage.rules) + firebase-security-rules-auditor\n# - Android / Flutter   (pubspec.yaml, android/) -> Keystore, rawQuery ?, exported IPC, local_auth Frida, FLAG_SECURE\n# - Desktop/CLI/System  (Electron, src-tauri/, active desktop UI, CLI bin, localhost daemons, FFI, MCP/IDE plugins)",
+        "catches": "Cross-tenant auth/fail-open gaps, mass assignment, SSRF/XXE/prompt injection, user-OS Electron/localhost/CLI RCE, leaked keys, and embedded Mode 3 risk-zone diffs.",
         "blindSpot": "Multi-hop business logic recall across obfuscated code remains probabilistic without executable local tests or emulator harnesses."
       },
       {
@@ -73,7 +73,7 @@ window.FLOW_DEEP_DIVE_DATA = {
     "intro": "How /flow-security-audit separates unbiased parallel discovery from gated local remediation and release-readiness tracking.",
     "columns": [
       {
-        "title": "3 Parallel Zero-History Lenses & Auto-Detected Overlays",
+        "title": "Parallel Zero-History Lenses & Conditional Overlays",
         "items": [
           {
             "lead": "Step 0 Context & Memory",
@@ -81,22 +81,22 @@ window.FLOW_DEEP_DIVE_DATA = {
           },
           {
             "lead": "Red-Team 1 (Model: \"inherit\")",
-            "detail": "Auth, OWASP A01 IDOR, server/Admin SDK rule bypass, bcrypt/cookie/OAuth PKCE hygiene, raw-body webhook HMAC, TOCTOU races, and Front-Door boundary imports."
+            "detail": "OWASP A01/A06/A07/A10: Auth, IDOR, server/Admin SDK rule bypass, CSRF/session fixation/JWT claims, raw-body webhook HMAC, TOCTOU races, fail-closed catches & atomic rollback."
           },
           {
             "lead": "Red-Team 2 (Model: \"inherit\")",
-            "detail": "SQL/NoSQL/cmd injection (shell: false), XSS/DOM sinks, SSRF (DNS + 169.254.169.254 blocks), Zip-Slip realpath, magic-byte uploads, CSV formula guards, OWASP LLM 2025 (LLM01/02/05/06/07/08), and CORS/CSP/PII."
+            "detail": "OWASP A01/A02/A05/A08/X01 & LLM 2025: SQL/ORM/cmd & -- arg injection, deserialization, prototype pollution & mass assignment, XSS/clickjacking, SSRF, XXE/SVG & zip-bomb caps, uploads, and LLM01/02/05/06."
           },
           {
-            "lead": "Red-Team 3 (Model: \"flash\")",
-            "detail": "Hardcoded & git log -p secrets (always redacted), client-exposed keys, competing lockfiles, postinstall/typosquat checks, CVEs, and LLM10 wallet-drain/App Check/rate limits."
+            "lead": "Red-Team 3 (Model: \"flash\" or \"inherit\")",
+            "detail": "OWASP A03/A04/A08/A09/A10 & LLM10: Secrets (redacted), CSPRNG/crypto/no-store caching, lockfile CVEs/licences, SRI/signatures, CI/hook poisoning, security audit logs + CRLF neutralization, handle cleanup, and wallet-drain."
           },
           {
-            "lead": "Layer 2 Overlays",
-            "detail": "Auto-loads web-firebase-security-overlay.md (+ firebase-security-rules-auditor) and android-flutter-security-overlay.md from detected manifests."
+            "lead": "Conditional Layer 2 Overlays",
+            "detail": "Loads only matching overlays (0 tokens when absent): web-firebase-security-overlay.md (+ firebase-security-rules-auditor), android-flutter-security-overlay.md, and desktop-cli-system-security-overlay.md."
           }
         ],
-        "note": "Mode 3 strips all prior chat reassurance and passes each research subagent strictly its own lens and overlay slice; all-frontier overrides flash on request."
+        "note": "Mode 3 strips prior chat reassurance, elevates Red-Team 3 to inherit on custom crypto/untrusted-CI/auto-updater/Desktop-CLI surfaces, and shards per package on > ~40k LOC repos."
       },
       {
         "title": "Gated Remediation, Restore Tags & Readiness Ledger",
@@ -309,10 +309,10 @@ window.FLOW_DEEP_DIVE_DATA = {
       "choice": "Mode 2 (Targeted Red-Team Check) on the touched flow/diff (preserves prior hasFullSecurityPass once all changed risk paths pass)."
     },
     {
-      "profile": "First public go-live or major milestone release of a multi-tenant Web/Firebase, API, AI-integrated, or Android/Flutter app (hasRiskSurface = true)",
-      "pureVibe": "High exposure to cross-lens blind spots: VITE_*/APK leaked keys, historical git log secrets, Admin SDK rule bypasses, unguarded paid AI/SMS endpoints, or GPL/AGPL licence traps.",
+      "profile": "First public go-live or major milestone release of a multi-tenant Web/Firebase, API, AI-integrated, Android/Flutter, or Desktop/CLI app (hasRiskSurface = true)",
+      "pureVibe": "High exposure to cross-lens blind spots: VITE_*/APK leaked keys, historical git log secrets, Admin SDK rule bypasses, fail-open catches, desktop IPC RCE, unguarded paid AI/SMS endpoints, or GPL/AGPL licence traps.",
       "scoped": "Mode 2 spot-checks one endpoint while leaving legacy routes, committed Git history, transitive lockfile CVEs, and sibling security rules unaudited.",
-      "fullHarness": "Mode 3 (Full Pre-Launch Red-Team Audit) runs 3 zero-history subagents (inherit/inherit/flash) + stack overlays + local CVE/licence/secret/emulator scans + pre-security-* restore tag + Prove-It negative tests, stamping hasFullSecurityPass = true.",
+      "fullHarness": "Mode 3 (Full Pre-Launch Red-Team Audit) runs parallel zero-history subagents (inherit/inherit/flash-or-inherit) + conditional stack overlays + local CVE/licence/CI/secret/emulator scans + pre-security-* restore tag + Prove-It negative tests, stamping hasFullSecurityPass = true.",
       "choice": "Full Mode 3 Workflow (mandatory ReleaseBlocker floor in docs/FLOW_STATUS.md before /flow-qa Mode 4 ready-* tag)."
     },
     {
@@ -329,6 +329,12 @@ window.FLOW_DEEP_DIVE_DATA = {
       "license": "MIT",
       "mechanisms": "Attacker-mindset security-auditor checklists, Doubt-Driven adversarial disproof, OWASP Top 10 / LLM Top 10 2025 framing, STRIDE threat modeling, and Three-Tier Boundary System adapted in universal-redteam-lenses.md.",
       "url": "https://github.com/addyosmani/agent-skills"
+    },
+    {
+      "name": "OWASP Top 10:2025 (OWASP/Top10)",
+      "license": "CC BY-SA 4.0",
+      "mechanisms": "Root-cause alignment across A01:2025\u2013A10:2025 (supply-chain A03, crypto/CSPRNG A04, deserialization/mass-assignment/SRI A08, security logging & alerting A09, fail-closed exceptions A10) and X01\u2013X03 in universal-redteam-lenses.md and desktop-cli-system-security-overlay.md.",
+      "url": "https://github.com/OWASP/Top10/tree/master/2025/docs/en"
     }
   ]
 };

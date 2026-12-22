@@ -44,7 +44,7 @@
     <section class="hero">
       <div class="container hero-inner">
         <h1>Attack your own code locally before real users ever see it</h1>
-        <p class="hero-lead">Three <code>/flow-security-audit</code> modes, zero-history Red-Team reviewers, and Prove-It negative tests expose trust-boundary flaws before launch.</p>
+        <p class="hero-lead">Three <code>/flow-security-audit</code> modes, OWASP Top 10:2025 + user-system zero-history Red-Team reviewers, and Prove-It negative tests expose app and endpoint flaws before launch.</p>
         <a class="btn-primary" href="#prompts">Copy a security prompt</a>
 
         <div class="workbench" aria-label="Interactive 3-mode security audit workbench">
@@ -64,7 +64,7 @@
             <h3>Disproof framing over false reassurance</h3>
             <ul>
               <li><strong>Ask how to break it, never if it is safe:</strong> Zero-history reviewers receive code and contracts without author excuses and try to disprove every control.</li>
-              <li><strong>Plain-English real-world impact:</strong> Every <code>SEC-xxx</code> finding translates technical flaws into concrete risk: account takeover, cross-user data leak, unauthorized admin action, SMS/AI wallet drain, or malicious file execution.</li>
+              <li><strong>Plain-English real-world impact:</strong> Every <code>SEC-xxx</code> finding translates technical flaws into concrete risk: account takeover, cross-user data leak, local workstation/OS RCE, SMS/AI wallet drain, or malicious file execution.</li>
               <li><strong>Honest severity and coverage reporting:</strong> Findings classify as <code>Exploitable Defect</code>, <code>Probable Risk</code>, or <code>Hardening Opportunity</code>, and any timed-out lens or missing emulator is logged explicitly as a coverage gap.</li>
             </ul>
           </div>
@@ -109,7 +109,7 @@
           </article>
         </div>
 
-        <div class="grid-3" id="overlays-grid" style="margin-top: 2.5rem;"></div>
+        <div class="grid-4" id="overlays-grid" style="margin-top: 2.5rem;"></div>
       </div>
     </section>
 

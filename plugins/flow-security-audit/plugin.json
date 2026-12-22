@@ -1,8 +1,8 @@
 {
   "name": "flow-security-audit",
   "displayName": "Flow Security Audit",
-  "version": "0.1.1",
-  "description": "Attacker-mindset security audit & threat-modeling plugin with Design Threat Model, Targeted Red-Team Check, and Full Pre-Launch Audit modes, auto-detected Web/Firebase and Android/Flutter overlays, local-only automated checks, and negative exploit verification.",
+  "version": "0.2.0",
+  "description": "Attacker-mindset OWASP Top 10:2025 & user-system security audit plugin with Design Threat Model, Targeted Red-Team Check, and Full Pre-Launch Audit modes, conditional Web/Firebase, Android/Flutter, and Desktop/CLI/System overlays, local-only automated checks, and Prove-It negative exploit verification.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Threat-model our feature spec before we start coding (Mode 1 — read-only)",

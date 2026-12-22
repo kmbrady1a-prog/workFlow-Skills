@@ -7,9 +7,9 @@
 | :--- | :--- | :--- |
 | `SEC` | `Not applicable` | Static showcase & Markdown skill repo (`hasRiskSurface = false`) |
 | `QA` | `Never run` | Run `/flow-qa` Mode 1 or Mode 2 on showcase UI pages (`docs/*.html`) |
-| `MAP` | `Ready` | Mode 3 passed at `168711f` (`0` blockers, `101/200` map lines, `44/44` watched files, `save-guard.sh` + `check-cheat.sh` + 12-plugin parity green) |
+| `MAP` | `Needs re-check` | Mode 3 passed with `0` blockers at `9717c07` (`101/200` lines, `135` paths, `44/44` watched, `save-guard.sh` + 12-plugin parity green), but uncommitted `/flow-security-audit` `v0.2.0` working-tree edits in `docs/PROJECT_MAP.md` & `scripts/validate-suite.ps1` await checkpoint commit |
 | `REF` | `Never run` | Advisory (`MilestoneTracked`, `3` slices since baseline): run `/flow-refactor-audit` Mode 2 or Mode 3 when ready |
-| `SPEC` | `Needs re-check` | Mode 2 passed at `d481410` on `deep-dive-series-requirements.md`, but `flow-cheat-scan-requirements.md` (new, unstaged `[x]` sync), `flow-plan-requirements.md`, & `flow-discuss-design-requirements.md` changed since pass |
+| `SPEC` | `Needs re-check` | Mode 2 passed at `d481410` on `deep-dive-series-requirements.md`, while `flow-security-audit-requirements.md` (`v1.3` dirty), `flow-cheat-scan-requirements.md`, `flow-plan-requirements.md`, & `flow-discuss-design-requirements.md` changed since pass |
 
 ## ① Urgent & Overdue *(Failed/stale SEC items, overdue review dates, or unconfirmed ready version)*
 *(None)*

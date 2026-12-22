@@ -39,10 +39,10 @@
       when: 'When: Graduating a prototype to real users or before major releases',
       accentVar: 'var(--stage-4)',
       trigger: 'In Stage 4 before /flow-qa Mode 4 (Release Check) and docs/RUNBOOK.md sign-off (first go-live also runs outdated-package & licence checks)',
-      summary: 'Spawns 3 parallel zero-history read-only subagents plus safe local dependency, outdated-package/licence, secret, Git-history, and emulator checks across the entire codebase.',
+      summary: 'Spawns parallel zero-history read-only subagents (sharding per package on > ~40k LOC repos) plus conditional stack overlays and safe local dependency, licence, CI/hook, secret, Git-history, and emulator checks.',
       steps: [
-        'Spawns Red-Team 1 (Auth & Business Logic, inherit), Red-Team 2 (Injection & OWASP LLM 2025, inherit), and Red-Team 3 (Secrets, CVEs & Wallet-Drain, flash).',
-        'Runs local-only automated checks: native lockfile CVE audit, outdated-package & licence check (flagging GPL/AGPL and unknown licences without auto-upgrading), redacted secret & Git-history grep, and localhost Firestore/Storage emulator tests.',
+        'Spawns Red-Team 1 (Auth, CSRF/Session & Fail-Closed Logic, inherit), Red-Team 2 (Injection/-- Args, Deserialization, XXE/Zip-Bombs & OWASP LLM 2025, inherit), and Red-Team 3 (Secrets, Crypto, Supply-Chain/CI, Audit Logging & Wallet-Drain, flash or inherit).',
+        'Runs local-only automated checks: native lockfile CVE audit, outdated-package & licence check (flagging GPL/AGPL and unknown licences without auto-upgrading), CI workflow & repo hook check, redacted secret & Git-history grep, and localhost Firestore/Storage emulator tests.',
         'Records any timed-out lens or missing emulator explicitly under Skipped / Incomplete Lenses & Coverage Gaps.',
         'Presents P0 to P3 plain-English exploit report and lets you pick Critical & High Fixes, Full Hardening, or Report Only.'
       ]
@@ -52,69 +52,73 @@
   var LENSES = [
     {
       id: 'rt-1',
-      label: 'Red-Team 1: Auth, IDOR & Logic (inherit)',
-      leftTitle: 'Red-Team 1 Focus (Model: inherit, deep exploit-chain reasoning)',
+      label: 'Red-Team 1: Auth, IDOR & Fail-Closed (inherit)',
+      leftTitle: 'Red-Team 1 Focus (Model: inherit, OWASP A01/A06/A07/A10 reasoning)',
       checks: [
         'Broken Access Control & IDOR (OWASP A01): verifies ownership and tenant/role checks on every endpoint, not just auth != null.',
         'Server / Admin SDK Rule Bypass: checks Cloud Functions, cron jobs, and service-role workers that bypass Firestore Rules and SQL RLS.',
-        'Session, Password & OAuth Hygiene: bcrypt/scrypt/argon2, httpOnly + secure + sameSite cookies, PKCE, state, and callback URL allowlists.',
-        'Webhook Signature & Replay Abuse: raw-body HMAC checks, constant-time compare, and double-spend / parallel curl race guards.'
+        'CSRF, Session Fixation, JWT & Enumeration (A07): argon2/scrypt/bcrypt, httpOnly + secure + sameSite + CSRF tokens, login session rotation, JWT alg/aud/iss checks, and PKCE.',
+        'Fail-Closed Exceptions & Replay/Webhooks (A10): hunts try/catch guards that fail open on timeout/error, partial multi-step transactions lacking rollback, and TOCTOU double-spends.'
       ],
       rightTitle: 'Real-World Failure Prevented',
       outcomes: [
         'Stops an attacker from swapping an id or orgId in an API body to read or overwrite another customer\'s records.',
-        'Prevents privilege escalation through background jobs or Admin SDK routes that forgot explicit role verification.',
-        'Blocks double-spending credits or redeeming single-use coupons via concurrent parallel requests.'
+        'Prevents fail-open catch blocks or background Admin SDK routes from granting access when an auth or quota check errors.',
+        'Blocks double-spending credits or corrupting multi-step balances via concurrent requests or mid-transaction errors.'
       ]
     },
     {
       id: 'rt-2',
-      label: 'Red-Team 2: Injection & AI Safety (inherit)',
-      leftTitle: 'Red-Team 2 Focus (Model: inherit, boundary & LLM reasoning)',
+      label: 'Red-Team 2: Injection, Integrity & AI (inherit)',
+      leftTitle: 'Red-Team 2 Focus (Model: inherit, OWASP A01/A02/A05/A08/X01 & LLM 2025)',
       checks: [
-        'SQL, NoSQL, Command & Template Injection: traces untrusted params, headers, filenames, and LLM outputs to parameterized sinks and shell: false.',
-        'XSS, SSRF & Path Traversal: hunts innerHTML/dangerouslySetInnerHTML, internal metadata IP fetches (169.254.169.254), and Zip Slip / symlink traversal.',
-        'File Uploads & CSV Formula Injection: magic-byte content inspection, randomized keys, non-executable serving, and leading =/+/-/@ neutralization.',
+        'SQL/ORM, Command & -- Argument Injection (A05): traces untrusted inputs and LLM outputs to parameterized queries, shell: false arrays, and -- end-of-options CLI delimiters.',
+        'Deserialization, Prototype Pollution & Mass Assignment (A08): flags unsafe pickle/YAML/Java/.NET deserializers, __proto__ merges, and raw req.body ORM binding.',
+        'XSS, Clickjacking, SSRF, XXE & Zip-Bombs (A01/A02/X01): hunts DOM sinks, frame-ancestors/noopener gaps, metadata IP fetches, SVG/XML XXE, symlink/hardlink Zip-Slip, and uncompressed byte caps.',
         'OWASP Top 10 for LLM Applications 2025: untrusted model output (LLM05), prompt injection boundaries (LLM01), cross-tenant RAG leaks, and excessive agency (LLM06).'
       ],
       rightTitle: 'Real-World Failure Prevented',
       outcomes: [
-        'Prevents malicious user input or scraped web pages from executing arbitrary shell commands, SQL queries, or DOM scripts.',
-        'Blocks SSRF probes against cloud metadata endpoints and stops destructive path-traversal deletions.',
+        'Prevents crafted inputs, leading-dash CLI arguments, or unsafe deserializers from achieving server or workstation RCE.',
+        'Stops callers from injecting role: "admin" via ORM mass assignment or crashing servers with SVG XXE / zip bombs.',
         'Keeps untrusted prompt text from hijacking tool calls or leaking another tenant\'s documents.'
       ]
     },
     {
       id: 'rt-3',
-      label: 'Red-Team 3: Secrets, CVEs & Wallet-Drain (flash)',
-      leftTitle: 'Red-Team 3 Focus (Model: flash, fast pattern & config scan)',
+      label: 'Red-Team 3: Crypto, Supply-Chain & Drain (flash/inherit)',
+      leftTitle: 'Red-Team 3 Focus (flash default; auto-elevates to inherit on crypto/CI/desktop)',
       checks: [
-        'Secrets in Code, Env & Git History: scans source, tracked .env* files, and git log -p for private keys and API tokens (redacted in reports).',
-        'Client-Exposed Privileged Keys: checks VITE_*, REACT_APP_*, NEXT_PUBLIC_*, Dart --dart-define, and Android BuildConfig for leaked server secrets.',
-        'Supply-Chain, CVEs & Licences: checks competing lockfiles, unreviewed postinstall scripts, native CVE audit (npm audit, pip-audit, dotnet vulnerable), outdated packages, and GPL/AGPL or unknown licences.',
-        'Wallet-Drain & Billing Exhaustion (LLM10): verifies auth, shared-store rate limits, token/cost caps, App Check, and bounded pagination on paid APIs.'
+        'Secrets & Client Bundle Leaks: scans source, tracked .env* files, git log -p, VITE_*/NEXT_PUBLIC_*, and mobile builds for server keys (always redacted).',
+        'Cryptography & Sensitive Caching (A04): flags Math.random()/weak PRNGs for tokens/OTPs, MD5/SHA1/ECB/reused IVs, disabled TLS verification, and missing Cache-Control: no-store.',
+        'Supply-Chain, SRI, CI & Workspace Hooks (A03/A08): checks lockfile CVEs, licences, postinstall scripts, missing CDN SRI/update signatures, GitHub Actions run: injection, and .vscode/.mcp.json hooks.',
+        'Audit Logging, Exception Cleanup & Wallet-Drain (A09/A10/LLM10): checks failed-auth/403 audit logs + CRLF log-injection neutralization, finally resource cleanup, and shared-store rate limits/App Check.'
       ],
       rightTitle: 'Real-World Failure Prevented',
       outcomes: [
-        'Catches exposed Stripe, Twilio, or Admin keys before client bundling or public Git pushes compromise an account.',
-        'Stops bots from spamming unauthenticated AI inference, SMS OTPs, or expensive aggregations into a runaway cloud bill.',
-        'Surfaces vulnerable transitive dependencies without mutating lockfiles during read-only assessment.'
+        'Catches weak Math.random() tokens, exposed Stripe/Admin keys, and compromised postinstall or CI workflow hooks before compromise.',
+        'Ensures active attacks trigger clean, unforgeable security logs and alerts without leaking PII or locking file handles.',
+        'Stops bots from spamming unauthenticated AI inference, SMS OTPs, or expensive aggregations into a runaway cloud bill.'
       ]
     }
   ];
 
   var OVERLAYS = [
     {
-      title: 'Layer 1: Universal Red-Team Lenses',
-      body: 'Stack-agnostic checks covering any language or storage engine, adapted from MIT-licensed addyosmani/agent-skills and OWASP Top 10 / LLM Top 10 2025.'
+      title: 'Layer 1: Universal Red-Team Lenses (OWASP 2025)',
+      body: 'Stack-agnostic checks across OWASP Top 10:2025 (A01 to A10, X01 to X03) and OWASP LLM Top 10 2025, adapted from MIT-licensed addyosmani/agent-skills.'
     },
     {
       title: 'Layer 2: Web & Firebase Overlay',
-      body: 'Auto-loaded when package.json, firebase.json, firestore.rules, or storage.rules exist; pairs with firebase-security-rules-auditor and firestore-rules-author.'
+      body: 'Conditional overlay loaded when package.json, firebase.json, firestore.rules, or storage.rules exist; checks rules, Admin SDK functions, SRI/CSP, active SVG uploads, and billing drains.'
     },
     {
       title: 'Layer 2: Android, Flutter & SQLite Overlay',
-      body: 'Auto-loaded when pubspec.yaml or android/ exist; inspects Keystore/secure storage, deep links, exported components, WebViews, and SQLite boundaries.'
+      body: 'Conditional overlay loaded when pubspec.yaml or android/ exist; inspects Keystore/secure storage, deep links, exported IPC components, WebViews, and SQLite boundaries.'
+    },
+    {
+      title: 'Layer 2: Desktop, CLI & Local-System Overlay',
+      body: 'Conditional overlay (0 tokens when absent) for Electron/Tauri, desktop UI, CLIs, localhost daemons, native/FFI, and MCP tools; blocks user-OS RCE, browser-to-localhost pivots, binary/link hijacking, and unsigned auto-updates.'
     }
   ];
 

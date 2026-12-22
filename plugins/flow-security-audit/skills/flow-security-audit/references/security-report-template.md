@@ -9,7 +9,7 @@ Write `<appDataDir>/brain/<conversation-id>/security_audit_report.md` (`UserFaci
 > **Read-Only Security Assessment Completed**: Zero workspace files were modified during this audit, and all active checks ran strictly against local source code, localhost, or local emulators (never live production or external hosts).
 > - **Audit Mode**: `Mode 1: Design Threat Model` | `Mode 2: Targeted Red-Team Check` | `Mode 3: Full Pre-Launch Red-Team Audit`
 > - **Detected Stack & Storage**: `<Language(s) / Framework(s)>` + `<SQL / NoSQL / Local Files / Cloud APIs / AI-LLM>`
-> - **Active Lenses & Overlays**: `Universal Red-Team Lenses` + `<Web/Firebase Overlay / Android/Flutter Overlay / firebase-security-rules-auditor>`
+> - **Active Lenses & Overlays**: `Universal Red-Team Lenses (OWASP Top 10:2025)` + `<Web/Firebase Overlay / Android/Flutter Overlay / Desktop-CLI-System Overlay / firebase-security-rules-auditor>`
 
 ---
 
@@ -73,7 +73,7 @@ Write `<appDataDir>/brain/<conversation-id>/security_audit_report.md` (`UserFaci
 | :--- | :--- | :--- | :--- |
 | **Dependency CVE Audit** | `<e.g., npm audit --omit=dev / pip-audit>` | `Passed` / `Issues Found` / `Skipped` | `<Counts of reachable Critical/High CVEs or reason skipped>` |
 | **Outdated Packages & Licences** | `<e.g., npm outdated + licence check (Mode 3 only)>` | `Passed` / `Issues Found` / `Skipped` | `<Major-behind packages (never auto-upgraded); GPL/AGPL or unknown licences explained plainly>` |
-| **Secret & Git-History Scan** | `<Local pattern scan across source & git log>` | `Clean` / `Leaks Found` / `Skipped` | `<Files/commits flagged with values redacted>` |
+| **Secret, CI & Hook Scan** | `<Local pattern scan across source, git log, CI & repo hooks>` | `Clean` / `Leaks or Risks Found` / `Skipped` | `<Files/commits/workflows flagged with secret values redacted>` |
 | **Local Emulator Rules Tests** | `<e.g., firebase emulators:exec ...>` | `Passed` / `Failed` / `Skipped` | `<Pass/fail counts or why skipped>` |
 
 ---
@@ -94,5 +94,5 @@ Write `<appDataDir>/brain/<conversation-id>/security_audit_report.md` (`UserFaci
 ## Local Automated Scan Recipes (Mode 3 Step 1.2)
 Run strictly read-only against local workspace/emulators (never modify lockfiles or scan live/staging hosts):
 - **Dependency CVE, Outdated & Licence Audit**: Run native lockfile audit (`npm audit --json` / `npm audit`, `pnpm audit`, `pip-audit`, `flutter pub outdated`, `dotnet list package --vulnerable`). In full **Mode 3 ONLY** (never in Modes 1–2, embedded close-out reviews, or `/flow-refactor-audit` Pit-Stop), also report outdated packages (`npm outdated` or stack equivalent) and check dependency licences—flagging `GPL`/`AGPL` (with a plain-language explanation of the source-sharing obligation) and unknown licences. Never run `npm audit fix --force` or auto-upgrade major versions (route upgrades through `/flow-plan` with the save guard).
-- **Secret & Git-History Pattern Scan**: Scan source files, `.env*` templates/tracked files, and Git history (`git log -p` / `git grep`) for private keys (`BEGIN ... PRIVATE KEY`), `sk_live_`, `AIza`, Twilio `AC`/`SK` tokens, Bearer/JWT secrets—**always redact** matched values (e.g., `AIza...REDACTED`).
+- **Secret, Git-History & CI/Workspace Hook Scan**: Scan source files, `.env*` templates/tracked files, and Git history (`git log -p` / `git grep`) for private keys (`BEGIN ... PRIVATE KEY`), `sk_live_`, `AIza`, Twilio `AC`/`SK` tokens, Bearer/JWT secrets—**always redact** matched values (e.g., `AIza...REDACTED`). Also inspect `.github/workflows/*.yml` (untrusted `${{ github.event.* }}` in `run:`), `package.json` `postinstall`/`install` scripts, `.vscode/tasks.json`, and `.mcp.json` for supply-chain or workstation command-execution vectors.
 - **Local Emulator Negative Rules Tests**: Run Firestore/Storage emulator tests against `localhost` only if configured; otherwise mark *Skipped (no local emulator configured)*.

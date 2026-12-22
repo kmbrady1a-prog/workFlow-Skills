@@ -25,11 +25,12 @@ Load this overlay alongside `universal-redteam-lenses.md` whenever `package.json
 - **Bundler Prefix Leaks**: Inspect `.env*`, `vite.config.*`, and source code for private server secrets placed under client-bundled prefixes (`VITE_*`, `REACT_APP_*`, `NEXT_PUBLIC_*`).
   - Public Firebase Web config (`apiKey`, `authDomain`, `projectId`) is expected to be public (and protected via Rules + App Check + API key HTTP referrer/API restrictions).
   - **NEVER** expose `FIREBASE_SERVICE_ACCOUNT`, Twilio `AUTH_TOKEN`, Stripe `sk_live_`/`sk_test_`, Gemini/OpenAI server API keys, or webhook signing secrets in client code or client-prefixed env vars.
-- **Hosting & Security Headers (`firebase.json` / `vercel.json` / server middleware)**:
-  - Verify `Content-Security-Policy` (restricting `script-src`, `object-src 'none'`, `frame-ancestors`), `X-Content-Type-Options: nosniff`, `X-Frame-Options` / `frame-ancestors`, and `Referrer-Policy` are configured—and check `rewrites` so API/admin paths don't silently serve `index.html` or leak dev endpoints.
+- **Hosting, Headers & Third-Party Integrity (`firebase.json` / `vercel.json` / server middleware)**:
+  - Verify `Content-Security-Policy` (restricting `script-src`, `object-src 'none'`, `frame-ancestors`), `X-Content-Type-Options: nosniff`, `X-Frame-Options` / `frame-ancestors` (clickjacking), `Referrer-Policy`, and `Cache-Control: no-store` on sensitive API responses—and check `rewrites` so API/admin paths don't silently serve `index.html` or leak dev endpoints.
+  - Require Subresource Integrity (`integrity="sha384-..."`) on external CDN scripts (`OWASP A08:2025`) and avoid wildcard parent-domain session cookies (`Domain=.example.com`) when subdomains point to third-party SaaS/CDNs.
 
-## 4. Browser XSS, Auth Storage & Firestore Billing Abuse
-- **XSS & DOM Sinks**: Hunt `dangerouslySetInnerHTML`, `innerHTML`, `eval`, `new Function`, unvalidated `href={userUrl}` (`javascript:` URI injection), and unsafe markdown/HTML renderers.
+## 4. Browser XSS, Active Uploads, Auth Storage & Firestore Billing Abuse
+- **XSS, Tabnabbing & Active Upload Execution**: Hunt `dangerouslySetInnerHTML`, `innerHTML`, `eval`, `new Function`, unvalidated `href={userUrl}` (`javascript:` URI injection), external `target="_blank"` links missing `rel="noopener"`, unsafe markdown/HTML renderers, and user-uploaded `.svg`/`.html` files served inline from the app origin instead of `Content-Disposition: attachment` + `nosniff` / isolated sandbox bucket.
 - **Token & Session Storage**: Flag auth/refresh tokens or sensitive PII stored in `localStorage`/`sessionStorage` when server-issued `httpOnly` session cookies should be used, and check logout flows for complete listener (`onSnapshot`) + local cache teardown.
 - **Unbounded Queries & Trigger Loops (Wallet-Drain)**:
   - Flag client or function `getDocs(collection(...))` and broad root `onSnapshot` listeners without `where` tenant filters or `limit()`—attackers or normal traffic can trigger runaway Firestore read billing.

@@ -144,6 +144,71 @@ else {
     Pass-Check "flow-plan SKILL.md is $flowPlanLines lines (<= 200)"
 }
 
+# 3b. flow-security-audit zero-rule, OWASP 2025 & overlay line-cap hygiene (SEC-NFR-05/06, SEC-REQ-05/09/10)
+$secRulesDir = Join-Path $RepoRoot 'plugins\flow-security-audit\rules'
+if (Test-Path $secRulesDir) {
+    Add-Failure "plugins/flow-security-audit/rules must not exist (SEC-NFR-06)"
+}
+else {
+    Pass-Check "plugins/flow-security-audit ships zero rules/ (SEC-NFR-06)"
+}
+
+$secSkillPath = Join-Path $RepoRoot 'plugins\flow-security-audit\skills\flow-security-audit\SKILL.md'
+if (-not (Test-Path $secSkillPath)) {
+    Add-Failure "Missing SKILL.md at plugins/flow-security-audit/skills/flow-security-audit/SKILL.md"
+}
+else {
+    $secSkillLines = @(Get-Content -Path $secSkillPath -Encoding UTF8).Count
+    if ($secSkillLines -gt 110) {
+        Add-Failure "plugins/flow-security-audit/skills/flow-security-audit/SKILL.md is $secSkillLines lines (limit <= 110)"
+    }
+    else {
+        Pass-Check "flow-security-audit SKILL.md is $secSkillLines lines (<= 110)"
+    }
+}
+
+$secRefDir = Join-Path $RepoRoot 'plugins\flow-security-audit\skills\flow-security-audit\references'
+$secUniversalPath = Join-Path $secRefDir 'universal-redteam-lenses.md'
+if (-not (Test-Path $secUniversalPath)) {
+    Add-Failure "Missing universal-redteam-lenses.md in plugins/flow-security-audit (SEC-REQ-05)"
+}
+else {
+    $secUniversalLines = @(Get-Content -Path $secUniversalPath -Encoding UTF8).Count
+    $secUniversalRaw = Get-Content -Path $secUniversalPath -Raw -Encoding UTF8
+    if ($secUniversalLines -gt 115) {
+        Add-Failure "universal-redteam-lenses.md is $secUniversalLines lines (limit <= 115, SEC-NFR-06)"
+    }
+    if ($secUniversalRaw -notmatch 'addyosmani/agent-skills' -or $secUniversalRaw -notmatch 'OWASP Top 10:2025') {
+        Add-Failure "universal-redteam-lenses.md missing required addyosmani/agent-skills or OWASP Top 10:2025 attribution/alignment (SEC-REQ-09, SEC-NFR-05)"
+    }
+    if ($secUniversalLines -le 115 -and $secUniversalRaw -match 'addyosmani/agent-skills' -and $secUniversalRaw -match 'OWASP Top 10:2025') {
+        Pass-Check "universal-redteam-lenses.md is $secUniversalLines lines (<= 115) with OWASP Top 10:2025 & MIT attribution"
+    }
+}
+
+$requiredSecOverlays = @(
+    'web-firebase-security-overlay.md',
+    'android-flutter-security-overlay.md',
+    'desktop-cli-system-security-overlay.md'
+)
+$secOverlayFails = 0
+foreach ($ovName in $requiredSecOverlays) {
+    $ovPath = Join-Path $secRefDir $ovName
+    if (-not (Test-Path $ovPath)) {
+        $secOverlayFails++
+        Add-Failure "Missing required security overlay plugins/flow-security-audit/skills/flow-security-audit/references/$ovName (SEC-REQ-05/10)"
+        continue
+    }
+    $ovLines = @(Get-Content -Path $ovPath -Encoding UTF8).Count
+    if ($ovLines -gt 55) {
+        $secOverlayFails++
+        Add-Failure "Security overlay $ovName is $ovLines lines (limit <= 55, SEC-NFR-06)"
+    }
+}
+if ($secOverlayFails -eq 0) {
+    Pass-Check "Verified all 3 flow-security-audit Layer 2 overlays exist and stay <= 55 lines"
+}
+
 # 4. Global AGENTS.md & topic rule frontmatter hygiene
 $flowDirs = Get-ChildItem -Path (Join-Path $RepoRoot 'plugins') -Directory -Filter 'flow-*'
 foreach ($dir in $flowDirs) {

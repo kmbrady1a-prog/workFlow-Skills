@@ -318,7 +318,7 @@ window.FLOW_DEEP_DIVE_MANIFEST = {
       "bundleHref": "./deep-dive-security-audit-md.js",
       "bundleGlobal": "FLOW_DEEP_DIVE_SECURITY_AUDIT_MD",
       "dossierPath": "docs/research/deep-dive-security-audit-dossier.md",
-      "summary": "Threat-models auth, Firestore/SQL rules, secrets, and injection via 3 zero-history attacker lenses, firestore-rules-author delegation, and exploit tests.",
+      "summary": "Audits OWASP Top 10:2025 app boundaries and user-system endpoints via zero-history attacker lenses, conditional overlays, firestore-rules-author delegation, and exploit tests.",
       "prevSlug": "refactor-audit",
       "nextSlug": "qa",
       "credits": [
@@ -326,6 +326,11 @@ window.FLOW_DEEP_DIVE_MANIFEST = {
           "name": "Addy Osmani Agent Skills (STRIDE & Three-Tier Boundary)",
           "url": "https://github.com/addyosmani/agent-skills",
           "license": "MIT"
+        },
+        {
+          "name": "OWASP Top 10:2025 (OWASP/Top10)",
+          "url": "https://github.com/OWASP/Top10/tree/master/2025/docs/en",
+          "license": "CC BY-SA 4.0"
         }
       ]
     },
