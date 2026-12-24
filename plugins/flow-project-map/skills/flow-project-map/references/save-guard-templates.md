@@ -103,11 +103,22 @@ if [ "$MODE" = "diff" ]; then
   fi
   set -- --no-ext-diff --no-textconv -U0 --no-color --diff-filter=AMCR "$BASE"
 else
+  if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    echo "Cheat scan BLOCKED: --staged requires a Git repository." >&2
+    exit 1
+  fi
   set -- --cached --no-ext-diff --no-textconv -U0 --no-color --diff-filter=AMCR
 fi
 
-# Stream diff into POSIX awk with normalized git diff config (prevents quotepath/prefix bypasses)
-git -c core.quotepath=false -c diff.noprefix=false -c diff.mnemonicPrefix=false diff "$@" | awk '
+# Capture diff to a temp file so git diff errors fail closed instead of piping 0 bytes to awk
+DIFF_TMP=$(mktemp "${TMPDIR:-/tmp}/check-cheat.XXXXXX")
+trap 'rm -f "$DIFF_TMP"' EXIT
+if ! git -c core.quotepath=false -c diff.noprefix=false -c diff.mnemonicPrefix=false diff "$@" >"$DIFF_TMP"; then
+  echo "Cheat scan BLOCKED: git diff failed." >&2
+  exit 1
+fi
+
+awk '
 function is_ph(tok,    low) {
   low = tolower(tok)
   return (low ~ /(redacted|example|your_key|your-key|placeholder|dummy|changeme|fake_key|test_secret)/)
@@ -263,7 +274,7 @@ END {
   print "Cheat scan PASSED (0 issues)."
   exit 0
 }
-'
+' "$DIFF_TMP"
 ```
 
 ### Per-Hook-Manager Installation (Append Only — Never Overwrite)

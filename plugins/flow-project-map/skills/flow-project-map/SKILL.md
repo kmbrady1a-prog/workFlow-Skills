@@ -16,6 +16,8 @@ Establish and maintain a compact **2-file Project Context Kit** (`GEMINI.md` + `
 
 Check `<user_information>` for an active workspace: if none, stop and ask the user to open one; otherwise proceed to **Step 1**.
 
+- **Install Check**: Confirm the 4 always-on suite rules (*Project Map*, *Plan Gate*, *Floor Guard*, *Front Doors*) are loaded in your instructions and referenced conditional topic rules exist; if any are missing, pause, warn of a partial `SKILL.md`-only install, and offer full setup via https://kmbrady1a-prog.github.io/workFlow-Skills/install.html.
+
 ---
 
 ## Step 1: Detect Operating Mode
@@ -85,6 +87,7 @@ Keep existing maps accurate, lean, and ghost-free without touching source code o
    - Check line and byte counts: `GEMINI.md` <= ~120 lines (flag oversized `GEMINI.md` > ~120 lines or > ~6 KB carrying screen/module tables that belong on-demand in `docs/PROJECT_MAP.md`); `docs/PROJECT_MAP.md` (and each linked sub-map) <= ~200 lines.
    - Collapse verbose descriptions into crisp 1-line rows, remove duplicate entries, and strip any appended changelog/history prose.
    - Remind user to run `/context` and `/usage` (CLI) to audit always-on rules and idle raw MCP tool schemas (toggle unused MCPs off between chats).
+   - Verify the 4 always-on suite rules (*Project Map*, *Plan Gate*, *Floor Guard*, *Front Doors*) and 7 conditional topic rules are active in the user's harness; flag any missing rules as a partial `SKILL.md`-only install with a pointer to `docs/install.html` / `docs/install.js`.
 5. **Report Summary**: Quote the map-check output and summarize fixed paths, newly mapped items, trimmed lines, save-guard status, `docs/BACKLOG.md` refresh, plain-language readiness table (`Ready` / `Needs re-check` / `Never run` / `Blocked`), and clickable links, then close below.
 
 ---
@@ -93,4 +96,4 @@ Keep existing maps accurate, lean, and ghost-free without touching source code o
 
 End every completed Mode 1, Mode 2, or Mode 3 run with this concise 2–3 line block:
 - **Next Steps**: *Mode 1* -> run **`/flow-discuss-design`** (Quick Outline or Deep Spec) or **`/flow-plan`** (auto-bundles remaining Slice #0 items as Phase 0); *Modes 2–3* -> run **`/flow-discuss-design`** for new features or **`/flow-plan`** to build the next slice.
-- **Session Hygiene**: *Tip: start `/flow-discuss-design` or `/flow-plan` in a fresh chat now that `GEMINI.md` and `docs/PROJECT_MAP.md` carry your routing context.*
+- **Session Hygiene**: *Start `/flow-discuss-design` or `/flow-plan` in a fresh chat now that `GEMINI.md` and `docs/PROJECT_MAP.md` carry your routing context: evaluate the mapped scope via `plugins/flow-plan/skills/flow-plan/references/model-routing.md` and emit **one** concrete next-chat model + thinking-level pick with a 1-line reason (never switch models mid-chat).*

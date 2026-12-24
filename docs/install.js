@@ -27,7 +27,7 @@
       note: 'Preserves Plan Approval Gates, Floor Guard, Front Doors, and zero-history isolation without Antigravity tool bloat',
       steps: [
         'Copy the universal conversion prompt below and paste it into your coding agent.',
-        'Answer its two setup questions (global vs. project install, and whether Firebase/Firestore is in scope).',
+        'Answer its three setup questions (global vs. project install, Firebase/Firestore scope, and your model lineup).',
         'Let the agent merge the 4 core rules, convert conditional rules, and map Antigravity primitives (ask_question, exit_plan_mode, invoke_subagent) to its native tools.',
         'Review its post-conversion verification summary and start with /flow-project-map or /flow-plan.'
       ]
@@ -63,7 +63,7 @@
     { layer: '3. Conditional Topic Rules', agy: '7 trigger: model_decision rules (4 in flow-refactor-audit/rules/, 3 in flow-spec-check/rules/)', target: 'Map to native path/glob rules or load on demand from references/.' },
     { layer: '4. Project Context Kit & Logs', agy: 'GEMINI.md (<= 120 lines) + docs/PROJECT_MAP.md (<= 200 lines) + mechanical-checks.md + backlog-template.md + release-check.md', target: 'Rename GEMINI.md to native root file (e.g. CLAUDE.md / AGENTS.md) while keeping PROJECT_MAP.md, sub-maps, save-guard/map recipes, BACKLOG/RUNBOOK templates, and docs/lessons.md intact.' },
     { layer: '5. Tools, Plan Gate & Subagents', agy: 'ask_question, exit_plan_mode, appDataDir, invoke_subagent (flash/inherit), firestore-rules-author', target: 'Translate to native interactive questions, Plan Mode, local scratch reports, subagent tiers, and web/browser tools.' },
-    { layer: '6. Operational Hygiene & Check', agy: 'Gemini prompt-caching tips + validate-suite.ps1', target: 'Strip Antigravity-only CLI/caching notes, verify all local paths resolve, and confirm zero unmapped tool names remain.' }
+    { layer: '6. Operational Hygiene & Check', agy: 'model-routing.md + Gemini prompt-caching tips + validate-suite.ps1', target: 'Rewrite model-routing.md to your chosen model lineup; strip Antigravity-only CLI/caching notes, verify all local paths resolve, and confirm zero unmapped tool names remain.' }
   ];
 
   var UNIVERSAL_PROMPT = [
@@ -74,6 +74,7 @@
     'Before making changes, inspect your own harness capabilities and ask me briefly:',
     '1. Whether to install globally (user-wide) or locally in a specific project.',
     '2. Whether I use Firebase/Firestore (so you know whether to keep or strip Firestore/emulator overlays and `firestore-rules-author` delegation).',
+    '3. Which model lineup you use for Light / Standard / Deep / Parallel work (e.g., Claude Haiku/Sonnet/Opus, OpenAI/Codex tiers, Gemini/Antigravity, or custom—or say "default" to use generic Fast/Standard/Deep tiers) so you can populate `model-routing.md` with my exact models.',
     '',
     'Then convert all 9 `/flow-*` plugins as a set into your native format using these exact mapping rules, preserving all engineering guardrails, read-only gates, verification rules, and subagent isolation:',
     '',
@@ -100,8 +101,9 @@
     '   - `firestore-rules-author` -> if Firebase is in scope, map to a dedicated Firestore rules specialist agent/skill in your environment (or explicitly allow direct rules review using a strict checklist if no subagent exists); if Firebase is out of scope, leave Firebase overlays optional/omitted.',
     '   - `search_web` & `browser` / `chrome-devtools` -> your native web search tool and browser/Playwright tool (or manual/CLI fallback if unavailable).',
     '',
-    '5. **Remove Gemini/Antigravity-Specific Operational Notes**',
-    '   - Strip references to Gemini prompt caching, `Flash`/`Pro`/Orchestrator model tiers, `antigravity` CLI commands, and Windows PowerShell plugin sync.',
+    '5. **Remap Model Routing & Remove Antigravity-Specific Operational Notes**',
+    '   - Rewrite `model-routing.md` (under `flow-plan/references/`) with my answered model lineup (or generic `Fast / Standard / Deep / Parallel` tiers if skipped) and remap cross-skill `plugins/flow-plan/skills/flow-plan/references/model-routing.md` paths in the other 8 `SKILL.md`s.',
+    '   - Adapt or strip Antigravity-only `Install Check` clauses (4-rule Antigravity paths), Gemini prompt-caching tips, `antigravity` CLI commands, and Windows PowerShell plugin sync notes.',
     '',
     '6. **Verify Before Finishing**',
     '   - Confirm all internal file/reference links in the converted `SKILL.md` and rule files resolve on disk.',
@@ -110,45 +112,10 @@
   ].join('\n');
 
   var activeMode = 0;
-  var copyTimers = new WeakMap();
-
-  function byId(id) { return document.getElementById(id); }
-  function clearNode(node) { while (node.firstChild) node.removeChild(node.firstChild); }
-  function el(tag, className, text) {
-    var node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined && text !== null) node.textContent = text;
-    return node;
-  }
-
-  function copyText(text, btn, defaultLabel) {
-    function setFeedback(label, isOk) {
-      var prev = copyTimers.get(btn);
-      if (prev) clearTimeout(prev);
-      btn.textContent = label;
-      btn.classList.toggle('is-copied', isOk);
-      copyTimers.set(btn, setTimeout(function () {
-        btn.textContent = defaultLabel;
-        btn.classList.remove('is-copied');
-        copyTimers.delete(btn);
-      }, 1800));
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { setFeedback('Copied', true); }, function () { fallbackCopy(text, setFeedback); });
-    } else {
-      fallbackCopy(text, setFeedback);
-    }
-  }
-
-  function fallbackCopy(text, done) {
-    var ta = el('textarea');
-    ta.value = text; ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try { var ok = document.execCommand('copy'); done(ok ? 'Copied' : 'Copy failed', ok); }
-    catch (e) { done('Copy failed', false); }
-    document.body.removeChild(ta);
-  }
+  var S = window.FlowShowcase;
+  var byId = S.byId;
+  var clearNode = S.clearNode;
+  var el = S.el;
 
   function buildCopyCard(title, metaText, codeText, btnLabel) {
     var card = el('article', 'prompt-item');
@@ -158,7 +125,7 @@
     meta.appendChild(el('p', 'prompt-meta', metaText));
     var btn = el('button', 'copy-btn', btnLabel);
     btn.type = 'button';
-    btn.addEventListener('click', function () { copyText(codeText, btn, btnLabel); });
+    btn.addEventListener('click', function () { S.copyText(codeText, btn, btnLabel, 'Copied'); });
     head.appendChild(meta);
     head.appendChild(btn);
     var pre = el('pre', 'prompt-pre');
@@ -169,19 +136,18 @@
   }
 
   function renderWorkbench() {
-    var tabs = byId('install-mode-tabs');
-    clearNode(tabs);
-    PATHS.forEach(function (p, idx) {
-      var btn = el('button', 'seg-btn', p.shortLabel);
-      btn.type = 'button';
-      btn.setAttribute('role', 'tab');
-      btn.setAttribute('aria-selected', idx === activeMode ? 'true' : 'false');
-      btn.addEventListener('click', function () { activeMode = idx; renderWorkbench(); });
-      tabs.appendChild(btn);
-    });
+    S.renderSegTabs(
+      byId('install-mode-tabs'),
+      PATHS,
+      function (_p, idx) { return idx === activeMode; },
+      function (p) { return p.shortLabel; },
+      function (_p, idx) { activeMode = idx; renderWorkbench(); },
+      { panelId: 'install-mode-panel', idPrefix: 'install-tab' }
+    );
 
     var cur = PATHS[activeMode];
     var panel = byId('install-mode-panel');
+    panel.setAttribute('aria-labelledby', 'install-tab-' + activeMode);
     clearNode(panel);
     var left = el('div');
     var bar = el('div', 'stage-bar');
@@ -228,26 +194,7 @@
     ));
   }
 
-  function bindChrome() {
-    var header = byId('site-header');
-    function onScroll() { header.classList.toggle('is-scrolled', window.scrollY > 12); }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-
-    var toggle = byId('nav-toggle');
-    var drawer = byId('mobile-drawer');
-    function closeDrawer() { drawer.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); }
-    toggle.addEventListener('click', function () {
-      var open = drawer.classList.toggle('is-open');
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-    drawer.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', closeDrawer); });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && drawer.classList.contains('is-open')) closeDrawer();
-    });
-  }
-
   renderWorkbench();
   renderStatic();
-  bindChrome();
+  S.bindChrome();
 })();

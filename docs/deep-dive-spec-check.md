@@ -1,6 +1,6 @@
 # Technical Deep Dive (Part 3): `/flow-spec-check` — Zero-History Goldfish Stress-Testing, Drift & Doubt Diff
 
-> **Audience & Scope**: Written for experienced vibe coders, software engineers, and harness reviewers evaluating `kmbrady1a-prog/workFlow-Skills`. This paper inspects `plugins/flow-spec-check/` (`v0.2.0`) and `docs/specs/flow-spec-check-requirements.md`: how 3 parallel zero-history Goldfish critics catch spec blind spots before code exists, how Mode 2 audits map freshness and Execution Floor erosion without trusting `[x]` checkboxes, how Mode 3 isolates `ARTIFACT + CONTRACT` for adversarial disproof on Risk Zones, and how an 8-line always-on `AGENTS.md` pairs with three `trigger: model_decision` overlays (`test-quality.md`, `receiving-code-review.md`, `reliability-loop.md`).
+> **Audience & Scope**: Written for experienced vibe coders, software engineers, and harness reviewers evaluating `kmbrady1a-prog/workFlow-Skills`. This paper inspects `plugins/flow-spec-check/` (`v0.2.0`) and `docs/specs/flow-spec-check-requirements.md`: how 3 parallel zero-history Goldfish critics catch spec blind spots before code exists, how Mode 2 audits map freshness and Execution Floor erosion without trusting `[x]` checkboxes, how Mode 3 isolates `ARTIFACT + CONTRACT` for adversarial disproof on Risk Zones, and how a 7-line always-on `AGENTS.md` pairs with three `trigger: model_decision` overlays (`test-quality.md`, `receiving-code-review.md`, `reliability-loop.md`).
 
 ---
 
@@ -59,9 +59,9 @@ Mode 3 protects high-stakes edits both on demand and automatically when `/flow-p
 
 ## Pillar 2: Always-On `AGENTS.md` & Three `model_decision` Topic Overlays
 
-`plugins/flow-spec-check/` separates universal non-overridable invariants from deep procedural checklists so every unrelated prompt pays only `8` lines (`2,135` bytes) of prefix overhead:
+`plugins/flow-spec-check/` separates universal non-overridable invariants from deep procedural checklists so every unrelated prompt pays only `7` lines (`1,322` bytes) of prefix overhead:
 
-### 2.1 Always-On Global Rule (`rules/AGENTS.md`, `8` Lines, Zero Frontmatter)
+### 2.1 Always-On Global Rule (`rules/AGENTS.md`, `7` Lines, Zero Frontmatter)
 
 Strictly capped at `<= 10` lines in `README.md` / `docs/PROJECT_MAP.md` (and `<= 40` in `SPEC-NFR-03`) with plain Markdown only (no YAML `---`), `rules/AGENTS.md` encodes six universal invariants:
 
@@ -105,7 +105,7 @@ Three concrete checklists prevent false positives and excuse-making when the ove
 | **Mode 1 Parallel 3-Lens Zero-History Goldfish Critics** (`SKILL.md` Mode 1 & `goldfish-lenses.md`) | **Human / Zero-History Gate** | Pre-`/flow-plan` spec stress-test | Spawns 3 read-only `research` subagents (`flash` A spec-only, `inherit` B code-reuse-only excluding `docs/specs/*`, `inherit` C spec-only UX/TRIZ) + 4-option `ask_question` gate. | Cannot verify runtime behavior of unbuilt code; if all 3 subagents fail or time out, halts cleanly instead of synthesizing empty verdicts. |
 | **Mode 3 Adversarial Doubt Diff & Embedded Risk-Zone Gate** (`SKILL.md` Mode 3 & `reliability-loop.md` § Risk zones) | **Human / Zero-History Gate** | Risk-zone `/flow-plan` or `/flow-debug` close-out & standalone diff | Isolates reasoning-stripped `ARTIFACT + CONTRACT` (+ `ATTACKER_CHECKLIST` when embedded) on `inherit+` tier, reconciles in strict 4-tier order (`<= 3` cycles), and withholds checkpoint on `Valid + Actionable`. | Halts as an explicit coverage gap if the Doubt subagent errors; remains bounded by contract clarity and local runtime/emulator test execution. |
 | **Spec Traceability & Living-Spec Sync Gate** (`SKILL.md` Guardrails 2–3, `SPEC-REQ-08`..`09`) | **Human / Zero-History Gate** | Mode 1 & Mode 2 `ask_question` revision gates | Blocks unapproved spec edits; preserves immutable `REQ-*`/`NFR-*` IDs, strikes deprecated items, preserves Open Questions by heading, and stamps `docs/FLOW_STATUS.md`. | Procedural gate during `/flow-spec-check`; direct manual edits to `docs/specs/*` outside the workflow are not blocked by a file-write hook. |
-| **Always-On `rules/AGENTS.md` (`8` Lines) & `model_decision` Overlays** (`rules/test-quality.md`, `receiving-code-review.md`, `reliability-loop.md`) | **Probabilistic Prompt** | Every turn prefix & on-demand domain match | Injects non-overridable Execution Floor Guard into every turn (`~2,135` bytes) and loads `<= 180`-char triggered overlays when writing tests, handling reviews, or running checkpoints. | Probabilistic LLM compliance can still slip under severe deadline or context pressure—which is why Mode 2 Cheat Scan and `save-guard.sh` backstop it deterministically. |
+| **Always-On `rules/AGENTS.md` (`7` Lines) & `model_decision` Overlays** (`rules/test-quality.md`, `receiving-code-review.md`, `reliability-loop.md`) | **Probabilistic Prompt** | Every turn prefix & on-demand domain match | Injects non-overridable Execution Floor Guard into every turn (`~1,322` bytes) and loads `<= 180`-char triggered overlays when writing tests, handling reviews, or running checkpoints. | Probabilistic LLM compliance can still slip under severe deadline or context pressure—which is why Mode 2 Cheat Scan and `save-guard.sh` backstop it deterministically. |
 
 ---
 

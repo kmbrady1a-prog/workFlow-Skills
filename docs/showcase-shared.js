@@ -73,6 +73,7 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && drawer.classList.contains('is-open')) {
         closeDrawer();
+        toggle.focus();
       }
     });
 
@@ -105,7 +106,12 @@
       }
 
       btn.addEventListener('click', function () {
+        var wasFocusedInside = container.contains(document.activeElement);
         onPickFn(item, idx, { focusAfter: false });
+        if (wasFocusedInside || document.activeElement === document.body) {
+          var fresh = container.querySelectorAll('[role="tab"]');
+          if (fresh[idx]) fresh[idx].focus();
+        }
       });
 
       btn.addEventListener('keydown', function (e) {
@@ -121,6 +127,8 @@
         } else if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           onPickFn(item, idx, { focusAfter: true });
+          var curButtons = container.querySelectorAll('[role="tab"]');
+          if (curButtons[idx]) curButtons[idx].focus();
           return;
         }
 
@@ -153,6 +161,18 @@
     btn.classList.remove('is-copied');
   }
 
+  var copyLiveEl = null;
+  function announceCopyStatus(msg) {
+    if (!copyLiveEl) {
+      copyLiveEl = el('div', 'sr-only');
+      copyLiveEl.setAttribute('role', 'status');
+      copyLiveEl.setAttribute('aria-live', 'polite');
+      document.body.appendChild(copyLiveEl);
+    }
+    copyLiveEl.textContent = '';
+    setTimeout(function () { copyLiveEl.textContent = msg; }, 10);
+  }
+
   function fallbackCopy(text, okText, done) {
     var ta = el('textarea');
     ta.value = text;
@@ -161,14 +181,15 @@
     ta.style.opacity = '0';
     ta.style.left = '-9999px';
     document.body.appendChild(ta);
-    ta.select();
     try {
+      ta.select();
       var ok = document.execCommand('copy');
       done(ok ? okText : 'Copy failed', !!ok);
     } catch (e) {
       done('Copy failed', false);
+    } finally {
+      if (ta.parentNode) ta.parentNode.removeChild(ta);
     }
-    document.body.removeChild(ta);
   }
 
   function copyText(text, btn, defaultLabel, copiedLabel) {
@@ -184,6 +205,7 @@
       if (prev) clearTimeout(prev);
       btn.textContent = label;
       btn.classList.toggle('is-copied', !!isOk);
+      announceCopyStatus(label);
       copyTimers.set(btn, setTimeout(function () {
         if (copyGens.get(btn) !== gen) return;
         btn.textContent = idleText;
@@ -196,7 +218,10 @@
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         navigator.clipboard.writeText(text).then(
           function () { setFeedback(okText, true); },
-          function () { fallbackCopy(text, okText, setFeedback); }
+          function () {
+            if (copyGens.get(btn) !== gen) return;
+            fallbackCopy(text, okText, setFeedback);
+          }
         );
         return;
       }
@@ -452,6 +477,7 @@
       }
       modalEl.hidden = true;
       document.body.classList.remove('modal-open');
+      document.querySelectorAll('header, main, footer').forEach(function (n) { n.inert = false; });
       if (lastFocused && typeof lastFocused.focus === 'function') {
         lastFocused.focus();
       }
@@ -475,6 +501,7 @@
       clearNode(bodyEl);
       modalEl.hidden = false;
       document.body.classList.add('modal-open');
+      document.querySelectorAll('header, main, footer').forEach(function (n) { n.inert = true; });
       closeBtn.focus();
 
       if (typeof opts.inlineContent === 'string' && opts.inlineContent.length > 0) {

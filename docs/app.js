@@ -284,6 +284,7 @@
     updateLightboxContent();
     byId('chart-lightbox').hidden = false;
     document.body.classList.add('modal-open');
+    document.querySelectorAll('header, main, footer').forEach(function (n) { n.inert = true; });
     byId('lightbox-close').focus();
   }
 
@@ -299,6 +300,7 @@
     state.lightboxOpen = false;
     byId('chart-lightbox').hidden = true;
     document.body.classList.remove('modal-open');
+    document.querySelectorAll('header, main, footer').forEach(function (n) { n.inert = false; });
     if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') lastFocusedEl.focus();
   }
 

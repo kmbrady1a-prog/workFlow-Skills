@@ -30,5 +30,7 @@ flow-plan/
     └── flow-plan/
         ├── SKILL.md                                # Core 4-step iterative cycle instructions
         └── references/
-            └── plan-template.md                    # Slice #0 stack reminders, plan, contract & close-out templates
+            ├── plan-light-template.md              # Compact Light Cycle template (<= ~10 prod files, zero Risk Zones)
+            ├── plan-template.md                    # Slice #0 stack reminders, plan, contract & close-out templates
+            └── model-routing.md                    # Dynamic next-chat model & thinking-level routing table
 ```

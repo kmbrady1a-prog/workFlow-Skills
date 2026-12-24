@@ -591,3 +591,17 @@ test('real workspace manifest defines Parts 0..10, 3 https:// imported plugins, 
     }
   }
 });
+
+test('rejects forbidden sink placed after an https:// string literal on the same line', () => {
+  const tmpDir = makeTempDir('dd-url-eval-');
+  try {
+    seedFullTempWorkspace(tmpDir);
+    const qaDataPath = path.join(tmpDir, 'docs/deep-dive-qa-data.js');
+    const orig = fs.readFileSync(qaDataPath, 'utf8');
+    fs.writeFileSync(qaDataPath, `${orig}\nconst u = "https://x"; eval("1");\n`, 'utf8');
+    const res = runChecker(['--root', tmpDir, '--slug', 'qa', '--full']);
+    assert.notEqual(res.code, 0, 'eval() after https:// URL on same line must not evade stripJsComments');
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

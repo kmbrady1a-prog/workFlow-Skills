@@ -64,7 +64,7 @@
           </div>
           <div>
             <h3>Using a non-Gemini model inside Antigravity</h3>
-            <p>Almost everything works immediately if you pick another model in Antigravity's model picker. Three multi-agent skills pin lighter subagents to <code>Model: "flash"</code> (<code>flow-spec-check</code>, <code>flow-refactor-audit</code>, <code>flow-security-audit</code>); include <code>all-frontier</code> in your prompt or switch those lines to <code>inherit</code>.</p>
+            <p>Almost everything works immediately if you pick another model in Antigravity's model picker. Three multi-agent skills pin lighter subagents to <code>Model: "flash"</code> (<code>flow-spec-check</code>, <code>flow-refactor-audit</code>, <code>flow-security-audit</code>); include <code>all-frontier</code> in your prompt or switch those lines to <code>inherit</code>. To tailor end-of-run model suggestions to your lineup (e.g., Claude Sonnet/Opus or Hydrogen-only), edit <code>plugins/flow-plan/skills/flow-plan/references/model-routing.md</code> or add a <code>Model Lineup:</code> line in <code>GEMINI.md</code>.</p>
           </div>
         </div>
       </div>
@@ -93,7 +93,7 @@
     <section class="section section-alt" id="conversion-prompt">
       <div class="container">
         <h2>Universal import-and-convert prompt</h2>
-        <p class="section-intro">Paste this prompt directly into Claude Code, Codex CLI, Cursor, Windsurf, OpenCode, or Cline. It inspects your target harness first, asks two brief scope questions, maps every guardrail safely, and verifies zero leftover Antigravity primitives.</p>
+        <p class="section-intro">Paste this prompt directly into Claude Code, Codex CLI, Cursor, Windsurf, OpenCode, or Cline. It inspects your target harness first, asks three brief setup questions, maps every guardrail safely, and verifies zero leftover Antigravity primitives.</p>
 
         <div id="conversion-prompt-slot"></div>
 
@@ -129,6 +129,7 @@
     </div>
   </footer>
 
+  <script src="./showcase-shared.js"></script>
   <script src="./install.js"></script>
 </body>
 </html>

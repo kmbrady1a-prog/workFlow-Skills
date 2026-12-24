@@ -162,36 +162,24 @@ Give me the plain-English exploit report grouped by severity so I can approve fi
   ];
 
   var state = { modeIndex: 0, lensIndex: 0 };
-  var copyTimers = new WeakMap();
-
-  function byId(id) { return document.getElementById(id); }
-  function clearNode(node) { while (node.firstChild) node.removeChild(node.firstChild); }
-  function el(tag, className, text) {
-    var node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined && text !== null) node.textContent = text;
-    return node;
-  }
-
-  function renderSegTabs(container, items, activeIdx, getLabel, onPick) {
-    clearNode(container);
-    items.forEach(function (item, idx) {
-      var btn = el('button', 'seg-btn', getLabel(item));
-      btn.type = 'button';
-      btn.setAttribute('role', 'tab');
-      btn.setAttribute('aria-selected', idx === activeIdx ? 'true' : 'false');
-      btn.addEventListener('click', function () { onPick(idx); });
-      container.appendChild(btn);
-    });
-  }
+  var S = window.FlowShowcase;
+  var byId = S.byId;
+  var clearNode = S.clearNode;
+  var el = S.el;
 
   function renderModes() {
-    renderSegTabs(byId('sec-mode-tabs'), MODES, state.modeIndex,
+    S.renderSegTabs(
+      byId('sec-mode-tabs'),
+      MODES,
+      function (_m, idx) { return idx === state.modeIndex; },
       function (m) { return m.shortLabel; },
-      function (idx) { state.modeIndex = idx; renderModes(); });
+      function (_m, idx) { state.modeIndex = idx; renderModes(); },
+      { panelId: 'sec-mode-panel', idPrefix: 'sec-mode-tab' }
+    );
 
     var cur = MODES[state.modeIndex];
     var panel = byId('sec-mode-panel');
+    panel.setAttribute('aria-labelledby', 'sec-mode-tab-' + state.modeIndex);
     clearNode(panel);
 
     var left = el('div');
@@ -213,9 +201,15 @@ Give me the plain-English exploit report grouped by severity so I can approve fi
   }
 
   function renderLenses() {
-    renderSegTabs(byId('lens-tabs'), LENSES, state.lensIndex,
+    S.renderSegTabs(
+      byId('lens-tabs'),
+      LENSES,
+      function (_l, idx) { return idx === state.lensIndex; },
       function (l) { return l.label; },
-      function (idx) { state.lensIndex = idx; renderLenses(); });
+      function (_l, idx) { state.lensIndex = idx; renderLenses(); },
+      { panelId: 'lens-panel', idPrefix: 'lens-tab' }
+    );
+    byId('lens-panel').setAttribute('aria-labelledby', 'lens-tab-' + state.lensIndex);
 
     var cur = LENSES[state.lensIndex];
     byId('lens-left-title').textContent = cur.leftTitle;
@@ -268,7 +262,7 @@ Give me the plain-English exploit report grouped by severity so I can approve fi
       meta.appendChild(el('p', 'prompt-meta', p.when));
       var btn = el('button', 'copy-btn', 'Copy prompt');
       btn.type = 'button';
-      btn.addEventListener('click', function () { copyText(p.prompt, btn); });
+      btn.addEventListener('click', function () { S.copyText(p.prompt, btn, 'Copy prompt', 'Copied'); });
       head.appendChild(meta);
       head.appendChild(btn);
       var pre = el('pre', 'prompt-pre');
@@ -279,56 +273,8 @@ Give me the plain-English exploit report grouped by severity so I can approve fi
     });
   }
 
-  function copyText(text, btn) {
-    function setFeedback(label, isOk) {
-      var prev = copyTimers.get(btn);
-      if (prev) clearTimeout(prev);
-      btn.textContent = label;
-      btn.classList.toggle('is-copied', isOk);
-      copyTimers.set(btn, setTimeout(function () {
-        btn.textContent = 'Copy prompt';
-        btn.classList.remove('is-copied');
-        copyTimers.delete(btn);
-      }, 1800));
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { setFeedback('Copied', true); }, function () { fallbackCopy(text, setFeedback); });
-    } else {
-      fallbackCopy(text, setFeedback);
-    }
-  }
-
-  function fallbackCopy(text, done) {
-    var ta = el('textarea');
-    ta.value = text; ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try { var ok = document.execCommand('copy'); done(ok ? 'Copied' : 'Copy failed', ok); }
-    catch (e) { done('Copy failed', false); }
-    document.body.removeChild(ta);
-  }
-
-  function bindChrome() {
-    var header = byId('site-header');
-    function onScroll() { header.classList.toggle('is-scrolled', window.scrollY > 12); }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-
-    var toggle = byId('nav-toggle');
-    var drawer = byId('mobile-drawer');
-    function closeDrawer() { drawer.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); }
-    toggle.addEventListener('click', function () {
-      var open = drawer.classList.toggle('is-open');
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-    drawer.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', closeDrawer); });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && drawer.classList.contains('is-open')) closeDrawer();
-    });
-  }
-
   renderModes();
   renderLenses();
   renderStaticSections();
-  bindChrome();
+  S.bindChrome();
 })();

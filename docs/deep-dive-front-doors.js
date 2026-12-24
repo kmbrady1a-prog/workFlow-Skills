@@ -5,10 +5,10 @@
   if (!S) return;
 
   var ALWAYS_ON_RULES = [
-    { plugin: 'flow-project-map/rules/AGENTS.md', lines: '6 lines (1,464 B)', role: 'Low-token 1-hop PROJECT_MAP.md routing before scans, 4 map update guardrails, and unfinished experiment reminders.' },
-    { plugin: 'flow-research-resolve/rules/AGENTS.md', lines: '15 lines (2,879 B)', role: 'Mandatory Implementation Plan + 4-Point Reuse Check + Approve/More to discuss Gate + Small & Safe fast-path + inline risk-zone summary.' },
-    { plugin: 'flow-spec-check/rules/AGENTS.md', lines: '8 lines (<= 10 cap, 2,135 B)', role: 'Execution Floor Guard (zero @ts-ignore/eslint-disable/empty catch/--no-verify), Test Quality ("Name the Break"), and anti-sycophancy rigor.' },
-    { plugin: 'flow-refactor-audit/rules/AGENTS.md', lines: '9 lines (1,674 B)', role: 'Laws 1-5 core invariants: One Front Door, explicit state unions, async guards, multi-layer security parity, and modularity.' }
+    { plugin: 'flow-project-map/rules/AGENTS.md', lines: '5 lines (961 B)', role: 'Low-token 1-hop PROJECT_MAP.md routing before scans, 4 map update guardrails, and unfinished experiment reminders.' },
+    { plugin: 'flow-research-resolve/rules/AGENTS.md', lines: '14 lines (2,088 B)', role: 'Mandatory Implementation Plan + 4-Point Reuse Check + Approve/More to discuss Gate + Small & Safe fast-path + inline risk-zone summary.' },
+    { plugin: 'flow-spec-check/rules/AGENTS.md', lines: '7 lines (<= 10 cap, 1,322 B)', role: 'Execution Floor Guard (zero @ts-ignore/eslint-disable/empty catch/--no-verify), Test Quality ("Name the Break"), and anti-sycophancy rigor.' },
+    { plugin: 'flow-refactor-audit/rules/AGENTS.md', lines: '7 lines (1,175 B)', role: 'Laws 1-5 core invariants: One Front Door, explicit state unions, async guards, multi-layer security parity, and modularity.' }
   ];
 
   var MODEL_DECISION_RULES = [
@@ -245,7 +245,7 @@ function existsCaseExact(rel) {
     },
     {
       id: 'always-on-rules',
-      mechanism: '4 Lean Always-On AGENTS.md Rules (8,152 B Total)',
+      mechanism: '4 Lean Always-On AGENTS.md Rules (5,546 B Total)',
       owner: 'Layer 1 (flow-project-map, research-resolve, spec-check, refactor-audit)',
       tier: 'Probabilistic Prompt',
       stage: 'Every Turn Prefix',
@@ -376,7 +376,7 @@ Save guard BLOCKED: map freshness failed. Fix before saving.`,
       primaryLabel: 'ETH Zurich & LogicStar.ai (Feb 2026): arXiv:2602.11988',
       primaryUrl: 'https://arxiv.org/abs/2602.11988',
       finding: 'Evaluating AGENTS.md / CLAUDE.md on SWE-bench Lite & AGENTbench found LLM-generated context dumps dropped pass rates by ~2%-3% and increased inference cost by >20% via attention dilution and extra exploration calls.',
-      response: 'Full concession on bloat. WorkFlow-Skills bans auto-generated repo dumps, ships zero always-on rules in 5 of 9 /flow-* skills (+ 3 imported plugins), caps 4 AGENTS.md files at 38 total lines (8,152 B), and keeps PROJECT_MAP.md out of the system prompt.'
+      response: 'Full concession on bloat. WorkFlow-Skills bans auto-generated repo dumps, ships zero always-on rules in 5 of 9 /flow-* skills (+ 3 imported plugins), caps 4 AGENTS.md files at 33 total lines (5,546 B), and keeps PROJECT_MAP.md out of the system prompt.'
     },
     {
       topic: 'Context Progressive Disclosure',
@@ -540,7 +540,7 @@ Save guard BLOCKED: map freshness failed. Fix before saving.`,
     S.clearNode(container);
 
     var left = S.el('div');
-    left.appendChild(S.el('h3', '', 'Layer 1 Universal SSOT: Only 4 AGENTS.md files (38 lines / 8,152 B)'));
+    left.appendChild(S.el('h3', '', 'Layer 1 Universal SSOT: Only 4 AGENTS.md files (33 lines / 5,546 B)'));
     var ulLeft = S.el('ul');
     ALWAYS_ON_RULES.forEach(function (r) {
       var li = S.el('li');

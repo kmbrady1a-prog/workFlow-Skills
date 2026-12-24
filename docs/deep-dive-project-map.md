@@ -143,7 +143,7 @@ run_step "tests" "$CMD_TEST"
 ## 6. On-Demand Readiness Ledger (`docs/FLOW_STATUS.md`) & Generated Backlog (`docs/BACKLOG.md`)
 
 ### Why Extracted to `references/readiness-ledger.md` (`RDY-NFR-02`)
-`scripts/validate-suite.ps1` enforces hard ceilings of `134,066` bytes for `SKILL.md + rules/*.md`, `8,542` bytes for `flow-* AGENTS.md`, `180` chars for rule descriptions, and `9` `flow-*` plugins. Housing the readiness schema, dynamic staleness rules, and waiver state machine inside `references/readiness-ledger.md` (`RDY-REQ-01`–`08`, `RDY-NFR-01`–`05`) keeps `SKILL.md + rules/*.md` headroom intact and adds **zero** always-on tokens.
+`scripts/validate-suite.ps1` enforces hard ceilings of `122,500` bytes for `SKILL.md + rules/*.md`, `6,000` bytes for `flow-* AGENTS.md`, `180` chars for rule descriptions, and `9` `flow-*` plugins. Housing the readiness schema, dynamic staleness rules, and waiver state machine inside `references/readiness-ledger.md` (`RDY-REQ-01`–`08`, `RDY-NFR-01`–`05`) keeps `SKILL.md + rules/*.md` headroom intact and adds **zero** always-on tokens.
 
 ### Persisted Facts vs. In-Memory Live Evaluation (`RDY-REQ-01`–`05`)
 `docs/FLOW_STATUS.md` is registered on-demand in `docs/PROJECT_MAP.md` §3 and stores **recorded facts and decisions only** across `4` fixed sections:

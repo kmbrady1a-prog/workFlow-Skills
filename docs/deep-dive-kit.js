@@ -75,12 +75,22 @@
       }
       sel.appendChild(opt);
     });
-    sel.addEventListener('change', function () {
+    var goBtn = S.el('button', 'series-nav-btn series-go-btn', 'Go');
+    goBtn.type = 'button';
+    function navigateSelected() {
       if (sel.value && sel.value !== '#' && S.isSafeHref(sel.value)) {
         window.location.href = sel.value;
       }
+    }
+    goBtn.addEventListener('click', navigateSelected);
+    sel.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        navigateSelected();
+      }
     });
     center.appendChild(sel);
+    center.appendChild(goBtn);
     nav.appendChild(center);
 
     if (next && next.status === 'live' && S.isSafeHref(next.pageHref)) {

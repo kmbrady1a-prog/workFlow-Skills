@@ -23,6 +23,7 @@ Investigate how an existing feature, bug, or workflow actually works in code rig
      - **Wrap-Up Choice A**: `<workspace>/docs/specs/<slug>-resolution.md`
      - **Wrap-Up Choice B**: `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (followed by the `plugins/flow-research-resolve/rules/AGENTS.md` approval gate)
      - **Wrap-Up Choice C (`Save findings & undo experiment`)**: records experiment findings in `docs/specs/<slug>-resolution.md`, previews & undoes all experiment edits via `reliability-loop.md` § Revert, and deletes `refs/flow/experiment/<id>`
+- **Install Check**: Confirm the 4 always-on suite rules (*Project Map*, *Plan Gate*, *Floor Guard*, *Front Doors*) are loaded in your instructions and referenced conditional topic rules exist; if any are missing, pause, warn of a partial `SKILL.md`-only install, and offer full setup via https://kmbrady1a-prog.github.io/workFlow-Skills/install.html.
 - **Read-Only Plan Mode**: Steps 0–3 render the Board inline if `write_file` is blocked; Step 4 Choice B follows `plugins/flow-research-resolve/rules/AGENTS.md` §3.
 
 ---
@@ -92,12 +93,12 @@ When the user confirms the chosen solution, present the **Choice A** vs. **Choic
 ### Choice A: Save Workspace Resolution Spec (`docs/specs/<slug>-resolution.md`)
 Read [resolution-template.md](references/resolution-template.md) and write `<workspace>/docs/specs/<slug>-resolution.md` preserving verified `file:line` citations, Mermaid diagram, locked option, file touchpoints, 4-point check, verification cases, and open questions. Link the file and end with:
 - **Next Steps**: Run **`/flow-plan`** referencing `@docs/specs/<slug>-resolution.md`.
-- **Session Hygiene**: *`/compact keep resolution path & touchpoints` or start `/flow-plan` in a fresh chat (`@docs/specs/<slug>-resolution.md`).*
+- **Session Hygiene**: *`/compact keep resolution path & touchpoints` or start `/flow-plan` in a fresh chat (`@docs/specs/<slug>-resolution.md`). Evaluate the locked resolution's touchpoints/Risk Zones via `plugins/flow-plan/skills/flow-plan/references/model-routing.md` and emit **one** concrete next-chat model + thinking-level pick with a 1-line reason (never switch models mid-chat).*
 
 ### Choice B: Generate `implementation_plan.md` Directly
 Read [resolution-template.md](references/resolution-template.md) §2 and follow `plugins/flow-research-resolve/rules/AGENTS.md` §3 (`implementation_plan.md`, 4-Point Check, `shared_core -> app`, `firestore-rules-author`, `Approve` / `More to discuss` gate). After post-`Approve` execution & verification, close with:
 - **Next Steps**: Run **`/flow-qa`**, **`/flow-spec-check`** Mode 2, or **`/flow-plan`** next slice.
-- **Session Hygiene**: *Stay warm for same-file tweaks, or `/compact` / fresh chat for unrelated work.*
+- **Session Hygiene**: *Stay warm on the current model for same-file tweaks, or `/compact` / fresh chat: evaluate the next step via `plugins/flow-plan/skills/flow-plan/references/model-routing.md` and emit **one** concrete next-chat model + thinking-level pick with a 1-line reason (never switch models mid-chat).*
 
 ### Choice C: Safe Experiment (`Try it safely first` -> `Save findings & undo experiment`)
 - Follow [resolution-template.md](references/resolution-template.md) (§3) and `reliability-loop.md` § Checkpoint recipe / § Revert: take `refs/flow/experiment/<id>` first (no branch), allow **at most 3 attempts in place** (stop and write findings at 3 failures), and on **`Save findings & undo experiment`** write findings to `docs/specs/<slug>-resolution.md`, preview and undo all experiment edits via `§ Revert` (keeping untouched paths unchanged), and delete `refs/flow/experiment/<id>`. **Never** merge experiment code directly—rebuild any winning approach cleanly via `/flow-plan` with tests first.

@@ -129,9 +129,42 @@ function fail(breakName, detail) {
 }
 
 function stripJsComments(code) {
-  return code
-    .replace(/\/\/[^\r\n]*/g, '')
-    .replace(/\/\*[\s\S]*?\*\//g, '');
+  let out = '';
+  let i = 0;
+  while (i < code.length) {
+    const ch = code[i];
+    const next = code[i + 1];
+    if (ch === '"' || ch === "'" || ch === '`') {
+      const quote = ch;
+      out += ch;
+      i++;
+      while (i < code.length) {
+        const c = code[i];
+        out += c;
+        if (c === '\\' && i + 1 < code.length) {
+          out += code[i + 1];
+          i += 2;
+          continue;
+        }
+        i++;
+        if (c === quote) break;
+      }
+      continue;
+    }
+    if (ch === '/' && next === '/') {
+      while (i < code.length && code[i] !== '\n' && code[i] !== '\r') i++;
+      continue;
+    }
+    if (ch === '/' && next === '*') {
+      i += 2;
+      while (i + 1 < code.length && !(code[i] === '*' && code[i + 1] === '/')) i++;
+      i += 2;
+      continue;
+    }
+    out += ch;
+    i++;
+  }
+  return out;
 }
 
 function scanForbiddenSinks(relPath) {
@@ -326,7 +359,14 @@ if (syncBundle) {
   const normMd = fs.readFileSync(srcFull, 'utf8').replace(/\r\n/g, '\n');
   const outFull = path.resolve(ROOT, outRel);
   const content = `// Generated from ${mdRel} — do not hand-edit.\nwindow.${bundleGlobal} = ${JSON.stringify(normMd)};\n`;
-  fs.writeFileSync(outFull, content, 'utf8');
+  const tmpFull = `${outFull}.tmp.${process.pid}`;
+  try {
+    fs.writeFileSync(tmpFull, content, 'utf8');
+    fs.renameSync(tmpFull, outFull);
+  } catch (err) {
+    if (fs.existsSync(tmpFull)) fs.rmSync(tmpFull, { force: true });
+    throw err;
+  }
   console.log(`[OK] Synced ${outRel} (window.${bundleGlobal}) from ${mdRel} (${normMd.length} chars).`);
   process.exit(0);
 }

@@ -20,6 +20,7 @@ Guide the user from an initial idea, feature concept, legacy doc, or design prob
   1. The live **Requirements Board** artifact in `<appDataDir>/brain/<conversation-id>/`
   2. Exported specification files at `<workspace>/docs/specs/<slug>-requirements.md` (upon user sign-off)
   3. User-approved archiving or pointer banners for imported legacy `.md` docs (`<workspace>/docs/specs/archive/`)
+- **Install Check**: Confirm the 4 always-on suite rules (*Project Map*, *Plan Gate*, *Floor Guard*, *Front Doors*) are loaded in your instructions and referenced conditional topic rules exist; if any are missing, pause, warn of a partial `SKILL.md`-only install, and offer full setup via https://kmbrady1a-prog.github.io/workFlow-Skills/install.html.
 
 ---
 
@@ -106,4 +107,4 @@ Once the user signs off to finalize/export:
    - For a **Legacy Markdown Import**, record the source in **Revision History** and ask via `ask_question` how to handle the original `.md` per [spec-template.md](references/spec-template.md) (archive, pointer banner, or leave untouched—never silently delete).
 3. Provide a clickable link to the saved `docs/specs/<slug>-requirements.md` file, remind the user about `docs/PROJECT_MAP.md` Smart Doc Index + `GEMINI.md` (Layer 3) override sync when `docs/PROJECT_MAP.md` exists, and end with this harmonized closing block:
    - **Next Steps**: Run **`/flow-plan`** to plan & build Slice 1 (or **`/flow-spec-check`** Mode 1 to Goldfish stress-test the spec first, and **`/flow-security-audit`** Mode 1 if handling auth, sensitive data, or external APIs).
-   - **Session Hygiene**: *Run `/compact` or start `/flow-spec-check`/`/flow-plan` in a fresh chat (`@docs/specs/<slug>-requirements.md`; Low/Med Light, High/Orchestrator Risk Zone, `/swarm` 4+ parallel; never switch models mid-chat).*
+   - **Session Hygiene**: *Run `/compact` or start `/flow-spec-check`/`/flow-plan` in a fresh chat (`@docs/specs/<slug>-requirements.md`). Evaluate Slice 1 via `plugins/flow-plan/skills/flow-plan/references/model-routing.md` and emit **one** concrete next-chat model + thinking-level pick with a 1-line reason (never dump the full table or switch models mid-chat).*

@@ -441,8 +441,8 @@ stateDiagram-v2
 - **`REL-NFR-03` — Net-Zero Size**
   - **Description**: The deduplication in REL-REQ-11 and REL-REQ-13 pays for new behavior. Rule files are counted too, so text can't just be moved out of `SKILL.md`. *Why: the suite is built on token thrift.*
   - **Acceptance Criteria** (baselines measured 2026-12-17, in bytes; v1.0's "114 KB" was 116,451 bytes):
-    - `plugins/flow-*/**/SKILL.md` + `plugins/flow-*/rules/*.md` combined ≤ **134,066 bytes** after all slices (baseline 116,451 + 17,615).
-    - Always-on `AGENTS.md` files total ≤ **8,542 bytes** (baseline 7,518 + 1,024 for the inline risk-zone summary and `--no-verify` rule).
+    - `plugins/flow-*/**/SKILL.md` + `plugins/flow-*/rules/*.md` combined ≤ **122,500 bytes** (tightened from 134,066 in `8fb6047`; baseline 116,451).
+    - Always-on `AGENTS.md` files total ≤ **6,000 bytes** (tightened from 8,542 in `8fb6047`; currently 5,546 across 33 lines).
     - Total flow markdown (baseline 310,908 bytes) is reported at each slice close-out for visibility.
 - **`REL-NFR-04` — Cross-Platform Save Guard**
   - **Description**: The hook is a plain `#!/bin/sh` script, versioned in the project, with no third-party hook manager required.

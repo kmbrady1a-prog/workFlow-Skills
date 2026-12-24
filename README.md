@@ -52,6 +52,9 @@ All skills in this repository follow the **`/flow-*` prefix standard** so typing
 
 > **Installed as a Set**: The nine `/flow-*` plugins are installed and enabled together as a unified suite—individual skills reference shared cross-plugin rules (`flow-research-resolve/rules/AGENTS.md` for the Plan Approval Gate, `flow-refactor-audit/rules/day-0-greenfield.md` for canonical Slice #0, and `flow-spec-check/rules/reliability-loop.md` for reliability-loop checks).
 
+> [!IMPORTANT]
+> **For AI Agents Installing This Repo**: Copying `SKILL.md` files alone creates a **broken partial install** that drops the 4 always-on `rules/AGENTS.md` guardrails (*Front Doors*, *Plan Gate*, *Floor Guard*, *Project Map*) and 7 conditional topic rules. For non-Antigravity harnesses (Claude Code, Codex CLI, Cursor, Windsurf, OpenCode, Cline), follow `UNIVERSAL_PROMPT` in [`docs/install.js`](docs/install.js) (or [`docs/install.html`](docs/install.html)). For Google Antigravity, run `scripts/sync-plugins.ps1 -Direction PushToGlobal`.
+
 ---
 
 ## Included `/flow-*` Plugins & Skills
@@ -147,7 +150,11 @@ workFlow-Skills/
 │   ├── skill-tdd-playbook.md                          # Repo-local Skill TDD RED->GREEN->REFACTOR playbook
 │   ├── vibe-coding-research.md                        # 2024–2026 Vibe Coding failure-modes research report
 │   ├── PROJECT_MAP.md                                 # Low-token module & spec routing index
+│   ├── FLOW_STATUS.md                                 # On-demand readiness ledger (SEC/QA/MAP/REF/SPEC pass facts)
+│   ├── BACKLOG.md                                     # Auto-generated safety-first to-do view (refresh via /flow-project-map M3)
 │   ├── audit-history.md                               # Completed /flow-refactor-audit logs & accepted deferrals
+│   ├── flow-suite-cycle.png                           # High-level 1:1 Flow Suite cycle graphic
+│   ├── flow-suite-cycle-banner.png                    # Standalone 16:9 Flow Suite cycle banner
 │   ├── flow-skills-modes-flowchart.png                # 4K (3840x2160) workflow & modes reference chart
 │   ├── ai-development-playbook-flowchart.png          # Playbook Page 1 (3840x2160): Stages 1–4 workflow chart
 │   ├── ai-development-playbook-flowchart-page2.png    # Playbook Page 2 (3840x2160): Shared Front Doors & Global Rules
@@ -172,7 +179,8 @@ workFlow-Skills/
 │       ├── flow-readiness-tracking-requirements.md      # Spec for on-demand readiness ledger, staleness, waivers & Mode 4 gating
 │       ├── showcase-restructure-requirements.md         # Spec for WorkFlow-Skills showcase restructure
 │       ├── deep-dive-front-doors-rules-enforcement-requirements.md # Spec for Technical Deep Dive Part 1
-│       └── deep-dive-series-requirements.md             # Spec for 11-Part Technical Deep Dive Series (Parts 0–10)
+│       ├── deep-dive-series-requirements.md             # Spec for 11-Part Technical Deep Dive Series (Parts 0–10)
+│       └── flow-suite-cycle-graphic-requirements.md     # Spec for 1:1 & 16:9 Flow Suite cycle graphics
 ├── plugins/
 │   ├── flow-plan/                                       # /flow-* suite plugin (zero always-on rules)
 │   │   ├── plugin.json
@@ -180,7 +188,10 @@ workFlow-Skills/
 │   │   ├── assets/logo.svg
 │   │   └── skills/flow-plan/
 │   │       ├── SKILL.md
-│   │       └── references/plan-template.md
+│   │       └── references/
+│   │           ├── plan-light-template.md               # Compact Light Cycle template
+│   │           ├── plan-template.md                     # Standard Cycle plan & close-out template
+│   │           └── model-routing.md                     # Dynamic next-chat model & thinking-level routing
 │   ├── flow-debug/                                      # /flow-* suite plugin (zero always-on rules)
 │   │   ├── plugin.json
 │   │   ├── README.md
@@ -282,7 +293,7 @@ workFlow-Skills/
     ├── render-charts.ps1                              # Headless Chrome/Edge 4K PNG renderer for docs/charts/*.html
     ├── check-cheat.sh                                 # Zero-dep POSIX diff-only cheat & redacted secret scanner
     ├── test-check-cheat.mjs                           # Zero-dep node:test suite for scripts/check-cheat.sh
-    ├── save-guard.sh                                  # Cross-platform pre-commit save guard (map freshness, cheat scan, JS checks & tests)
+    ├── save-guard.sh                                  # Cross-platform pre-commit save guard (Windows PS: & "C:\Program Files\Git\bin\sh.exe" scripts/save-guard.sh)
     ├── sync-plugins.ps1                               # Staging-atomic plugin sync (PushToGlobal / PullFromGlobal)
     └── validate-suite.ps1                             # Read-only suite validator (manifests, rules, caps, paths & parity)
 ```
@@ -314,7 +325,7 @@ Antigravity re-sends your active prefix (system prompt, enabled MCP tools, `alwa
 2. **Keep Long Chats Clean & Cache-Warm**: Reference exact targets with `@file` or `Ctrl+L` (`Cmd+L` on macOS) instead of letting the agent search blindly (`docs/PROJECT_MAP.md` automates this across sessions). Use `/btw <question>` for side questions that shouldn't pollute main history, and **Hover → Undo to this point** when a branch goes wrong instead of arguing over bad turns.
 3. **Compact Deliberately at Milestones**: Turn off automatic compaction surprises when working in CLI and trigger `/compact` explicitly at natural handoffs (after exporting a spec in `/flow-discuss-design`, saving a resolution in `/flow-research-resolve`, or between `/flow-refactor-audit` phases)—e.g.:
    `/compact keep the key decisions, modified file paths, and failing tests, then do the next step`
-4. **Avoid Manual Mid-Chat Model Switches (Route at Turn 1 or Fresh Chat)**: Switching models manually mid-conversation invalidates your prompt cache prefix and re-ingests the whole history at full cost. Right-size at **Turn 1** or in a **fresh chat** instead: `Low`/`Medium` for routine `/flow-debug` fixes and Light Cycles, `High` effort or **Orchestrator** for Risk-Zone Standard Cycles and security/deep audits, and `/swarm` for 4+ independent parallel slices or modules.
+4. **Avoid Manual Mid-Chat Model Switches (Route at Turn 1 or Fresh Chat)**: Switching models manually mid-conversation invalidates your prompt cache prefix and re-ingests the whole history at full cost. At the end of each run, `/flow-*` closing blocks dynamically pick **one** concrete next-chat model + thinking level from `plugins/flow-plan/skills/flow-plan/references/model-routing.md` (override with an optional `Model Lineup:` line in `GEMINI.md` for Claude/BYOK/Free tiers, or rewrite during cross-agent install).
 5. **Keep `GEMINI.md` & `always_on` Rules Lean**: Store project screen/module lookup tables in `docs/PROJECT_MAP.md` (loaded on demand), keep `GEMINI.md` under ~120 lines, keep plugin `rules/AGENTS.md` to compact universal invariants, and place topic/stack rules in `rules/<topic>.md` with `trigger: model_decision` or `trigger: glob`.
 
 ### Plugin & MCP Hygiene Guide (Toggle Between Chats Only)

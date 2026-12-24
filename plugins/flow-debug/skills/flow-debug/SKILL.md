@@ -7,7 +7,7 @@ description: >-
 
 # Flow Debug (`/flow-debug`)
 
-Fast-start, read-only-first bug triage and minimal verified fixes. **Never** edit workspace files before explicit user confirmation. If any `ready-*` tag is unconfirmed, note `"never confirmed live; say *it's live* if it went out"` (`reliability-loop.md` § Release tags).
+Fast-start, read-only-first bug triage and minimal verified fixes. **Never** edit workspace files before explicit user confirmation. If any `ready-*` tag is unconfirmed, note `"never confirmed live; say *it's live* if it went out"` (`reliability-loop.md` § Release tags). **Install Check**: Confirm the 4 always-on suite rules (*Project Map*, *Plan Gate*, *Floor Guard*, *Front Doors*) are loaded in your instructions and referenced conditional topic rules exist; if any are missing, pause, warn of a partial `SKILL.md`-only install, and offer full setup via https://kmbrady1a-prog.github.io/workFlow-Skills/install.html.
 
 ## 1. Startup Routing & Strict Read Budget (Read-Only Turn 1)
 Cap initial triage to **<= 4 targeted reads/greps** (`SKILL.md` excluded; `docs/PROJECT_MAP.md` in Path B = 1; check `docs/lessons.md` if present for known dead ends; **ban** dir listings & unprompted `README.md`/`docs/specs/` reads):
@@ -56,4 +56,4 @@ After explicit `Apply fix`, first follow `reliability-loop.md` § Checkpoint rec
    - If the diff hits `reliability-loop.md` § Risk zones (path or keywords), auto-run embedded `/flow-spec-check` Mode 3 (`inherit`+ tier; diff + contract + attacker checklist) and list any `Valid + Actionable` findings concisely in the summary (no extra card; withhold checkpoint save until fixed or accepted as `Valid Trade-Off`).
    - **Lessons**: Follow `plugins/flow-spec-check/skills/flow-spec-check/references/release-and-recovery.md` § Lesson card (`"Save lesson?"` card for escaped bugs; 1-line `"say *save lesson*"` tip for same-session bugs).
    - **Next Steps**: Re-verify the fixed flow (or continue with **`/flow-research-resolve`** if escalated), and say *save checkpoint* to save your fix (without Git, include `reliability-loop.md` § Checkpoint recipe no-Git lines).
-   - **Session Hygiene**: *Stay warm for same-file follow-ups, or start a fresh chat (Low/Med effort for routine bugs; never switch models mid-chat).*
+   - **Session Hygiene**: *Stay warm on the current model for same-file follow-ups, or start a fresh chat: evaluate the next step via `plugins/flow-plan/skills/flow-plan/references/model-routing.md` and emit **one** concrete next-chat model + thinking-level pick with a 1-line reason (never switch models mid-chat).*

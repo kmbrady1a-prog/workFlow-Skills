@@ -130,4 +130,4 @@ When zero-spec mode selects `Capture Quick Outline (docs/specs/<slug>-requiremen
 
 ### Standardized `Next Steps` & Session Hygiene Footer
 - **Next Steps**: `<Logical follow-up: /flow-plan next slice, /flow-qa, /flow-refactor-audit Mode 1, or /flow-project-map>`
-- **Session Hygiene**: `Stay warm for same-file tweaks, or /compact keep shipped files/decisions/shortcuts / fresh chat (@<spec-or-resolution-path>). Cache-safe routing (Turn 1 / next chat only): Low/Med Light, High/Orchestrator Risk Zone, /swarm 4+ parallel.`
+- **Session Hygiene**: `Stay warm for same-file tweaks, or /compact keep shipped files/decisions/shortcuts / fresh chat (@<spec-or-resolution-path>): evaluate the next step via plugins/flow-plan/skills/flow-plan/references/model-routing.md and emit one concrete next-chat model + thinking-level pick with a 1-line reason (never switch models mid-chat).`

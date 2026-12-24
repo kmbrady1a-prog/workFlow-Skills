@@ -413,4 +413,14 @@ test('doubt-review regressions: +++ body lines, same-line placeholder/decoy toke
     const res = runCheatScan(dir);
     assert.equal(res.status, 0, `Root test_*.py falsely triggered prod-todo: ${combined(res)}`);
   });
+
+  // #11: --staged outside a Git repo must fail closed (exit 1), never silently pass
+  const nonGitDir = fs.mkdtempSync(path.join(os.tmpdir(), 'check-cheat-nongit-'));
+  try {
+    const res = runCheatScan(nonGitDir, ['--staged']);
+    assert.equal(res.status, 1, `--staged outside a Git repo failed open: ${combined(res)}`);
+    assert.match(combined(res), /BLOCKED/i);
+  } finally {
+    fs.rmSync(nonGitDir, { recursive: true, force: true });
+  }
 });

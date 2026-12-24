@@ -18,6 +18,7 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
 2. **Explicit Approval for Spec Revisions**: Only edit `docs/specs/*-requirements.md` in Mode 1 or Mode 2 after presenting the report and receiving explicit user selection via `ask_question`. Code fixes are never applied directly—hand them off to `/flow-plan` (or `/plan` for ad-hoc non-feature housekeeping).
 3. **Traceability Preservation (`SPEC-REQ-08`)**: Whenever revising a spec file, NEVER renumber existing `REQ-*` or `NFR-*` IDs. Keep modified IDs in place, assign added items the next sequential unused ID, strike through removed items with a deprecation note, preserve unresolved items in the spec's *Open Questions / Unconfirmed Assumptions / Pending Research* section (when present, regardless of section number), and append to its *Revision History* section.
 4. **Zero-History Isolation**: Never leak parent conversation reasoning, author justifications, or leading "is this good?" questions into Goldfish (Mode 1) or Doubt (Mode 3) subagent prompts.
+5. **Install Check**: Confirm the 4 always-on suite rules (*Project Map*, *Plan Gate*, *Floor Guard*, *Front Doors*) are loaded in your instructions and referenced conditional topic rules exist; if any are missing, pause, warn of a partial `SKILL.md`-only install, and offer full setup via https://kmbrady1a-prog.github.io/workFlow-Skills/install.html.
 
 ---
 
@@ -44,7 +45,7 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
      - **Goldfish A (Comprehension & Self-Containment Reader)** (`Model: "flash"` — fast-tier literal reader, unless the user requests all-frontier): receives **only** the target spec file path (no codebase search) and the path/lines for Goldfish A in `references/goldfish-lenses.md`.
      - **Goldfish B (Contrarian / YAGNI & Alternatives Critic)** (`Model: "inherit"` — deep architectural reasoning): receives the target spec file path, the path/lines for Goldfish B in `references/goldfish-lenses.md`, plus read-only code/module search segmented exclusively to implementation files and shared Front-Door modules (**explicitly excluding `docs/specs/*`, `README.md`, and rationale logs**) to catch reuse opportunities without leaking author bias.
      - **Goldfish C (Blind-Spot, UX-State & Contradiction/TRIZ Critic)** (`Model: "inherit"` — deep edge-case & contradiction reasoning): receives **only** the target spec file path (no codebase search) and the path/lines for Goldfish C in `references/goldfish-lenses.md`.
-     - Pass each subagent **only its own `StartLine`–`EndLine` (or section heading) in `references/goldfish-lenses.md`** to read directly via `read_file`—do not copy-paste rubric text into subagent prompts.
+   - Pass each subagent **only its `StartLine`–`EndLine`/heading in `references/goldfish-lenses.md`** (no copy-pasted rubric text).
 4. **Handle Partial & Total Failures Gracefully**: Wait for all 3 subagents. If 1–2 fail/time out, never fabricate findings—synthesize completed lenses and list missing ones under **Skipped / Incomplete Lenses**. If all 3 fail, halt and report.
 5. **Synthesize Report Artifact**:
    - Write `<appDataDir>/brain/<conversation-id>/spec_stress_test_report.md` (`UserFacing: true`, `RequestFeedback: false`) using Mode 1 in [report-templates.md](references/report-templates.md) (**Paraphrase Check**, **Must Fix**, **Worth Considering**, **Intentional Trade-Offs**, **Skipped / Incomplete Lenses**); cite exact headings/lines and propose plain-English edits.
@@ -53,7 +54,7 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
      - `(Recommended) Apply all Must Fix revisions to the spec`
      - `Choose specific Must Fix / Worth Considering items to apply`
      - `Dismiss — keep report only (no spec changes)`
-     - `More to discuss` *(follow the `"More to discuss"` pause in `plugins/flow-research-resolve/rules/AGENTS.md`, then return to this gate or exit cleanly)*
+     - `More to discuss` *(per `flow-research-resolve/rules/AGENTS.md` pause)*
    - If the user chooses to apply revisions, edit `docs/specs/<slug>-requirements.md` cleanly following **Guardrail 3 (Traceability Preservation)** and update its *Revision History* section.
 
 ---
@@ -63,7 +64,7 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
 1. **Read Templates & Rubrics**: Read [goldfish-lenses.md](references/goldfish-lenses.md) (Floor Guard checklist) and [report-templates.md](references/report-templates.md).
 2. **Route via `docs/PROJECT_MAP.md` & Run Mechanical Map Check**:
    - Open the target `docs/specs/<slug>-requirements.md` (or active milestone specs); if `docs/PROJECT_MAP.md` is absent, log `Missing PROJECT_MAP.md` and proceed via targeted search.
-   - When `docs/PROJECT_MAP.md` exists, run the project's mechanical map check (`package.json`, `pyproject.toml`, `flutter test`, CI script, or `plugins/flow-project-map/skills/flow-project-map/references/mechanical-checks.md`) and **quote its actual output**, logging any failures under **Real Gaps** in `spec_drift_report.md` (fall back to a hand path check using that reference only if no mechanical check exists). Use the verified map to jump to screens (`SCR-xxx`), Shared Front Doors, and tests.
+   - When `docs/PROJECT_MAP.md` exists, run its mechanical map check (`plugins/flow-project-map/skills/flow-project-map/references/mechanical-checks.md`) and **quote actual output**, logging failures under **Real Gaps** (hand-check only if none exists). Jump to screens (`SCR-xxx`), Front Doors, and tests.
 3. **Verify Every Active `REQ-*` & `NFR-*` Acceptance Criterion & Split Discrepancies (`SPEC-REQ-09`)**:
    - **Treat `[x]` Checkboxes as Unverified Claims**: Verify real code/tests before confirming `[x]` (recognizing `(automated checks + user visual confirmation)` once automated checks pass).
    - Classify each criterion with verified `file:line` citations as **`Implemented`**, **`Partial`**, **`Missing`**, **`Diverged`**, or **`Built But Unspecified`** per [report-templates.md](references/report-templates.md).
@@ -78,7 +79,7 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
      - `(Recommended) Hand Real Gaps & Floor violations to /flow-plan (or /flow-debug)`
      - `Sync Intentional Evolution to living spec & update verified [x] checkboxes (immutable IDs)`
      - `Keep report only (no changes)`
-     - `More to discuss` *(follow the `"More to discuss"` pause in `plugins/flow-research-resolve/rules/AGENTS.md`, then return to this gate or exit cleanly)*
+     - `More to discuss` *(per `flow-research-resolve/rules/AGENTS.md` pause)*
 
 ---
 
@@ -97,7 +98,7 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
    - **Standalone**: Write `<appDataDir>/brain/<conversation-id>/doubt_diff_report.md` (`UserFacing: true`, `RequestFeedback: false`) with verdict and `ask_question` if `Valid + Actionable` or DoD/Floor failures remain:
      - `Hand fixes to /flow-plan`
      - `Accept trade-offs & keep report`
-     - `More to discuss` *(follow the `"More to discuss"` pause in `plugins/flow-research-resolve/rules/AGENTS.md`, then return to this gate or exit cleanly)*
+     - `More to discuss` *(per `flow-research-resolve/rules/AGENTS.md` pause)*
 
 ---
 
@@ -105,4 +106,4 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
 
 End every completed run with this concise 2–3 line block:
 - **Next Steps**: *Mode 1* -> run **`/flow-plan`** (or `/flow-security-audit` Mode 1 for auth/API specs); *Mode 2* -> run **`/flow-plan`** / **`/flow-debug`** for Real Gaps or **`/flow-qa`** if clean; *Mode 3* -> apply fixes via **`/flow-plan`** or proceed to ship.
-- **Session Hygiene**: *Tip: stay in this warm chat if applying spec revisions right here, or run `/compact keep <report/spec decisions>` / start `/flow-plan` in a fresh chat referencing `@docs/specs/<slug>-requirements.md`.*
+- **Session Hygiene**: *Stay warm on the current model if applying spec revisions right here, or `/compact keep <report/spec decisions>` / fresh chat (`@docs/specs/<slug>-requirements.md`): evaluate the next step's findings/Risk Zones via `plugins/flow-plan/skills/flow-plan/references/model-routing.md` and emit **one** concrete next-chat model + thinking-level pick with a 1-line reason (never switch models mid-chat).*

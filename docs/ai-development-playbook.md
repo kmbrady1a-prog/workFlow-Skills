@@ -249,7 +249,7 @@ Once an app moves past prototype into real use, `/flow-qa` Mode 4 verifies a cle
 ## Session Hygiene & Prompt-Caching Tips
 
 - **Warm vs. Fresh Chats**: Stay in a warm chat for direct follow-up tweaks in the same files; run `/compact` at clean cycle handoffs (after exporting a spec, finishing a `/flow-plan` cycle, or between audit phases), or start a fresh chat referencing `@docs/specs/<slug>-requirements.md`.
-- **Right-Size Effort**: Pair routine bug fixes (`/flow-debug`) with Low/Medium thinking effort, and reserve High effort for architecture, security audits, or hard bugs.
+- **Right-Size Effort**: Evaluate the next step via `plugins/flow-plan/skills/flow-plan/references/model-routing.md` at clean chat handoffs—Light (`Gemini 4 Hydrogen` / `Neon Low`) for 1–2 file fixes, Standard (`Neon Medium–High` / `Orchestrator (Neon)`) for 3–10 file slices, Deep (`Carbon High–XHigh` / `Orchestrator (Carbon)`) for Risk Zones or security/refactor audits, and `/swarm` for 4+ parallel streams (never switch models mid-chat).
 - **Targeted References**: Point to exact files with `@file` (or rely on `docs/PROJECT_MAP.md`) instead of letting the agent scan directories blindly.
 - **Toggle Stack Plugins Between Chats**: Enable/disable stack-specific plugins and MCP servers *between* conversations—never mid-chat—so your prompt cache prefix stays warm.
 

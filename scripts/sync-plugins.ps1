@@ -43,32 +43,65 @@ function Sync-PluginDirectory {
         return
     }
 
-    $stagePath = "$TargetPath.staging.$PID"
-    $backupPath = "$TargetPath.bak.$PID"
+    # Keep staging/backup directories OUTSIDE the watched plugins root so Antigravity never loads them
+    $targetParent = Split-Path -Parent $TargetPath
+    $parentOfParent = Split-Path -Parent $targetParent
+    $targetName = Split-Path -Leaf $TargetPath
+    $syncTmpRoot = Join-Path $parentOfParent '.plugins-sync-tmp'
+    if (-not (Test-Path $syncTmpRoot)) {
+        New-Item -ItemType Directory -Path $syncTmpRoot -Force | Out-Null
+    }
+
+    # Best-effort sweep of prior unlocked backup folders
+    Get-ChildItem -Path $syncTmpRoot -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -like '*.bak.*' } | ForEach-Object {
+        try {
+            Remove-Item -Path $_.FullName -Recurse -Force -ErrorAction Stop
+        }
+        catch {
+            Write-Warning "Deferred cleanup of locked backup $($_.Name): $($_.Exception.Message)"
+        }
+    }
+
+    $stagePath = Join-Path $syncTmpRoot "$targetName.staging.$PID"
+    $backupPath = Join-Path $syncTmpRoot "$targetName.bak.$PID"
     $movedOldToBackup = $false
 
     if (Test-Path $stagePath) { Remove-Item -Path $stagePath -Recurse -Force }
     if (Test-Path $backupPath) { Remove-Item -Path $backupPath -Recurse -Force }
 
-    Copy-Item -Path $SourcePath -Destination $stagePath -Recurse -Force
-
     try {
+        Copy-Item -Path $SourcePath -Destination $stagePath -Recurse -Force
         if (Test-Path $TargetPath) {
             Move-Item -Path $TargetPath -Destination $backupPath -Force
             $movedOldToBackup = $true
         }
         Move-Item -Path $stagePath -Destination $TargetPath -Force
         if ($movedOldToBackup -and (Test-Path $backupPath)) {
-            Remove-Item -Path $backupPath -Recurse -Force
+            try {
+                Remove-Item -Path $backupPath -Recurse -Force -ErrorAction Stop
+            }
+            catch {
+                Write-Warning "[$Label] Synced $targetName, but locked backup retained at $backupPath (will retry cleanup on next sync): $($_.Exception.Message)"
+            }
         }
         Write-Host "[$Label] Synced $SourcePath -> $TargetPath" -ForegroundColor $Color
     }
     catch {
         if ($movedOldToBackup -and (-not (Test-Path $TargetPath)) -and (Test-Path $backupPath)) {
-            Move-Item -Path $backupPath -Destination $TargetPath -Force
+            try {
+                Move-Item -Path $backupPath -Destination $TargetPath -Force
+            }
+            catch {
+                Write-Warning "Failed to restore backup $backupPath to $($TargetPath): $($_.Exception.Message)"
+            }
         }
         if (Test-Path $stagePath) {
-            Remove-Item -Path $stagePath -Recurse -Force
+            try {
+                Remove-Item -Path $stagePath -Recurse -Force
+            }
+            catch {
+                Write-Warning "Failed to remove staging dir $($stagePath): $($_.Exception.Message)"
+            }
         }
         throw
     }
@@ -81,7 +114,9 @@ if (-not (Test-Path $GlobalPluginsDir)) {
 }
 
 if ($Direction -eq 'PushToGlobal') {
-    $pluginDirs = Get-ChildItem -Path $RepoPluginsDir -Directory
+    $pluginDirs = Get-ChildItem -Path $RepoPluginsDir -Directory | Where-Object {
+        $_.Name -notmatch '\.(bak|staging)\.'
+    }
     foreach ($dir in $pluginDirs) {
         $targetPath = Join-Path $GlobalPluginsDir $dir.Name
         Sync-PluginDirectory -SourcePath $dir.FullName -TargetPath $targetPath -Label 'PushToGlobal' -Color Green
@@ -108,9 +143,9 @@ if ($Direction -eq 'PushToGlobal') {
     }
 }
 else {
-    $repoPluginNames = @(Get-ChildItem -Path $RepoPluginsDir -Directory | Select-Object -ExpandProperty Name)
+    $repoPluginNames = @(Get-ChildItem -Path $RepoPluginsDir -Directory | Where-Object { $_.Name -notmatch '\.(bak|staging)\.' } | Select-Object -ExpandProperty Name)
     $globalDirs = Get-ChildItem -Path $GlobalPluginsDir -Directory | Where-Object {
-        $_.Name -like 'flow-*' -or ($repoPluginNames -contains $_.Name)
+        ($_.Name -notmatch '\.(bak|staging)\.') -and ($_.Name -like 'flow-*' -or ($repoPluginNames -contains $_.Name))
     }
     foreach ($dir in $globalDirs) {
         $targetPath = Join-Path $RepoPluginsDir $dir.Name

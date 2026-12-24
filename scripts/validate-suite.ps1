@@ -461,10 +461,27 @@ foreach ($dir in $flowDirs) {
                 Add-Failure "$($dir.Name) ($relFile) references missing rule $bareRef"
             }
         }
+
+        # Check concrete references/*.md and docs/*.html|*.js links inside SKILL.md / rules/*.md
+        $crossRefRegex = "(?:^|[\s($btChar`"'\[])(plugins/flow-[a-z0-9-]+/skills/flow-[a-z0-9-]+/references/[A-Za-z0-9_.-]+\.md|references/[A-Za-z0-9_.-]+\.md|docs/[A-Za-z0-9_.-]+\.(?:html|js))"
+        foreach ($m in [regex]::Matches($rawMd, $crossRefRegex)) {
+            $rawRef = $m.Groups[1].Value
+            $resolvedRef = if ($rawRef -like 'references/*') {
+                "plugins/$($dir.Name)/skills/$($dir.Name)/$rawRef"
+            }
+            else {
+                $rawRef
+            }
+            $checkedRuleRefs++
+            if (-not (Test-CaseExactRepoPath -BaseRoot $RepoRoot -RelPath $resolvedRef)) {
+                $missingRuleRefs++
+                Add-Failure "$($dir.Name) ($relFile) references missing path $rawRef"
+            }
+        }
     }
 }
 if ($missingRuleRefs -eq 0) {
-    Pass-Check "Verified $checkedRuleRefs rule reference(s) across flow-* skills and rules"
+    Pass-Check "Verified $checkedRuleRefs rule/doc reference(s) across flow-* skills and rules"
 }
 
 $skillAndRuleFiles = @()
@@ -540,9 +557,13 @@ Pass-Check "Total flow-* markdown: $totalFlowMdBytes bytes (visibility)"
 if ($CheckGlobalParity) {
     $globalDir = Join-Path $env:USERPROFILE '.gemini\config\plugins'
     $repoPluginDirs = Get-ChildItem -Path (Join-Path $RepoRoot 'plugins') -Directory
+    $repoPluginNames = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
+    $parityFails = 0
     foreach ($pDir in $repoPluginDirs) {
+        [void]$repoPluginNames.Add($pDir.Name)
         $gDir = Join-Path $globalDir $pDir.Name
         if (-not (Test-Path $gDir)) {
+            $parityFails++
             Add-Failure "Global plugin missing: $gDir"
             continue
         }
@@ -552,6 +573,7 @@ if ($CheckGlobalParity) {
         $dstRel = @($dstFiles | ForEach-Object { $_.FullName.Substring($gDir.Length + 1) })
         $diff = Compare-Object -ReferenceObject $srcRel -DifferenceObject $dstRel
         if ($diff) {
+            $parityFails++
             Add-Failure "File list mismatch between repo and global for $($pDir.Name)"
             continue
         }
@@ -559,11 +581,38 @@ if ($CheckGlobalParity) {
             $h1 = (Get-FileHash -Path (Join-Path $pDir.FullName $rel) -Algorithm SHA256).Hash
             $h2 = (Get-FileHash -Path (Join-Path $gDir $rel) -Algorithm SHA256).Hash
             if ($h1 -ne $h2) {
+                $parityFails++
                 Add-Failure "SHA-256 mismatch in $($pDir.Name)/$rel"
             }
         }
     }
-    Pass-Check "Global mirror parity verified across $($repoPluginDirs.Count) plugins"
+    if (Test-Path $globalDir) {
+        foreach ($gEntry in (Get-ChildItem -Path $globalDir -Directory)) {
+            if ($gEntry.Name -match '\.(bak|staging)\.\d+$') {
+                $parityFails++
+                Add-Failure "Orphaned sync dir inside global plugins root: $($gEntry.Name)"
+                continue
+            }
+            if (-not $repoPluginNames.Contains($gEntry.Name)) {
+                $gManifest = Join-Path $gEntry.FullName 'plugin.json'
+                if (Test-Path $gManifest) {
+                    try {
+                        $gJson = Get-Content -Path $gManifest -Raw -Encoding UTF8 | ConvertFrom-Json
+                        if ($gJson.name -and $repoPluginNames.Contains([string]$gJson.name)) {
+                            $parityFails++
+                            Add-Failure "Duplicate global plugin name '$($gJson.name)' in folder $($gEntry.Name)"
+                        }
+                    }
+                    catch {
+                        Write-Warning "Could not parse global manifest $($gManifest): $($_.Exception.Message)"
+                    }
+                }
+            }
+        }
+    }
+    if ($parityFails -eq 0) {
+        Pass-Check "Global mirror parity verified across $($repoPluginDirs.Count) plugins"
+    }
 }
 
 if ($failures.Count -gt 0) {
