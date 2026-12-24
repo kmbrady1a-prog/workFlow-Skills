@@ -2,9 +2,9 @@
 
 > **Open-Source Attribution & Standards**: Adapted from `addyosmani/agent-skills` (`agents/security-auditor.md`, `skills/security-and-hardening/SKILL.md`, and `skills/doubt-driven-development/SKILL.md`, MIT License) and aligned with **OWASP Top 10:2025** (`OWASP/Top10` `A01:2025`–`A10:2025`, `X01:2025`–`X03:2025`) and **OWASP Top 10 for LLM Applications 2025**.
 
-**Attacker-Mindset Framing**: Assume every trust boundary is hostile and the author was overconfident. Try to **disprove** that a control works rather than validating happy paths. Follow **Doubt-Driven** discipline: pass fresh-context reviewers the code/contract and ask *"how can an attacker break or bypass this?"*—never ask *"is this secure?"*.
+**Attacker-Mindset**: Assume every trust boundary is hostile; try to **disprove** controls rather than validating happy paths (**Doubt-Driven**: ask fresh-context reviewers *"how can an attacker break this?"*, never *"is this secure?"*).
 
-Load conditional Layer 2 overlays (`web-firebase-security-overlay.md`, `android-flutter-security-overlay.md`, and/or `desktop-cli-system-security-overlay.md`) alongside these lenses only when detected.
+Load Layer 2 overlays (`web-firebase`, `android-flutter`, `desktop-cli-system`) only when detected.
 
 **Embedded Mode 3 Risk-Zone Attacker Checklists**: When `/flow-spec-check` Mode 3 runs on a `reliability-loop.md` § Risk zones diff, pass **only** the matching section(s) below + matching active Layer 2 overlay section (strip builder reasoning):
 - **Auth / login / sessions / permissions**: `Red-Team 1` (Access Control, Admin Bypass, Auth/CSRF/Session, Fail-Closed) + Web §1–2 / Android §2–3 / Desktop §1–2
@@ -18,20 +18,20 @@ Load conditional Layer 2 overlays (`web-firebase-security-overlay.md`, `android-
 ## Red-Team 1: Auth, Access Control & Business-Logic Abuse
 
 - **Broken Access Control & IDOR (OWASP A01)**:
-  - Does every endpoint, Cloud Function, RPC, or query verify **resource ownership or tenant/role membership**—not merely that the caller is logged in (`auth != null`)?
-  - Can an attacker swap an `id`, `userId`, `orgId`, `accountId`, or `docId` parameter in URL, query, body, or route state to read/modify/delete another user's record?
-  - Are admin/staff/moderator checks enforced server-side on **every** privileged route and background action, rather than hidden only in client UI?
+  - Verify every endpoint/Function/RPC/query checks **resource ownership or tenant/role**, not just `auth != null`.
+  - Test swapping `id`/`userId`/`orgId`/`accountId`/`docId` in URL, query, body, or route state for cross-user access.
+  - Enforce admin/staff/mod checks server-side on **every** privileged route/job, not just client UI.
 - **Server / Admin SDK Rule Bypass**:
-  - Backends, Cloud Functions, cron jobs, and admin scripts using Admin SDK / service-role keys **bypass database security rules (RLS / Firestore Rules) completely**. Verify every privileged server entry point enforces its own explicit auth, role, and ownership checks.
+  - Admin SDK / service-role keys **bypass DB rules (RLS/Firestore)**; verify every server entry point enforces auth, role, and ownership.
 - **Authentication, CSRF, Session & Token Hygiene (`OWASP A01`, `A07:2025`)**:
   - Are passwords hashed with `argon2`, `scrypt`, or `bcrypt` (>=12 rounds)? Are reset / magic-link tokens CSPRNG-generated, single-use, and short-lived? Do login/signup/recovery flows avoid account-enumeration message/timing oracles and knowledge-based Q&A?
   - Do web sessions rotate session IDs on login/privilege change (`CWE-384`), enforce server-side session/SSO revocation on logout & idle/absolute timeouts (`CWE-613`), use `httpOnly` + `secure` + `sameSite` cookies (not `localStorage` tokens), and enforce **CSRF** protection (`Origin` check + anti-CSRF token, `CWE-352`) on cookie-authenticated mutations?
   - Do JWT verifiers pin allowed algorithms (rejecting `alg: none`/key-confusion) and validate `iss`, `aud`, `exp`, and scopes? Do OAuth flows enforce PKCE, `state`, and strict redirect allowlists (`CWE-601`)?
 - **Webhook & Third-Party Signature Forgery**:
-  - Do payment, SMS, email, or automation webhooks (Stripe, Twilio, GitHub, etc.) verify HMAC/cryptographic signatures using the **raw request body** and constant-time comparison before trusting the payload?
+  - Verify payment/SMS/email/automation webhooks (Stripe, Twilio, GitHub) check HMAC/crypto signatures over the **raw body** in constant time.
 - **Replay, Race Conditions & Business-Logic Abuse (`OWASP A06:2025`)**:
-  - Can an attacker race concurrent requests (double-tap, parallel `curl`) to double-spend credits, redeem a one-time promo/coupon twice, bypass inventory/capacity limits, or bypass rate limits (TOCTOU)?
-  - Are multi-step flows (checkout, approval, state transitions) validated server-side so an attacker cannot skip steps (`CWE-841`) or submit negative quantities/prices?
+  - Test concurrent requests (double-tap/parallel `curl`) for double-spend, duplicate promo/coupon redeem, or inventory/rate-limit TOCTOU.
+  - Validate multi-step flows (checkout/approval/state) server-side against step-skipping (`CWE-841`) and negative qty/price.
 - **Fail-Closed Exception Handling & Atomic Rollback (`OWASP A10:2025`, `CWE-636`)**:
   - Hunt `try/catch`, timeout, missing-parameter (`CWE-234`), or fallback branches in auth, permission, rate-limit, App Check, entitlement, or webhook guards that **fail open** (defaulting to `true`/allow on error) or leave multi-step mutations partially committed without full transaction rollback.
 
@@ -63,13 +63,13 @@ Load conditional Layer 2 overlays (`web-firebase-security-overlay.md`, `android-
 ## Red-Team 3: Secrets, Supply Chain & Wallet-Drain / DoS Abuse
 
 - **Secrets in Code, Env & Git History**:
-  - Hunt hardcoded API keys, service-account JSONs, private keys (`BEGIN RSA/EC/PRIVATE KEY`), webhook secrets, and database URLs with credentials in source files, build configs, test fixtures, or tracked `.env*` files.
-  - Check recent and historical Git commits (`git log -p` / staged diffs) for leaked credentials—**a secret committed to a remote is compromised immediately; rotate first, then purge history**.
-  - **Never print raw secrets in reports**—always redact to prefix/last-4 only.
+  - Hunt hardcoded API/webhook keys, service-account JSONs, private keys (`BEGIN RSA/EC/PRIVATE KEY`), and DB URLs in code, configs, fixtures, or tracked `.env*`.
+  - Check `git log -p`/staged diffs for leaked creds (**pushed secrets are compromised—rotate first, then purge**); **redact secrets** in reports to prefix/last-4.
 - **Client-Exposed Privileged Keys**:
-  - Verify server-only keys (Twilio Auth Tokens, Stripe secret keys, Firebase Admin credentials, server LLM keys) are never bundled into client apps (`VITE_*`, `REACT_APP_*`, `NEXT_PUBLIC_*`, Dart `--dart-define` secrets, Android `BuildConfig`/strings).
+  - Ensure server keys (Twilio/Stripe/Firebase Admin/LLM) never bundle into clients (`VITE_*`, `REACT_APP_*`, `NEXT_PUBLIC_*`, `--dart-define`, `BuildConfig`).
 - **Cryptography, Randomness & Sensitive Caching (`OWASP A04:2025`)**:
   - Hunt weak PRNGs (`Math.random()`, predictable seeds `CWE-330`–`342`/`1241`) generating tokens, OTPs, nonces, or IDs; broken/unauthenticated crypto (`MD5`, `SHA1`, AES-ECB, unauthenticated CBC, reused IVs/nonces `CWE-323`/`327`, hardcoded keys); disabled TLS cert/hostname checks (`CWE-295`–`297`, `rejectUnauthorized: false`); and sensitive responses missing `Cache-Control: no-store`.
+  - **PQC Readiness & Crypto-Agility *(conditional)***: Check **only** on direct asymmetric crypto, self-managed TLS, cert pinning, or artifact/update signing (*never* flag managed cloud/CDN TLS edges like Firebase/Cloudflare/GCP/Vercel/Stripe). Require **TLS 1.3+** on self-managed endpoints; flag non-agile RSA/ECDSA/ECDH/EdDSA (or `AES-128` for long-lived archives) lacking versioned envelopes and brittle leaf/key cert pinning; recommend a light crypto inventory aligned to **NIST IR 8547 / CNSA 2.0 (`PP-26-4956`)** (`ML-KEM` FIPS 203, `ML-DSA` 204, `SLH-DSA` 205; 2030/2035) via platform TLS 1.3+ or vetted libs only (never hand-rolled PQC). Rate `Hardening Opportunity` (`Medium`/`Low`/`Info`) by default; `Probable Risk` (`High`) **only** for un-rotatable signing roots or 5–10+ yr HNDL data.
 - **Dependencies, Supply-Chain & Artifact Integrity (`OWASP A03:2025`, `A08:2025`)**:
   - Check competing lockfiles, unpinned package managers, unmaintained/typosquatted packages (`CWE-1104`), unreviewed `postinstall`/lifecycle scripts, reachable Critical/High CVEs (`npm audit`, `pip-audit`, `dotnet list package --vulnerable`), third-party CDN scripts/downloads/auto-updates missing SRI or signature checks (`CWE-494`/`829`), CI/CD workflow injection (`.github/workflows` interpolating untrusted `${{ github.event.* }}` into `run:`), and untrusted `.vscode/tasks.json` or `.mcp.json` hooks.
 - **Security Audit Logging, Alerting & Exception Cleanup (`OWASP A09:2025`, `A10:2025`)**:

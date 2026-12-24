@@ -36,7 +36,7 @@ Run an attacker-mindset threat model or red-team audit (OWASP Top 10:2025 + user
 ## Step 1: Execute Selected Mode (Read-Only)
 
 ### Mode 1 — Design Threat Model (Pre-Code)
-Read target spec/design doc; map **Assets**, **Entry Points & Trust Boundaries**, and **STRIDE & Abuse Cases** via [universal-redteam-lenses.md](references/universal-redteam-lenses.md) + detected overlays; produce `SEC-xxx` design findings, `NFR-*` controls, and abuse-case tests.
+Read target spec/design doc; map **Assets**, **Entry Points & Trust Boundaries**, and **STRIDE & Abuse Cases** via [universal-redteam-lenses.md](references/universal-redteam-lenses.md) + detected overlays (flagging 5–10+ yr HNDL data horizons and non-agile custom crypto/E2E vaults/update signing lacking versioned envelopes); produce `SEC-xxx` design findings, `NFR-*` controls, and abuse-case tests.
 
 ### Mode 2 — Targeted Red-Team Check
 Trace target files/endpoints/rules/`git diff` callers and sinks; apply [universal-redteam-lenses.md](references/universal-redteam-lenses.md) + active overlay (flagging client/UI imports bypassing Security Front Doors and recommending mechanical boundary checks); run applicable local-only checks.

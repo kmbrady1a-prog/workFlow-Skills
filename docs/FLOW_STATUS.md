@@ -18,7 +18,7 @@
 | `SEC` | `ReleaseBlocker` | `false` | `—` | `—` | `—` | `—` | `0` | `0` | `—` | `Not applicable (no auth/DB/API/payments/deploy risk surface)` |
 | `QA` | `ReleaseBlocker` | `N/A` | `—` | `—` | `—` | `—` | `0` | `0` | `—` | `Never run` |
 | `MAP` | `ReleaseBlocker` | `N/A` | `—` | `M3` | `2026-12-22T17:50:00Z` | `9717c07` | `0` | `0` | `docs/PROJECT_MAP.md, GEMINI.md, scripts/save-guard.sh, scripts/check-cheat.sh, scripts/validate-suite.ps1` | `Mode 3 clean (0 blockers, 101/200 lines, 135 paths, 44/44 watched, save-guard green; uncommitted v0.2.0 edits pending)` |
-| `REF` | `MilestoneTracked` | `N/A` | `—` | `—` | `—` | `—` | `0` | `3` | `—` | `Never run (2026-12-14 audit-history entry was Mode 1 only)` |
+| `REF` | `MilestoneTracked` | `N/A` | `—` | `—` | `—` | `—` | `0` | `4` | `—` | `Never run (2026-12-14 audit-history entry was Mode 1 only)` |
 | `SPEC` | `MilestoneTracked` | `N/A` | `—` | `M2` | `2026-12-18T01:29:00Z` | `d481410` | `0` | `0` | `docs/specs/deep-dive-series-requirements.md, docs/deep-dive*, docs/research/*, scripts/*deep-dive*, scripts/save-guard.sh` | `Mode 2 clean: 16/16 Implemented, 0 Floor violations, 3 Built-But-Unspecified extras` |
 
 ## Waivers & Milestone Snooze
@@ -36,3 +36,4 @@
 - `2026-12-18`: `/flow-project-map` Mode 3 Health Check passed at `86bb158` (`0` blockers, `98/200` map lines, `43/43` watched files mapped, `save-guard.sh` green, 12-plugin parity clean); `flow-plan-requirements.md` (`v1.7`) and `flow-discuss-design-requirements.md` (`v1.9`) have uncommitted edits pending commit.
 - `2026-12-19`: `/flow-project-map` Mode 3 Health Check passed at `168711f` (`0` blockers, `101/200` map lines, `134` case-exact paths, `44/44` watched files mapped, `save-guard.sh` + `check-cheat.sh` + 12-plugin parity green); incremented `REF` `Slices Since Pass` to `3` for `CHEAT-REQ-01`..`05` (`168711f`); unstaged `[x]` sync in `docs/specs/flow-cheat-scan-requirements.md` pending commit.
 - `2026-12-22`: `/flow-project-map` Mode 3 Health Check passed at `9717c07` (`0` blockers, `101/200` map lines, `135` case-exact paths, `44/44` watched files mapped, `save-guard.sh` + `check-cheat.sh` + 12-plugin parity green; dirty working tree holds uncommitted `/flow-security-audit` `v0.2.0` cycle edits).
+- `2026-12-24`: Light Cycle `flow-security-audit-pqc` completed (conditional PQC readiness & crypto-agility in `SKILL.md` Mode 1 + `universal-redteam-lenses.md` Red-Team 3 `A04:2025`); incremented `REF` `Slices Since Pass` to `4`.
