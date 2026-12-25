@@ -12,10 +12,10 @@
         skills: ['/flow-project-map (Mode 1)', '/flow-discuss-design', '/flow-spec-check (M1)', '/flow-security-audit (M1)', '/flow-plan'],
         summary: 'Answer the 4 Foundation Questions, stress-test the spec with zero-history reviewers, and lay a clean Golden Skeleton before Feature #1.',
         steps: [
-          'Run /flow-project-map Mode 1 to initialize GEMINI.md ("Done means..." block), docs/PROJECT_MAP.md, and Slice #0 (day-0-greenfield.md + mechanical-checks.md).',
-          'Run /flow-discuss-design (Quick Outline or Deep Spec) to capture Now / Next / Later slices, languages/regions NFR check, and Key Entities & Rules.',
-          'Run /flow-spec-check Mode 1 (Goldfish Stress-Test) and /flow-security-audit Mode 1 for auth, APIs, or PII.',
-          'Run /flow-plan Cycle 1: auto-bundles missing Slice #0 foundations as Phase 0 (incl. scripts/save-guard.sh), passes 0-warning linter + boundary + map checks, and ships SCR-001 (dev-only DebugScreenId).'
+          'Initialize GEMINI.md, docs/PROJECT_MAP.md, and Slice #0 foundations with /flow-project-map Mode 1.',
+          'Capture Now / Next / Later slices and Key Entities & Rules with /flow-discuss-design.',
+          'Stress-test the spec with /flow-spec-check Mode 1 and threat-model auth/API risks with /flow-security-audit Mode 1.',
+          'Run /flow-plan Cycle 1 to bundle missing Slice #0 foundations, pass linter and map checks, and ship your first anchor screen.'
         ]
       },
       {
@@ -27,10 +27,10 @@
         skills: ['/flow-plan', '/flow-debug', '/flow-research-resolve', '/flow-qa (Mode 1)', '/flow-refactor-audit (Mode 1)'],
         summary: 'Build in thin tests-first slices backed by hidden before snapshots, a mechanical save guard, risk-zone auto-review, safe undoable experiments, and escaped-bug lessons.',
         steps: [
-          'Run /flow-plan for the next slice: bucket 1 + one-thing-at-a-time header, hidden before snapshot on Approve, tests-red first (before code), Change Table + auto risk-zone Mode 3, "Done means..." report, and green-only working checkpoint + save guard.',
-          'Route <= 2-file non-Front-Door/non-risk-zone bugs to /flow-debug (before snapshot, scoped Revert & stop, escaped-bug "Save lesson?" -> docs/lessons.md); escalate 3+ files, Front Doors, or spikes to /flow-research-resolve ("Try it safely first" 3-try undoable experiment).',
-          'Verify live user journeys and frozen test/fixtures/ backward compatibility via /flow-qa Mode 1 (skips preview card on read-only runs; failed journeys draft lessons).',
-          'Pause for a 5-minute /flow-refactor-audit Mode 1 (Module Lock-In) to clean state flags, async races, and Front-Door bypasses.'
+          'Build the next slice with /flow-plan: failing tests first, hidden before snapshot on Approve, Change Table review, and green-only checkpoints.',
+          'Triage <= 2-file bugs in /flow-debug with scoped undo; escalate 3+ files, Front Doors, or spikes to /flow-research-resolve.',
+          'Verify live user journeys and fixture compatibility with /flow-qa Mode 1.',
+          'Run a 5-minute /flow-refactor-audit Mode 1 lock-in pass to remove state flags, async races, and Front-Door bypasses.'
         ]
       },
       {
@@ -42,10 +42,10 @@
         skills: ['/flow-spec-check (M2 & M3)', '/flow-refactor-audit (M2)', '/flow-qa (M2 & M3)', '/flow-project-map (Mode 3)'],
         summary: 'Reconcile intentional pivots against written specs, sweep recent commits for hidden coupling, run repeatable E2E/visual suites, and prune stale maps.',
         steps: [
-          'Run /flow-spec-check Mode 2 for Map-vs-File-Tree Integrity, Boundary-Rule Erosion, Cheat Scan, and Real Gaps vs. Intentional Evolution across REQ-*/NFR-*.',
-          'Run /flow-refactor-audit Mode 2 (Pit-Stop) across recent commits with a visible pre-refactor-* Git restore tag (and brownfield Scoped Ratchet check).',
-          'Run /flow-qa Modes 2 and 3 for repeatable E2E suites (@axe-core gated) and 1280x800 + 390x844 viewport, axe accessibility, and LCP/CLS performance sweeps.',
-          'Run /flow-project-map Mode 3 to run the repo map check, audit the local save guard, regenerate docs/BACKLOG.md (1-6), prune ghosts, and segment docs/maps/<domain>.md.'
+          'Run /flow-spec-check Mode 2 for map integrity, boundary erosion, cheat scan, and spec-vs-code drift.',
+          'Run /flow-refactor-audit Mode 2 across recent commits with a pre-refactor Git restore tag.',
+          'Run /flow-qa Modes 2 and 3 for E2E suites plus desktop/mobile visual, accessibility, and performance checks.',
+          'Run /flow-project-map Mode 3 to audit the save guard, refresh docs/BACKLOG.md, and prune stale paths.'
         ]
       },
       {
@@ -57,10 +57,10 @@
         skills: ['/flow-security-audit (M3)', '/flow-refactor-audit (M3)', '/flow-qa (M2–M4)', '/flow-debug (Hotfix)'],
         summary: 'Subject the codebase to local red-teaming + licence checks, run a 17-lens sweep, pass Mode 4 Release Check (ready-* -> live-* tags), and handle live bugs safely.',
         steps: [
-          'Run /flow-security-audit Mode 3 (3 parallel attacker subagents + local CVE, secret, outdated-package/licence & emulator checks), Prove-It negative tests, and fixed-vuln lessons.',
-          'Run /flow-refactor-audit Mode 3 (Deep Overhaul) for a P0 to P3 plain-English report with phased test-gated remediation.',
-          'Run /flow-qa Mode 4 (Release Check) for a clean-tree 6-item checklist, first-go-live sweeps, PII-scrubbed error-reporting tip, docs/RUNBOOK.md, docs/CHANGELOG.md, and local ready-* -> live-* tags.',
-          'Handle any live-app bug via /flow-debug ("Is this still what\'s live?", hotfix/<YYYYMMDD-HHMM> from the confirmed live-* tag, cherry-pick back, and liveUsers: true lesson).'
+          'Run /flow-security-audit Mode 3 with local CVE, secret, package, and license checks plus negative exploit tests.',
+          'Run /flow-refactor-audit Mode 3 for a P0 to P3 report with phased test-gated fixes.',
+          'Run /flow-qa Mode 4 for the 6-item release checklist, docs/RUNBOOK.md, docs/CHANGELOG.md, and ready/live tags.',
+          'Fix live bugs via /flow-debug by branching a hotfix directly from the confirmed live tag.'
         ]
       }
     ],
@@ -288,12 +288,12 @@ sh scripts/save-guard.sh // map freshness -> lint -> typecheck -> tests
     ],
 
     TOKEN_LAYERS: [
-      { title: '1. Lean Always-On Prefix', detail: '5 of 9 /flow-* plugins (flow-plan, flow-debug, flow-qa, flow-discuss-design, flow-security-audit) plus all 3 imported plugins ship zero always-on rules. The 4 active AGENTS.md files are capped at <= 40 lines, and domain rules load on demand via model_decision.' },
-      { title: '2. 1-Hop Routing & Read Caps', detail: 'GEMINI.md (<= 120 lines) + docs/PROJECT_MAP.md (<= 200 lines) + Smart Doc "Read ONLY When..." triggers stop blind directory scans. /flow-debug caps Turn 1 to <= 4 targeted reads and skips implementation_plan.md via a 4-line Diagnosis Card.' },
-      { title: '3. ~90 to 95% Prompt-Cache Hygiene', detail: 'Toggling heavy stack plugins and MCP servers only between chats and avoiding manual mid-chat model switches (selecting Orchestrator upfront instead) keeps the prompt prefix stable and avoids 4x quota spikes.' },
-      { title: '4. Built-In Session Hygiene Footers', detail: 'Every /flow-* skill ends with a mandatory Next Steps & Session Hygiene block (verified by validate-suite.ps1) reminding you when to stay warm, run /compact keep ..., or start a fresh chat with @docs/specs/....' },
-      { title: '5. Subagent Model Tiering & Slicing', detail: 'Pattern and literal scanners run on flash while frontier models handle deep reasoning; parallel fan-out scales dynamically (4 specialists down to 0 to 1) and sends only sliced stack overlays.' },
-      { title: '6. Effort Right-Sizing & Circuit Breakers', detail: 'Monitor /usage and /context, match /effort to task complexity (Low/Medium for routine /flow-debug), and cap runaway loops via a 2-attempt debug breaker, max 3 Doubt cycles, <= 15 QA screens/batch, and <= 15 prod files per /flow-plan cycle.' }
+      { title: '1. Lean Always-On Prefix', detail: '5 of 9 /flow-* plugins and all 3 imported plugins ship zero always-on rules. The 4 active AGENTS.md files stay <= 40 lines; topic rules load on demand.' },
+      { title: '2. 1-Hop Routing & Read Caps', detail: 'GEMINI.md (<= 120 lines), docs/PROJECT_MAP.md (<= 200 lines), and trigger-based doc routing stop blind directory scans. /flow-debug caps Turn 1 to <= 4 targeted reads.' },
+      { title: '3. Prompt-Cache Hygiene', detail: 'Toggle heavy stack plugins and MCP servers only between chats and pick your model upfront to keep the prefix cached.' },
+      { title: '4. Session Hygiene Footers', detail: 'Every /flow-* skill ends with a Next Steps block reminding you when to stay warm, run /compact, or open a fresh chat.' },
+      { title: '5. Subagent Model Tiering', detail: 'Pattern scanners run on flash while frontier models handle deeper reasoning; parallel fan-out scales dynamically with task size.' },
+      { title: '6. Effort Right-Sizing & Caps', detail: 'Match /effort to task complexity and cap loops via a 2-attempt debug breaker, max 3 Doubt cycles, and <= 15 files per /flow-plan cycle.' }
     ],
 
     RELIABILITY_PILLARS: [
@@ -534,7 +534,7 @@ Give me the full plain-English report grouped by P0-P3 priority so I can choose 
       },
       {
         name: 'Spec-Driven Development Talk & Evaluated Graph Tools',
-        repo: 'Bfbe3BH0fa8 · Graphify · RepoMesh',
+        repo: 'Bfbe3BH0fa8, Graphify, RepoMesh',
         url: 'https://www.youtube.com/watch?v=Bfbe3BH0fa8',
         license: 'Reference',
         category: 'Design Influences',

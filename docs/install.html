@@ -58,11 +58,11 @@
         <div class="prompt-grid" id="agy-commands-grid"></div>
 
         <div class="callout-row">
-          <div>
+          <div class="callout-card">
             <h3>macOS, Linux, or manual global setup</h3>
             <p>On macOS or Linux without PowerShell, copy all nine <code>flow-*</code> folders inside <code>plugins/</code> <strong>as a set</strong> directly into <code>~/.gemini/config/plugins/</code> so shared cross-plugin rules resolve. You can also sync edits made live inside global plugins back into Git with <code>sync-plugins.ps1 -Direction PullFromGlobal</code>.</p>
           </div>
-          <div>
+          <div class="callout-card">
             <h3>Using a non-Gemini model inside Antigravity</h3>
             <p>Almost everything works immediately if you pick another model in Antigravity's model picker. Three multi-agent skills pin lighter subagents to <code>Model: "flash"</code> (<code>flow-spec-check</code>, <code>flow-refactor-audit</code>, <code>flow-security-audit</code>); include <code>all-frontier</code> in your prompt or switch those lines to <code>inherit</code>. To tailor end-of-run model suggestions to your lineup (e.g., Claude Sonnet/Opus or Hydrogen-only), edit <code>plugins/flow-plan/skills/flow-plan/references/model-routing.md</code> or add a <code>Model Lineup:</code> line in <code>GEMINI.md</code>.</p>
           </div>
@@ -109,7 +109,7 @@
         </div>
 
         <div class="playbook-actions">
-          <a class="btn-primary" href="./index.html">Back to main /flow-* overview</a>
+          <a class="btn-secondary" href="./index.html">Back to main /flow-* overview</a>
           <a class="btn-secondary" href="https://github.com/kmbrady1a-prog/workFlow-Skills" target="_blank" rel="noopener">Open GitHub repository</a>
         </div>
       </div>

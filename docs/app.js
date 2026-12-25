@@ -6,7 +6,63 @@
   if (!S || !D) return;
 
   var SPEC_BASE = 'https://github.com/kmbrady1a-prog/workFlow-Skills/blob/main/';
-  var state = { stageIndex: 0, vibeIndex: 0, chartIndex: 0, promptGroup: 'all', lightboxOpen: false };
+  var PROMPT_PREVIEW_LIMIT = 4;
+  var PROMPT_GROUPS = [
+    { id: 'all', label: 'All Prompts' },
+    { id: 'kickoff', label: 'Stage 1: Kickoff' },
+    { id: 'daily', label: 'Stage 2: Daily Slices & Lock-In' },
+    { id: 'debug', label: 'Debug & Trace' },
+    { id: 'audit', label: 'Stages 3 & 4: Audits' }
+  ];
+
+  function findIndexById(list, targetId) {
+    if (!targetId) return 0;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === targetId) return i;
+    }
+    return 0;
+  }
+
+  function readInitialState() {
+    var params;
+    try {
+      params = new URLSearchParams(window.location.search);
+    } catch (e) {
+      params = null;
+    }
+    var promptParam = params ? params.get('prompts') : null;
+    var validPrompt = PROMPT_GROUPS.some(function (g) { return g.id === promptParam; });
+    return {
+      stageIndex: params ? findIndexById(D.STAGES, params.get('stage')) : 0,
+      vibeIndex: params ? findIndexById(D.VIBE_COMPARISONS, params.get('vibe')) : 0,
+      chartIndex: params ? findIndexById(D.FLOWCHARTS, params.get('chart')) : 0,
+      promptGroup: validPrompt ? promptParam : 'all',
+      promptsExpanded: false,
+      lightboxOpen: false
+    };
+  }
+
+  function syncUrlState() {
+    try {
+      var url = new URL(window.location.href);
+      var stageId = D.STAGES[state.stageIndex].id;
+      var vibeId = D.VIBE_COMPARISONS[state.vibeIndex].id;
+      var chartId = D.FLOWCHARTS[state.chartIndex].id;
+      if (state.stageIndex === 0) url.searchParams.delete('stage');
+      else url.searchParams.set('stage', stageId);
+      if (state.vibeIndex === 0) url.searchParams.delete('vibe');
+      else url.searchParams.set('vibe', vibeId);
+      if (state.chartIndex === 0) url.searchParams.delete('chart');
+      else url.searchParams.set('chart', chartId);
+      if (state.promptGroup === 'all') url.searchParams.delete('prompts');
+      else url.searchParams.set('prompts', state.promptGroup);
+      window.history.replaceState(null, '', url.toString());
+    } catch (e) {
+      // Ignore history errors on restricted file:// origins
+    }
+  }
+
+  var state = readInitialState();
   var lastFocusedEl = null;
 
   var byId = S.byId;
@@ -18,13 +74,14 @@
   function renderStagePanel(container, stage) {
     clearNode(container);
     var left = el('div');
-    var bar = el('div', 'stage-bar');
-    bar.style.background = stage.accentVar;
-    left.appendChild(bar);
     left.appendChild(el('p', 'stage-when', stage.when));
     left.appendChild(el('h3', '', stage.title));
     left.appendChild(el('p', 'muted', stage.summary));
-    left.appendChild(el('p', 'stage-skills', stage.skills.join('  ·  ')));
+    var skillList = el('div', 'skill-list');
+    stage.skills.forEach(function (skill) {
+      skillList.appendChild(el('code', '', skill));
+    });
+    left.appendChild(skillList);
 
     var right = el('div');
     var ol = el('ol', 'stage-steps');
@@ -40,7 +97,7 @@
     if (!tabs || !panel) return;
     renderSegTabs(tabs, D.STAGES, function (_, i) { return i === state.stageIndex; },
       function (s) { return s.shortLabel; },
-      function (_, i) { state.stageIndex = i; syncAllStageViews(); },
+      function (_, i) { state.stageIndex = i; syncUrlState(); syncAllStageViews(); },
       { panelId: 'workflow-stage-panel', idPrefix: 'stage-tab' });
     renderStagePanel(panel, D.STAGES[state.stageIndex]);
   }
@@ -48,7 +105,7 @@
   function renderVibeComparator() {
     renderSegTabs(byId('vibe-tabs'), D.VIBE_COMPARISONS, function (_, i) { return i === state.vibeIndex; },
       function (c) { return c.label; },
-      function (_, i) { state.vibeIndex = i; renderVibeComparator(); },
+      function (_, i) { state.vibeIndex = i; syncUrlState(); renderVibeComparator(); },
       { panelId: 'vibe-compare-panel', idPrefix: 'vibe-tab' });
     var cur = D.VIBE_COMPARISONS[state.vibeIndex];
     byId('vibe-summary').textContent = cur.summary;
@@ -96,7 +153,7 @@
     clearNode(linkWrap);
     linkWrap.hidden = !(ext.docPath || ext.repoUrl);
     if (ext.docPath) {
-      var readBtn = el('button', 'btn-primary', 'Read full research report');
+      var readBtn = el('button', 'btn-secondary', 'Read full research report');
       readBtn.type = 'button';
       readBtn.addEventListener('click', function () {
         openMarkdownModal('Why Vibe Coding Breaks Apps (2024 to 2026 Research)', ext.docPath, 'vibe-coding-research.md', this);
@@ -209,7 +266,7 @@
   function renderFlowcharts() {
     renderSegTabs(byId('chart-tabs'), D.FLOWCHARTS, function (_, i) { return i === state.chartIndex; },
       function (c) { return c.tabLabel; },
-      function (_, i) { state.chartIndex = i; renderFlowcharts(); },
+      function (_, i) { state.chartIndex = i; syncUrlState(); renderFlowcharts(); },
       { panelId: 'chart-preview-img', idPrefix: 'chart-tab' });
     var cur = D.FLOWCHARTS[state.chartIndex];
     var img = byId('chart-preview-img');
@@ -222,6 +279,7 @@
 
   function stepChart(delta) {
     state.chartIndex = (state.chartIndex + delta + D.FLOWCHARTS.length) % D.FLOWCHARTS.length;
+    syncUrlState();
     renderFlowcharts();
     updateLightboxContent();
   }
@@ -231,28 +289,33 @@
   }
 
   function renderPrompts() {
-    var groups = [
-      { id: 'all', label: 'All Prompts' },
-      { id: 'kickoff', label: 'Stage 1: Kickoff' },
-      { id: 'daily', label: 'Stage 2: Daily Slices & Lock-In' },
-      { id: 'debug', label: 'Debug & Trace' },
-      { id: 'audit', label: 'Stages 3 & 4: Audits' }
-    ];
-    renderSegTabs(byId('prompt-filter-tabs'), groups, function (g) { return g.id === state.promptGroup; },
+    renderSegTabs(byId('prompt-filter-tabs'), PROMPT_GROUPS, function (g) { return g.id === state.promptGroup; },
       function (g) { return g.label; },
-      function (g) { state.promptGroup = g.id; renderPrompts(); },
+      function (g) {
+        state.promptGroup = g.id;
+        state.promptsExpanded = false;
+        syncUrlState();
+        renderPrompts();
+      },
       { panelId: 'prompt-grid', idPrefix: 'prompt-tab' });
 
     var grid = byId('prompt-grid');
     clearNode(grid);
-    D.PLAYBOOK_PROMPTS.filter(function (p) {
+    var filtered = D.PLAYBOOK_PROMPTS.filter(function (p) {
       return state.promptGroup === 'all' || p.group === state.promptGroup;
-    }).forEach(function (p) {
+    });
+    var shouldCap = state.promptGroup === 'all' && filtered.length > PROMPT_PREVIEW_LIMIT;
+    var visible = (shouldCap && !state.promptsExpanded) ? filtered.slice(0, PROMPT_PREVIEW_LIMIT) : filtered;
+
+    visible.forEach(function (p) {
       var card = el('article', 'prompt-item');
       var head = el('div', 'prompt-head');
       var meta = el('div');
       meta.appendChild(el('h3', '', p.title));
-      meta.appendChild(el('p', 'prompt-meta', p.command + ' | ' + p.when));
+      var metaRow = el('div', 'prompt-meta meta-row');
+      metaRow.appendChild(el('code', '', p.command));
+      metaRow.appendChild(el('span', '', p.when));
+      meta.appendChild(metaRow);
       var btn = el('button', 'copy-btn', 'Copy prompt');
       btn.type = 'button';
       btn.addEventListener('click', function () { copyText(p.prompt, btn); });
@@ -261,6 +324,26 @@
       card.appendChild(head); card.appendChild(pre);
       grid.appendChild(card);
     });
+
+    var moreWrap = byId('prompt-more-wrap');
+    if (shouldCap) {
+      if (!moreWrap) {
+        moreWrap = el('div', 'prompt-more-wrap');
+        moreWrap.id = 'prompt-more-wrap';
+        grid.parentNode.insertBefore(moreWrap, grid.nextSibling);
+      }
+      clearNode(moreWrap);
+      var moreBtn = el('button', 'btn-secondary', state.promptsExpanded ? 'Show fewer' : 'Show all ' + filtered.length + ' prompts');
+      moreBtn.type = 'button';
+      moreBtn.addEventListener('click', function () {
+        state.promptsExpanded = !state.promptsExpanded;
+        renderPrompts();
+      });
+      moreWrap.appendChild(moreBtn);
+      moreWrap.hidden = false;
+    } else if (moreWrap) {
+      moreWrap.hidden = true;
+    }
   }
 
   function renderCredits() {
@@ -269,7 +352,10 @@
     D.CREDITS.forEach(function (c) {
       var item = el('article', 'flat-item');
       item.appendChild(el('h3', '', c.name + ' (' + c.license + ')'));
-      item.appendChild(el('p', 'small muted', c.category + ' · ' + c.repo));
+      var metaRow = el('div', 'small muted meta-row');
+      metaRow.appendChild(el('span', '', c.category));
+      metaRow.appendChild(el('code', '', c.repo));
+      item.appendChild(metaRow);
       item.appendChild(el('p', '', c.contribution));
       var linkP = el('p', 'small'); linkP.style.marginTop = '0.6rem';
       linkP.appendChild(extLink(c.url, 'Visit source'));

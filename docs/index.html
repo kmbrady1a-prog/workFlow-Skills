@@ -18,11 +18,8 @@
         <a href="#problem">Problem</a>
         <a href="#vibe-pitfalls">Vibe Slop</a>
         <a href="#front-doors">Front Doors</a>
-        <a href="#tokens">Tokens</a>
         <a href="#workflow">Workflow</a>
-        <a href="#flowcharts">Flowcharts</a>
         <a href="#playbook">Playbook</a>
-        <a href="#credits">Credits</a>
         <a href="./deep-dive.html">Deep Dive</a>
         <a href="./security.html">Security</a>
         <a href="./install.html">Install</a>
@@ -33,11 +30,8 @@
       <a href="#problem">Problem</a>
       <a href="#vibe-pitfalls">Vibe Slop</a>
       <a href="#front-doors">Front Doors</a>
-      <a href="#tokens">Tokens</a>
       <a href="#workflow">Workflow</a>
-      <a href="#flowcharts">Flowcharts</a>
       <a href="#playbook">Playbook</a>
-      <a href="#credits">Credits</a>
       <a href="./deep-dive.html">Deep Dive</a>
       <a href="./security.html">Security</a>
       <a href="./install.html">Install</a>
@@ -50,8 +44,8 @@
         <div class="hero-split">
           <div class="hero-copy">
             <h1>Build fast with AI, curb the slop, and save your tokens</h1>
-            <p class="hero-lead">Nine <code>/flow-*</code> skills (installed as a set), Shared Front Doors, cache-smart rules, and a built-in Reliability Loop (before snapshots, local save guard, tests-first, and release checks) keep rapid prototyping safe while cutting token waste.</p>
-            <a class="btn-primary" href="#workflow">Explore the workflow</a>
+            <p class="hero-lead">Nine <code>/flow-*</code> skills, Shared Front Doors, and lean global rules keep rapid AI prototyping maintainable, secure, and token-efficient.</p>
+            <a class="btn-primary" href="#workflow">See the 4-stage workflow</a>
           </div>
           <figure class="hero-visual">
             <img src="./flow-suite-cycle.png" width="1024" height="1024" alt="Circular diagram of the Flow Suite cycle: Design (/flow-discuss-design), Spec Check (/flow-spec-check), Plan &amp; Build (/flow-plan), Test &amp; Ship (/flow-qa), Refactor (/flow-refactor-audit), and Security (/flow-security-audit) looping around Project Map (/flow-project-map), with Debug (/flow-debug) and Research (/flow-research-resolve) as anytime side helpers." decoding="async">
@@ -70,7 +64,7 @@
                 <li><strong>Quiet quality shortcuts:</strong> Agents silence compiler warnings, skip failing tests, or swallow errors in empty <code>catch</code> blocks just to report green.</li>
                 <li><strong>Cross-session drift:</strong> Fresh chats do not know about intentional pivots or existing helpers, so they reinvent utilities or undo previous decisions.</li>
                 <li><strong>Missing seams and security gates:</strong> Months pass without spec-drift audits, automated end-to-end QA, or attacker-mindset security reviews.</li>
-                <li><strong>No undo net or repeat-bug memory:</strong> Everyday edits lack one-step before snapshots, mechanical pre-save checks, diff/risk-zone review, and escaped-bug lessons—so fixed bugs recur and live hotfixes ship half-built code.</li>
+                <li><strong>No undo net or repeat-bug memory:</strong> Without scoped snapshots, pre-save checks, and saved bug lessons, regressions recur and hotfixes risk shipping unfinished work.</li>
               </ul>
             </div>
             <div>
@@ -130,11 +124,11 @@
         <div class="grid-4" id="front-doors-grid"></div>
 
         <div class="callout-row">
-          <div>
+          <div class="callout-card">
             <h3>Consult, Reuse, Register (Rule of Two)</h3>
             <p>Check <code>docs/PROJECT_MAP.md</code> before creating helpers. Keep screen-specific layout cards local until 2 to 3 screens genuinely share them, then extract once and register the Front Door in the same task.</p>
           </div>
-          <div class="callout-security">
+          <div class="callout-card callout-security">
             <h3>Golden Security Boundary</h3>
             <p>UI permission checks are for usability only. Real access locks (<code>firestore.rules</code> via <code>firestore-rules-author</code>, SQL RLS, server <code>requireAuthAndRole</code> wrappers) and private API keys stay strictly server/DB-side.</p>
           </div>
@@ -164,7 +158,7 @@
             <p class="muted">Inspect our developer Technical Deep Dive covering multi-stack import boundaries, prefix token math, off-index Git ref isolation, adversarial bypass traces, and pro/con studies.</p>
           </div>
           <div class="playbook-actions">
-            <a class="btn-primary" href="./deep-dive.html">Read the Technical Deep Dive</a>
+            <a class="btn-secondary" href="./deep-dive.html">Read the Technical Deep Dive</a>
             <a class="btn-secondary" href="./deep-dive-front-doors-rules-enforcement.md" target="_blank" rel="noopener">Open Raw .md</a>
           </div>
         </div>
@@ -181,19 +175,19 @@
             <h3>Why repetitive live coding drains tokens fast</h3>
             <ul>
               <li><strong>Growing history causes context rot:</strong> Re-prompting tiny fixes inside one endless thread re-sends everything while accuracy drops (<a href="https://research.trychroma.com/context-rot" target="_blank" rel="noopener">Chroma 2025</a>).</li>
-              <li><strong>Blind codebase scanning:</strong> Without a map, each fresh chat greps and reads 20 to 40 unrelated files before making a 10-line change.</li>
-              <li><strong>Arguing over bad turns:</strong> Debating a wrong turn inflates noisy history; using <strong>Hover -> Undo to this point</strong> restores a clean branch immediately.</li>
-              <li><strong>Breaking ~90 to 95% prompt caching:</strong> Switching models or toggling MCP servers mid-chat invalidates your cached prefix and re-ingests everything at full cost.</li>
-              <li><strong>Bloated always-on overhead:</strong> Idle stack rules and unused MCP tool schemas charge tokens on every single message even when untouched.</li>
+              <li><strong>Blind codebase scanning:</strong> Without a map, each fresh chat reads dozens of unrelated files before making a small edit.</li>
+              <li><strong>Arguing over bad turns:</strong> Debating a wrong turn bloats history; <strong>Hover -&gt; Undo to this point</strong> restores a clean branch immediately.</li>
+              <li><strong>Breaking prompt caching:</strong> Switching models or toggling MCP servers mid-chat invalidates the cached prefix and re-ingests everything at full cost.</li>
+              <li><strong>Bloated always-on overhead:</strong> Idle rules and unused MCP tool schemas charge tokens on every turn.</li>
             </ul>
           </div>
           <div>
             <h3>How multiple conversations and /compact save quota</h3>
             <ul>
-              <li><strong>Stay warm for tight tweaks:</strong> Keep the same chat for immediate <code>&lt;= 2</code>-file fixes (<code>/flow-plan</code> Step 4 or <code>/flow-debug</code>) while the prefix cache is hot.</li>
-              <li><strong>Rotate to fresh chats at milestones:</strong> Because durable context lives on disk in <code>GEMINI.md</code>, <code>docs/PROJECT_MAP.md</code>, and <code>docs/specs/</code>, a new chat starts fast without carrying old trial-and-error chatter.</li>
-              <li><strong>Compact deliberately on your terms:</strong> Auto-compaction loses edited file paths (scoring 2.19 to 2.45/5 in <a href="https://factory.com/news/evaluating-compression" target="_blank" rel="noopener">Factory 2025</a>). At phase handoffs, run <code>/compact keep the key decisions, modified file paths, and failing tests, then do the next step</code>.</li>
-              <li><strong>Keep main history surgical:</strong> Isolate side questions with <code>/btw &lt;question&gt;</code> and point directly at exact files with <code>@file</code> or <code>Ctrl+L</code>.</li>
+              <li><strong>Stay warm for tight tweaks:</strong> Keep the same chat for immediate <code>&lt;= 2</code>-file fixes while the prefix cache is hot.</li>
+              <li><strong>Rotate at milestones:</strong> Durable context lives in <code>GEMINI.md</code>, <code>docs/PROJECT_MAP.md</code>, and <code>docs/specs/</code>, so a new chat starts fast without old retry clutter.</li>
+              <li><strong>Compact deliberately:</strong> Auto-compaction loses edited file paths (<a href="https://factory.com/news/evaluating-compression" target="_blank" rel="noopener">Factory 2025</a>). At phase handoffs, run <code>/compact keep the key decisions, modified file paths, and failing tests, then do the next step</code>.</li>
+              <li><strong>Keep main history surgical:</strong> Isolate side questions with <code>/btw &lt;question&gt;</code> and target exact files with <code>@file</code> or <code>Ctrl+L</code>.</li>
             </ul>
           </div>
         </div>
@@ -286,7 +280,7 @@
               <p id="chart-preview-caption"></p>
             </div>
             <div class="chart-actions">
-              <button class="btn-primary" id="chart-zoom-btn" type="button">Inspect full 4K chart</button>
+              <button class="btn-secondary" id="chart-zoom-btn" type="button">Inspect full 4K chart</button>
               <a class="btn-secondary" id="chart-raw-link" href="./ai-development-playbook-flowchart.png" target="_blank" rel="noopener">Open PNG</a>
             </div>
           </div>
@@ -326,7 +320,7 @@
         </div>
 
         <div class="playbook-actions">
-          <button class="btn-primary" id="open-playbook-btn" type="button">Read full AI Development Playbook</button>
+          <button class="btn-secondary" id="open-playbook-btn" type="button">Read full AI Development Playbook</button>
           <a class="btn-secondary" href="./ai-development-playbook.md" target="_blank" rel="noopener">Open raw Markdown</a>
         </div>
       </div>
