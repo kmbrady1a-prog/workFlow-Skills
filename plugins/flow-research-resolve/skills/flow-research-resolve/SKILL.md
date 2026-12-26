@@ -23,7 +23,7 @@ Investigate how an existing feature, bug, or workflow actually works in code rig
      - **Wrap-Up Choice A**: `<workspace>/docs/specs/<slug>-resolution.md`
      - **Wrap-Up Choice B**: `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (followed by the `plugins/flow-research-resolve/rules/AGENTS.md` approval gate)
      - **Wrap-Up Choice C (`Save findings & undo experiment`)**: records experiment findings in `docs/specs/<slug>-resolution.md`, previews & undoes all experiment edits via `reliability-loop.md` § Revert, and deletes `refs/flow/experiment/<id>`
-- **Install Check**: Confirm the 4 always-on suite rules (*Project Map*, *Plan Gate*, *Floor Guard*, *Front Doors*) are loaded in your instructions and referenced conditional topic rules exist; if any are missing, pause, warn of a partial `SKILL.md`-only install, and offer full setup via https://kmbrady1a-prog.github.io/workFlow-Skills/install.html.
+- **Install Check**: Verify 4 always-on rules (*Project Map*, *Plan Gate*, *Floor Guard*, *Front Doors*) + topic rules. If Skills-Only, proceed without nagging; else pause, note gaps, and offer consent-gated setup (no edits without approval): https://github.com/jigcrafted/workflow-skills#readme
 - **Read-Only Plan Mode**: Steps 0–3 render the Board inline if `write_file` is blocked; Step 4 Choice B follows `plugins/flow-research-resolve/rules/AGENTS.md` §3.
 
 ---

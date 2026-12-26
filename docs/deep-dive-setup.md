@@ -16,16 +16,17 @@ Most AI coding setups fail before the first feature prompt—not because the mod
 
 ## Domain 1: Antigravity Plugin Install, `sync-plugins.ps1` & `validate-suite.ps1`
 
-### 1.1 Unified Suite Topology (`9` `/flow-*` + `3` Imported Plugins)
+### 1.1 Unified Suite Topology (Strictly `9` `/flow-*` Plugins)
 
-`workFlow-Skills` packages `9` custom workflow plugins (`flow-discuss-design`, `flow-spec-check`, `flow-project-map`, `flow-plan`, `flow-research-resolve`, `flow-debug`, `flow-refactor-audit`, `flow-security-audit`, `flow-qa`) alongside `3` verbatim imported upstream plugins (`deep-research`, `gemini-frontend-design`, `floorplan`) under `plugins/<name>/`. All `9` `/flow-*` plugins must be installed and enabled **as a set**, while the `3` imported plugins carry zero always-on rules or MCP servers and can be toggled between chats.
+`workFlow-Skills` packages strictly the `9` custom workflow plugins (`flow-discuss-design`, `flow-spec-check`, `flow-project-map`, `flow-plan`, `flow-research-resolve`, `flow-debug`, `flow-refactor-audit`, `flow-security-audit`, `flow-qa`) under `plugins/flow-*/`—zero bundled third-party plugins. All `9` `/flow-*` plugins install and enable **as a set**, create **zero** Front Doors or application code edits on install, and never touch existing team rules. On existing codebases, `/flow-project-map` catalogs existing shared modules without moving or overwriting them.
 
-### 1.2 Staging-Atomic Bidirectional Sync (`scripts/sync-plugins.ps1`)
+### 1.2 Staging-Atomic Bidirectional Sync & Safe Uninstall (`scripts/sync-plugins.ps1`)
 
-`scripts/sync-plugins.ps1` implements `[CmdletBinding(SupportsShouldProcess = $true)]` (supporting `-WhatIf` and `-Confirm`) across two directions targeting `$env:USERPROFILE\.gemini\config\plugins`:
+`scripts/sync-plugins.ps1` implements `[CmdletBinding(SupportsShouldProcess = $true)]` (supporting `-WhatIf` and `-Confirm`) targeting `$env:USERPROFILE\.gemini\config\plugins` strictly for the `9` `flow-*` allowlist:
 
-- **`-Direction PushToGlobal` *(default)***: Copies every directory under `plugins/*` into `~/.gemini/config/plugins/*`.
-- **`-Direction PullFromGlobal`**: Copies `flow-*` and repo-tracked imported plugin directories from `~/.gemini/config/plugins/` back into `plugins/` before committing live tweaks.
+- **`-Direction PushToGlobal` *(default)***: Copies only the `9` `flow-*` directories into `~/.gemini/config/plugins/*`, then prints a disclosure summary naming the `4` plugins that ship `rules/AGENTS.md` (`flow-project-map`, `flow-research-resolve`, `flow-spec-check`, `flow-refactor-audit`), confirming zero workspace files were modified, and showing the `-Uninstall` command.
+- **`-Direction PullFromGlobal`**: Copies the `9` `flow-*` directories from `~/.gemini/config/plugins/` back into `plugins/` before committing live tweaks.
+- **`-Uninstall` (Approval-Gated Rollback)**: Rejects `-Direction PullFromGlobal`, previews dry-run actions with `-WhatIf`, moves installed `flow-*` folders to a timestamped backup directory outside `~/.gemini/config/plugins/` with a 1-line restore command, and leaves all user rules and project docs untouched.
 - **Migration Cleanup Switches (`PushToGlobal`)**: `-RemoveLegacyUnprefixed` removes legacy `discuss-design` and `refactor-audit` folders, and `-RemoveLegacyMyPrefixed` deletes superseded `my-*` folders so duplicate slash commands and duplicate global rules cannot load together.
 
 Inside `Sync-PluginDirectory`, swaps are **PID-scoped staging-atomic** to prevent half-copied plugin folders on interruption:
@@ -34,11 +35,15 @@ Inside `Sync-PluginDirectory`, swaps are **PID-scoped staging-atomic** to preven
 3. Inside `catch`, if `$TargetPath` is missing and `$backupPath` exists, restore `$backupPath` back to `$TargetPath` and delete `$stagePath` before rethrowing.
 
 ```powershell
-# Initial install or update (pushes all 12 repo plugins and purges legacy folders)
+# Initial install or update (pushes the 9 flow-* plugins with 4-rule disclosure)
 powershell -ExecutionPolicy Bypass -File .\scripts\sync-plugins.ps1 -Direction PushToGlobal -RemoveLegacyUnprefixed -RemoveLegacyMyPrefixed
 
 # Sync live global edits back into Git before committing
 powershell -ExecutionPolicy Bypass -File .\scripts\sync-plugins.ps1 -Direction PullFromGlobal
+
+# Preview or safely uninstall the 9 flow-* plugins (backup outside plugins/ + restore command)
+powershell -ExecutionPolicy Bypass -File .\scripts\sync-plugins.ps1 -Uninstall -WhatIf
+powershell -ExecutionPolicy Bypass -File .\scripts\sync-plugins.ps1 -Uninstall
 ```
 
 ### 1.3 Read-Only Suite Validator (`scripts/validate-suite.ps1`)
@@ -121,7 +126,7 @@ Multi-subagent skills avoid burning frontier quota on literal parsing while prot
 
 ## Domain 4: Cross-Agent Portability & 6-Layer Conversion (`docs/install.js`)
 
-Rather than maintaining stale per-IDE forks in Git, `docs/install.js` ships `UNIVERSAL_PROMPT` so **Claude Code**, **Codex CLI**, **Cursor**, **Windsurf**, **OpenCode**, or **Cline** can inspect `workFlow-Skills`, ask two setup questions (`global vs. project` install; `Firebase/Firestore in scope?`), and port all `9` `/flow-*` plugins as a set across `6` deterministic layers:
+Rather than maintaining stale per-IDE forks in Git, `docs/install.js` ships `UNIVERSAL_PROMPT` targeting the clean release repository (`https://github.com/jigcrafted/workflow-skills`) so **Claude Code**, **Codex CLI**, **Cursor**, **Windsurf**, **OpenCode**, or **Cline** can ask **four** setup questions (install scope, Firebase/Firestore scope, model lineup, and **Always-On Rules Consent**: `isolated-file`, `fenced-append` inside `<!-- >>> workflow-skills always-on rules >>> -->` / `<!-- <<< workflow-skills always-on rules <<< -->`, or `skills-only` with `Install Check` nagging suppressed), enforce a **Pre-Write Permission Gate** before creating or modifying any rule file, print an **Uninstall Summary**, and port all `9` `/flow-*` skills across `6` deterministic layers:
 
 1. **Package & Skill Discovery Layout**: Drops Antigravity-only `plugin.json`, `assets/logo.svg`, `~/.gemini/config/plugins/`, and PowerShell sync/validator scripts; moves each `SKILL.md` + `references/` into the target agent's native skills/commands path.
 2. **Always-On Rules**: Keeps the `5` zero-rule skills (`flow-plan`, `flow-debug`, `flow-qa`, `flow-discuss-design`, `flow-security-audit`) empty and merges only the `4` lean `rules/AGENTS.md` files into `CLAUDE.md`, `AGENTS.md`, or `.cursor/rules/`.
@@ -158,7 +163,6 @@ Antigravity sends the active prefix (`system prompt -> enabled MCP tool schemas 
 Toggle plugins or MCP servers (`Customizations -> Installed`, `config.json`, or `agy plugin enable|disable`) **strictly between conversations**:
 - **Core Always-On**: Keep all `9` `flow-*` plugins enabled together as a set (`0` MCP servers, `5` zero-rule plugins, `4` compact `AGENTS.md` files).
 - **Stack-Specific (Toggle Between Chats)**: `firebase` (`~2.5 KB` always-on rule), `gemini-api` (injects MCP tool schemas), `chrome-devtools-plugin`, `android-cli-plugin`, `flutter`, `modern-web-guidance-plugin`, `google-antigravity-sdk`, and `gdrive`.
-- **On-Demand Specialty**: `deep-research`, `gemini-frontend-design`, and `floorplan` (lean `SKILL.md` descriptions only; zero always-on rules or MCPs).
 
 ---
 

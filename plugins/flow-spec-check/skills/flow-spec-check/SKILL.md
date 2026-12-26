@@ -18,7 +18,7 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
 2. **Explicit Approval for Spec Revisions**: Only edit `docs/specs/*-requirements.md` in Mode 1 or Mode 2 after presenting the report and receiving explicit user selection via `ask_question`. Code fixes are never applied directly—hand them off to `/flow-plan` (or `/plan` for ad-hoc non-feature housekeeping).
 3. **Traceability Preservation (`SPEC-REQ-08`)**: Whenever revising a spec file, NEVER renumber existing `REQ-*` or `NFR-*` IDs. Keep modified IDs in place, assign added items the next sequential unused ID, strike through removed items with a deprecation note, preserve unresolved items in the spec's *Open Questions / Unconfirmed Assumptions / Pending Research* section (when present, regardless of section number), and append to its *Revision History* section.
 4. **Zero-History Isolation**: Never leak parent conversation reasoning, author justifications, or leading "is this good?" questions into Goldfish (Mode 1) or Doubt (Mode 3) subagent prompts.
-5. **Install Check**: Confirm the 4 always-on suite rules (*Project Map*, *Plan Gate*, *Floor Guard*, *Front Doors*) are loaded in your instructions and referenced conditional topic rules exist; if any are missing, pause, warn of a partial `SKILL.md`-only install, and offer full setup via https://kmbrady1a-prog.github.io/workFlow-Skills/install.html.
+5. **Install Check**: Verify 4 always-on rules (*Project Map*, *Plan Gate*, *Floor Guard*, *Front Doors*) + topic rules. If Skills-Only, proceed without nagging; else pause, note gaps, and offer consent-gated setup (no edits without approval): https://github.com/jigcrafted/workflow-skills#readme
 
 ---
 

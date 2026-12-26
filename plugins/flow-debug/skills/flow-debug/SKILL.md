@@ -7,7 +7,7 @@ description: >-
 
 # Flow Debug (`/flow-debug`)
 
-Fast-start, read-only-first bug triage and minimal verified fixes. **Never** edit workspace files before explicit user confirmation. If any `ready-*` tag is unconfirmed, note `"never confirmed live; say *it's live* if it went out"` (`reliability-loop.md` § Release tags). **Install Check**: Confirm the 4 always-on suite rules (*Project Map*, *Plan Gate*, *Floor Guard*, *Front Doors*) are loaded in your instructions and referenced conditional topic rules exist; if any are missing, pause, warn of a partial `SKILL.md`-only install, and offer full setup via https://kmbrady1a-prog.github.io/workFlow-Skills/install.html.
+Fast-start, read-only-first bug triage and minimal verified fixes. **Never** edit workspace files before explicit user confirmation. If any `ready-*` tag is unconfirmed, note `"never confirmed live; say *it's live* if it went out"` (`reliability-loop.md` § Release tags). **Install Check**: Verify 4 always-on rules (*Project Map*, *Plan Gate*, *Floor Guard*, *Front Doors*) + topic rules. If Skills-Only, proceed without nagging; else pause, note gaps, and offer consent-gated setup (no edits without approval): https://github.com/jigcrafted/workflow-skills#readme
 
 ## 1. Startup Routing & Strict Read Budget (Read-Only Turn 1)
 Cap initial triage to **<= 4 targeted reads/greps** (`SKILL.md` excluded; `docs/PROJECT_MAP.md` in Path B = 1; check `docs/lessons.md` if present for known dead ends; **ban** dir listings & unprompted `README.md`/`docs/specs/` reads):

@@ -8,7 +8,7 @@
 
 | Module / Component | File Path | Purpose / Reuse When... |
 | :--- | :--- | :--- |
-| `Plugin Sync Script` | `scripts/sync-plugins.ps1` | Syncs all repo plugins (`flow-*` and imported plugins) between this Git repo and `~/.gemini/config/plugins/` (`PushToGlobal` / `PullFromGlobal`). |
+| `Plugin Sync Script` | `scripts/sync-plugins.ps1` | Syncs the 9 `/flow-*` plugins between this Git repo and `~/.gemini/config/plugins/` (`PushToGlobal` / `PullFromGlobal` / `-Uninstall` `-WhatIf`). |
 | `Suite Validator Script` | `scripts/validate-suite.ps1` | Read-only PowerShell validator checking plugin manifests, rule frontmatter/line caps, SVG XML, `PROJECT_MAP.md` paths, and optional `-CheckGlobalParity`. |
 | `Chart Renderer Script` | `scripts/render-charts.ps1` | Renders `docs/charts/*.html` flowchart source templates into crisp `3840x2160` 4K PNGs in `docs/*.png` via headless Chrome/Edge. |
 | `Local Save Guard Script` | `scripts/save-guard.sh` | Cross-platform POSIX shell pre-commit save guard running `validate-suite.ps1`, `check-cheat.sh`, JS checks, and parity/cheat-scan tests (invoked via local pre-commit hook). |
@@ -18,7 +18,7 @@
 | `Marketplace Bundle Test Suite` | `scripts/test-marketplace-bundle.mjs` | Zero-dependency `node:test` acceptance & negative-drift suite verifying Marketplace export, `.git/` preservation, validator mode, and `sync-plugins.ps1` guardrails. |
 | `Deep-Dive Parity Checker` | `scripts/check-deep-dive-parity.mjs` | Zero-dependency Node invariant & `.md` <-> `.js` parity validator across all 11 deep-dive parts & Stage-1 dossiers (`--all` / `--slug` / `--dossier-only` / `--sync-bundle`). |
 | `Deep-Dive Parity Test Suite` | `scripts/test-deep-dive-parity.mjs` | Zero-dependency `node:test` acceptance & negative-drift test suite validating dossiers, static bundles, manifest contracts, and zero-`innerHTML`/zero-`eval` hygiene. |
-| `Deep-Dive Series Manifest` | `docs/deep-dive-series-manifest.js` | Shared Front Door (`window.FLOW_DEEP_DIVE_MANIFEST`) registry of Parts `0`–`10`, `3` imported plugins, and legacy Part 1 hash redirects. |
+| `Deep-Dive Series Manifest` | `docs/deep-dive-series-manifest.js` | Shared Front Door (`window.FLOW_DEEP_DIVE_MANIFEST`) registry of Parts `0`–`10` and legacy Part 1 hash redirects. |
 | `Deep-Dive Interactive Kit` | `docs/deep-dive-kit.js` | Shared Front Door (`window.FlowDeepDiveKit`) layered on `window.FlowShowcase` rendering the Series Bar, switcher, matrix, traces, evidence, credits, and offline modal. |
 | `Showcase Shared Stylesheet` | `docs/styles.css` | Shared `:root` design tokens, 2-font typography, 3-size body scale, badges, and responsive layout shared across `index.html`, `deep-dive.html`, `security.html`, and `install.html`. |
 | `Showcase Shared UI Front Door` | `docs/showcase-shared.js` | Shared zero-dependency UI Front Door (`window.FlowShowcase`): safe `textContent` DOM helpers, chrome binding, keyboard ARIA roving-`tabindex` tabs, `file://`-safe copy, and GFM-table modal parser. |
@@ -42,9 +42,6 @@
 | `Storage & Data Integrity Rule` | `plugins/flow-refactor-audit/rules/storage-data-integrity.md` | `model_decision` rule for SQL, Firestore/NoSQL, and atomic local file persistence. |
 | `UI Screens & DebugScreenId Rule` | `plugins/flow-refactor-audit/rules/ui-screens-and-debug-ids.md` | `model_decision` rule for atomic UI snapshots, render hygiene, and dev-only `DebugScreenId` sync (Settings toggle opt-in only). |
 | `Day-0 Greenfield Rule` | `plugins/flow-refactor-audit/rules/day-0-greenfield.md` | `model_decision` rule holding canonical Slice #0 checklist (incl. local save guard & dev-only `DebugScreenId`) before Feature #1 (Law 6). |
-| `Deep Research Plugin` | `plugins/deep-research/skills/deep-research/SKILL.md` | Upstream Google Gemini `/deep-research` multi-agent research workflow (Apache-2.0, manifest: `plugins/deep-research/plugin.json`). |
-| `Gemini Frontend Design Plugin` | `plugins/gemini-frontend-design/skills/gemini-frontend-design/SKILL.md` | Upstream Google Gemini `/gemini-frontend-design` web UI & visual craft workflow (Apache-2.0, manifest: `plugins/gemini-frontend-design/plugin.json`). |
-| `Floorplan Plugin` | `plugins/floorplan/skills/floorplan/SKILL.md` | Upstream `/floorplan` interactive codebase map, PRD blueprint, static health check & recent-work viewer (MIT, manifest: `plugins/floorplan/plugin.json`). |
 
 ---
 
@@ -56,7 +53,7 @@
 | :--- | :--- | :--- |
 | `README.md` | Suite overview, `/flow-*` diagram, folder tree, sync commands, and Quota, Caching & Plugin Hygiene Playbook. | Onboarding, adding/renaming a plugin, or reviewing caching/quota/plugin hygiene practices. |
 | `docs/index.html` | GitHub Pages showcase website (`styles.css`, `showcase-shared.js`, `data.js`, `app.js`) covering `/flow-*` skills, Vibe Slop, Front Doors, Tokens, flowcharts, playbook & credits. | Updating the GitHub Pages home showcase or embedded Vibe Slop / Tokens sections. |
-| `docs/deep-dive.html` | Technical Deep Dive Series Catalog Hub (`deep-dive.js`, `deep-dive-series-manifest.js`) with stage filters, Parts `0`–`10` cards, `3` imported plugins, and legacy Part 1 redirects. | Updating the Series Catalog Hub, stage filters, imported plugins strip, or legacy Part 1 hash forwarding. |
+| `docs/deep-dive.html` | Technical Deep Dive Series Catalog Hub (`deep-dive.js`, `deep-dive-series-manifest.js`) with stage filters, Parts `0`–`10` cards, and legacy Part 1 redirects. | Updating the Series Catalog Hub, stage filters, or legacy Part 1 hash forwarding. |
 | `docs/deep-dive-front-doors.html` | Relocated interactive Part 1 Technical Deep Dive (`deep-dive-front-doors.js`, `deep-dive-md.js`, `deep-dive-kit.js`) covering Front Doors, 3-layer rules, enforcement matrix & bypass traces. | Updating the interactive Part 1 deep-dive showcase page or its 10-row roadmap table. |
 | `docs/deep-dive-setup.html` | Part 0 Technical Deep Dive (`docs/deep-dive-setup.md`, `docs/research/deep-dive-setup-dossier.md`): plugin sync, Day-0 harness, CLI toolchains, cross-agent porting & prefix hygiene. | Reviewing or updating Part 0 Setup & Harness Bootstrap deep dive. |
 | `docs/deep-dive-discuss-design.html` | Part 2 Technical Deep Dive (`docs/deep-dive-discuss-design.md`, `docs/research/deep-dive-discuss-design-dossier.md`): `/flow-discuss-design` discovery, slices, entities & board. | Reviewing or updating Part 2 `/flow-discuss-design` deep dive. |
@@ -98,6 +95,7 @@
 | `docs/specs/deep-dive-series-requirements.md` | Requirements spec (`v1.2`) for the 11-part Technical Deep Dive Series (`Parts 0–10`), Series Catalog Hub, Imported Plugins Strip, Interactive Kit & Two-Stage `/swarm` pipeline (`DDS-REQ-01`..`10`). | Implementing, reviewing, or extending the Technical Deep Dive Series, Hub, or Stage-1 research dossiers. |
 | `docs/specs/flow-suite-cycle-graphic-requirements.md` | Requirements spec (`v1.1`) for the simplified Flow Suite circular graphic (`1:1` hero/README visual & `16:9` pure-visual banner, `CYC-REQ-01`..`05`). | Modifying, regenerating, or auditing the simplified Flow Suite cycle graphics. |
 | `docs/specs/flow-marketplace-publishing-requirements.md` | Requirements spec (`v1.2`) for publishing the unified `workflow-skills` plugin to the Antigravity Plugin Marketplace (`MKT-REQ-01`..`12`). | Modifying, exporting, validating, or publishing `marketplace/`, `export-marketplace-bundle.ps1`, or Marketplace submission assets. |
+| `docs/specs/install-transparency-and-uninstall-requirements.md` | Requirements spec (`v1.2`) for install transparency, org-safe Front-Door education, approval-gated uninstall & 9-plugin cleanup (`INST-REQ-01`..`08`). | Modifying install/uninstall transparency docs, `UNIVERSAL_PROMPT`/`UNINSTALL_PROMPT`, `sync-plugins.ps1 -Uninstall`, or `Install Check` wording. |
 | `docs/marketplace-submission-checklist.md` | Verified Marketplace submission payload, 4 always-on rule disclosures, privacy/security posture, test evidence, and `MKT-REQ-12` lifecycle (authoring repo only). | Preparing, submitting, revising, or closing out the Antigravity Plugin Marketplace listing for `workflow-skills`. |
 | `docs/BACKLOG.md` | Auto-generated safety-first project to-do view (`①`–`⑥`) aggregated from specs, audit/security logs, lessons, and local release tags. | Checking prioritized open slices, deferrals, or pending release confirmations (do not hand-edit; refresh via `/flow-project-map` Mode 3). |
 | `docs/FLOW_STATUS.md` | On-demand project readiness ledger recording verified `SEC`/`QA`/`MAP`/`REF`/`SPEC` pass facts, profile overrides, waivers, and snoozes. | Checking release readiness, running Health Check, or stamping a completed sweep. |

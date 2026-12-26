@@ -288,7 +288,7 @@ sh scripts/save-guard.sh // map freshness -> lint -> typecheck -> tests
     ],
 
     TOKEN_LAYERS: [
-      { title: '1. Lean Always-On Prefix', detail: '5 of 9 /flow-* plugins and all 3 imported plugins ship zero always-on rules. The 4 active AGENTS.md files stay <= 40 lines; topic rules load on demand.' },
+      { title: '1. Lean Always-On Prefix', detail: '5 of 9 /flow-* plugins ship zero always-on rules. The 4 active AGENTS.md files stay <= 40 lines; topic rules load on demand.' },
       { title: '2. 1-Hop Routing & Read Caps', detail: 'GEMINI.md (<= 120 lines), docs/PROJECT_MAP.md (<= 200 lines), and trigger-based doc routing stop blind directory scans. /flow-debug caps Turn 1 to <= 4 targeted reads.' },
       { title: '3. Prompt-Cache Hygiene', detail: 'Toggle heavy stack plugins and MCP servers only between chats and pick your model upfront to keep the prefix cached.' },
       { title: '4. Session Hygiene Footers', detail: 'Every /flow-* skill ends with a Next Steps block reminding you when to stay warm, run /compact, or open a fresh chat.' },
@@ -315,12 +315,6 @@ sh scripts/save-guard.sh // map freshness -> lint -> typecheck -> tests
       { command: '/flow-qa', role: 'Automated Functional, A11y, Perf & Release QA', modes: 'M1 Live Checklist, M2 E2E Suite, M3 Visual + axe + LCP/CLS Sweep, M4 Release Check (ready-*/live-*, RUNBOOK, CHANGELOG)', rules: 'Zero always-on rules', spec: 'docs/specs/flow-qa-requirements.md' },
       { command: '/flow-refactor-audit', role: '17-Lens Architectural Health Audit', modes: 'M1 Lock-In, M2 Pit-Stop, M3 Deep Overhaul (Visible pre-* Tags, Scoped Ratchet & Case-Exact Map Audit)', rules: 'Always-on AGENTS.md + 4 model_decision rules', spec: 'docs/specs/flow-refactor-audit-requirements.md' },
       { command: '/flow-security-audit', role: 'Attacker-Mindset Local Red-Team Audit', modes: 'M1 Threat Model, M2 Targeted Red-Team, M3 Pre-Launch Audit (+ Outdated/Licence Check & Fixed-Vuln Lessons)', rules: 'Zero always-on rules', spec: 'docs/specs/flow-security-audit-requirements.md' }
-    ],
-
-    IMPORTED_PLUGINS: [
-      { command: '/deep-research', source: 'google-gemini/demolab', license: 'Apache-2.0', role: 'Multi-agent parallel web research and grounded citation synthesis.' },
-      { command: '/gemini-frontend-design', source: 'google-gemini/demolab', license: 'Apache-2.0', role: 'Tailored web UI craft, 3-size typography discipline, imagery, and multi-viewport verification.' },
-      { command: '/floorplan', source: 'haydenschmitty/floorplan', license: 'MIT', role: 'Interactive zoomable codebase architecture map and PRD blueprint generator.' }
     ],
 
     FLOWCHARTS: [
@@ -507,22 +501,6 @@ Give me the full plain-English report grouped by P0-P3 priority so I can choose 
         license: 'MIT',
         category: 'Adapted Patterns',
         contribution: 'Inspired trigger-only SKILL.md descriptions, "Name the Break" test-quality guardrails, anti-sycophancy and clarify-all code-review rigor, Review Focus edge cases with compaction-proof checkboxes, Anti-Goals, just-in-time visual mockups, and repo-local Skill TDD pressure testing.'
-      },
-      {
-        name: 'Google Gemini DemoLab',
-        repo: 'google-gemini/demolab',
-        url: 'https://github.com/google-gemini/demolab',
-        license: 'Apache-2.0',
-        category: 'Imported Plugins',
-        contribution: 'Upstream source for our imported /deep-research and /gemini-frontend-design plugins bundled directly inside plugins/.'
-      },
-      {
-        name: 'Floorplan',
-        repo: 'haydenschmitty/floorplan',
-        url: 'https://github.com/haydenschmitty/floorplan',
-        license: 'MIT',
-        category: 'Imported Plugin',
-        contribution: 'Upstream source for our imported /floorplan plugin (v0.11.0), generating zoomable plain-English codebase architecture maps and PRD blueprints.'
       },
       {
         name: 'AI with Surya',

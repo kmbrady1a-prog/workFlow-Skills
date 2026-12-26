@@ -67,12 +67,6 @@ const SEVEN_MODEL_DECISION_RULES = [
   'reliability-loop.md',
 ];
 
-const THREE_IMPORTED_PLUGINS = [
-  'deep-research',
-  'gemini-frontend-design',
-  'floorplan',
-];
-
 const ALLOWED_ENFORCEMENT_TIERS = new Set([
   'Hard Mechanical',
   'Human / Zero-History Gate',
@@ -306,17 +300,8 @@ function loadManifest(required = true) {
     });
   }
 
-  if (!Array.isArray(manifest.importedPlugins) || manifest.importedPlugins.length !== 3) {
-    fail('Invalid manifest importedPlugins', 'Expected exactly 3 importedPlugins');
-  } else {
-    for (const imp of manifest.importedPlugins) {
-      if (typeof imp.sourceUrl !== 'string' || !/^https:\/\//.test(imp.sourceUrl)) {
-        fail('Invalid importedPlugin URL', `${imp.command} must use https:// sourceUrl`);
-      }
-      if (typeof imp.summary !== 'string' || imp.summary.length === 0 || imp.summary.length > 180) {
-        fail('Invalid importedPlugin summary', `${imp.command} summary must be 1..180 chars`);
-      }
-    }
+  if (manifest.importedPlugins !== undefined && (!Array.isArray(manifest.importedPlugins) || manifest.importedPlugins.length !== 0)) {
+    fail('Invalid manifest importedPlugins', 'Expected empty or omitted importedPlugins after Slice 2 cleanup');
   }
 
   if (!Array.isArray(manifest.legacyPart1Hashes) || !manifest.legacyPart1Hashes.includes('#stack-guards')) {
@@ -510,9 +495,6 @@ function validatePart1FrontDoors(mdRelOverride) {
   }
   for (const ruleFile of SEVEN_MODEL_DECISION_RULES) {
     if (!rawMd.includes(ruleFile)) fail('Missing model_decision rule filename in Part 1 Markdown', ruleFile);
-  }
-  for (const imported of THREE_IMPORTED_PLUGINS) {
-    if (!rawMd.includes(imported)) fail('Missing imported plugin reference in Part 1 Markdown', imported);
   }
 
   const REQUIRED_TOKENS = [

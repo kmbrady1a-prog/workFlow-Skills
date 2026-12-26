@@ -14,7 +14,7 @@ Default **"Plan & Build a Cycle"** workflow for Slice #0, vertical slices, and f
 1. **Strict Read-Only Before Explicit `Approve` (`PLAN-NFR-02`)**: NEVER edit workspace source, config, tests, or `docs/specs/`—or run mutating commands—before explicit `Approve` in a subsequent turn (only `<appDataDir>/brain/<conversation-id>/implementation_plan.md` may be written). Post-build tweaks in Step 4 reuse the cycle's `Approve` only within the in-cycle tweak limit (`<= 2` cumulative already-touched files, no risk zone, no Shared Front Door, no data-structure change).
 2. **Hard Floors**: Execution Floor Guard (`flow-spec-check/rules/AGENTS.md`) and Law 4 Security (`flow-refactor-audit/rules/AGENTS.md`) may **never** be bent as an *Intentional Prototype Shortcut*.
 3. **Firestore Rules Delegation**: Pre-flight `firestore-rules-author` in Step 2 whenever `firestore.rules` is in scope; strictly delegate all `firestore.rules` edits in Step 3.
-4. **Install Check**: Confirm the 4 always-on suite rules (*Project Map*, *Plan Gate*, *Floor Guard*, *Front Doors*) are loaded in your instructions and referenced conditional topic rules exist; if any are missing, pause, warn of a partial `SKILL.md`-only install, and offer full setup via https://kmbrady1a-prog.github.io/workFlow-Skills/install.html.
+4. **Install Check**: Verify 4 always-on rules (*Project Map*, *Plan Gate*, *Floor Guard*, *Front Doors*) + topic rules. If Skills-Only, proceed without nagging; else pause, note gaps, and offer consent-gated setup (no edits without approval): https://github.com/jigcrafted/workflow-skills#readme
 
 ---
 

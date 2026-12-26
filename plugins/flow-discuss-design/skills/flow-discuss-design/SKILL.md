@@ -20,7 +20,7 @@ Guide the user from an initial idea, feature concept, legacy doc, or design prob
   1. The live **Requirements Board** artifact in `<appDataDir>/brain/<conversation-id>/`
   2. Exported specification files at `<workspace>/docs/specs/<slug>-requirements.md` (upon user sign-off)
   3. User-approved archiving or pointer banners for imported legacy `.md` docs (`<workspace>/docs/specs/archive/`)
-- **Install Check**: Confirm the 4 always-on suite rules (*Project Map*, *Plan Gate*, *Floor Guard*, *Front Doors*) are loaded in your instructions and referenced conditional topic rules exist; if any are missing, pause, warn of a partial `SKILL.md`-only install, and offer full setup via https://kmbrady1a-prog.github.io/workFlow-Skills/install.html.
+- **Install Check**: Verify 4 always-on rules (*Project Map*, *Plan Gate*, *Floor Guard*, *Front Doors*) + topic rules. If Skills-Only, proceed without nagging; else pause, note gaps, and offer consent-gated setup (no edits without approval): https://github.com/jigcrafted/workflow-skills#readme
 
 ---
 

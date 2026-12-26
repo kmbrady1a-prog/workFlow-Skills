@@ -105,35 +105,7 @@
     });
   }
 
-  function renderImportedPlugins() {
-    var strip = S.byId('imported-plugins-strip');
-    if (!strip) return;
-    S.clearNode(strip);
-
-    (manifest.importedPlugins || []).forEach(function (imp) {
-      var card = S.el('article', 'imported-card');
-      var top = S.el('div');
-      var meta = S.el('div', 'hub-card-meta');
-      meta.appendChild(S.el('code', '', imp.command));
-      meta.appendChild(S.el('span', 'badge badge-supporting', imp.license));
-      top.appendChild(meta);
-
-      var h3 = S.el('h3', '', imp.name);
-      h3.style.marginTop = '0.55rem';
-      top.appendChild(h3);
-      top.appendChild(S.el('p', 'muted', imp.summary));
-      card.appendChild(top);
-
-      var foot = S.el('div', 'hub-card-actions');
-      foot.appendChild(S.extLink(imp.sourceUrl, imp.sourceRepo + ' \u2197', 'btn-secondary'));
-      card.appendChild(foot);
-
-      strip.appendChild(card);
-    });
-  }
-
   S.bindChrome();
   renderStageTabs();
   renderCards();
-  renderImportedPlugins();
 })();

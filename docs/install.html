@@ -19,9 +19,11 @@
         <a href="./deep-dive.html">Deep Dive</a>
         <a href="./security.html">Security</a>
         <a href="./install.html" aria-current="page">Install</a>
+        <a href="#before-you-install">Before Install</a>
         <a href="#antigravity">Antigravity</a>
         <a href="#other-agents">Other Agents</a>
         <a href="#conversion-prompt">Conversion Prompt</a>
+        <a href="#uninstall">Uninstall</a>
       </nav>
       <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-drawer">Menu</button>
     </div>
@@ -30,9 +32,11 @@
       <a href="./deep-dive.html">Deep Dive</a>
       <a href="./security.html">Security</a>
       <a href="./install.html" aria-current="page">Install</a>
+      <a href="#before-you-install">Before Install</a>
       <a href="#antigravity">Antigravity</a>
       <a href="#other-agents">Other Agents</a>
       <a href="#conversion-prompt">Conversion Prompt</a>
+      <a href="#uninstall">Uninstall</a>
     </div>
   </header>
 
@@ -50,10 +54,44 @@
       </div>
     </section>
 
+    <section class="section" id="before-you-install">
+      <div class="container">
+        <h2>Before you install: Safe for existing teams, always-on rules &amp; ramifications</h2>
+        <p class="section-intro">Installing WorkFlow-Skills creates <strong>zero</strong> Front Doors, modifies <strong>zero</strong> application code, and never changes your design system or shared UI libraries. Review exactly what changes on disk and how the 4 always-on rules work before copying any command or prompt.</p>
+
+        <div class="callout-row">
+          <div class="callout-card">
+            <h3>Google Antigravity (Native)</h3>
+            <p>Installs only the <strong>9 <code>/flow-*</code> plugins</strong> (no third-party plugins) into isolated folders under <code>~/.gemini/config/plugins/</code>. Makes <strong>zero edits</strong> to your workspace files, existing team rules, or application code. Undo cleanly with <code>agy plugin uninstall workflow-skills</code> or <code>sync-plugins.ps1 -Uninstall</code>.</p>
+          </div>
+          <div class="callout-card">
+            <h3>Other Agents (Claude Code, Codex, Cursor...)</h3>
+            <p>The import prompt pulls only the 9 <code>skills/flow-*/</code> folders, merged <code>rules/AGENTS.md</code>, and 7 on-demand topic rules from <code>jigcrafted/workflow-skills</code>. It asks your consent before touching any rule file—preferring isolated dedicated rule files or clearly fenced markers—and never overwrites existing team rules.</p>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 2.25rem;">What the 4 always-on rules do (and what changes if skipped)</h3>
+        <p class="muted">The 4 compact always-on rules enforce the suite's core guardrails on every turn. Choosing <strong>Skills-Only</strong> skips them safely—your existing rules stay untouched, and the affected checks become manual instead of automatic.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Always-On Rule</th>
+                <th>With Rule Active</th>
+                <th>If Skipped (Skills-Only Mode)</th>
+              </tr>
+            </thead>
+            <tbody id="ramifications-tbody"></tbody>
+          </table>
+        </div>
+        <p class="small muted" style="margin-top: 0.75rem;">In addition to the 4 always-on rules, the suite includes <strong>7 conditional topic rules</strong> (<code>trigger: model_decision</code>) that load only on demand when relevant—zero extra baseline overhead when idle.</p>
+      </div>
+    </section>
+
     <section class="section section-alt" id="antigravity">
       <div class="container">
         <h2>Option 1: Install natively for Google Antigravity</h2>
-        <p class="section-intro">Keep this Git repository as your single source of truth, push the nine <code>/flow-*</code> plugins <strong>installed as a set</strong> into <code>~/.gemini/config/plugins/</code> (skills share cross-plugin rules), and verify parity with one read-only validator command.</p>
+        <p class="section-intro">Install the unified plugin from <code>https://github.com/jigcrafted/workflow-skills</code> (or from this repo during contributor development): only the nine <code>/flow-*</code> plugins are installed <strong>as a set</strong> into <code>~/.gemini/config/plugins/</code>, with zero third-party plugins and zero edits to your workspace files.</p>
 
         <div class="prompt-grid" id="agy-commands-grid"></div>
 
@@ -93,9 +131,30 @@
     <section class="section section-alt" id="conversion-prompt">
       <div class="container">
         <h2>Universal import-and-convert prompt</h2>
-        <p class="section-intro">Paste this prompt directly into Claude Code, Codex CLI, Cursor, Windsurf, OpenCode, or Cline. It inspects your target harness first, asks three brief setup questions, maps every guardrail safely, and verifies zero leftover Antigravity primitives.</p>
+        <p class="section-intro">Paste this prompt directly into Claude Code, Codex CLI, Cursor, Windsurf, OpenCode, or Cline. It reads only the clean release repo (<code>jigcrafted/workflow-skills</code>), asks four consent questions (including how to handle the 4 always-on rules), requires approval before editing any file, and prints an Uninstall Summary.</p>
 
         <div id="conversion-prompt-slot"></div>
+      </div>
+    </section>
+
+    <section class="section" id="uninstall">
+      <div class="container">
+        <h2>Uninstall cleanly (approval-gated)</h2>
+        <p class="section-intro">If you decide not to keep WorkFlow-Skills after a pilot, every removal path leaves your existing team rules (<code>CLAUDE.md</code>, <code>AGENTS.md</code>, <code>.cursor/rules/</code>), shared architecture, and project docs untouched.</p>
+
+        <div class="prompt-grid" id="uninstall-commands-grid"></div>
+        <div id="uninstall-prompt-slot" style="margin-top: 1.5rem;"></div>
+
+        <div class="callout-row" style="margin-top: 1.75rem;">
+          <div class="callout-card">
+            <h3>Project docs are never auto-deleted</h3>
+            <p>Uninstalling removes only WorkFlow-Skills plugin/skill folders and fenced rule blocks. Optional repo-local pilot files—<code>GEMINI.md</code>, <code>docs/PROJECT_MAP.md</code>, <code>docs/FLOW_STATUS.md</code>, <code>docs/BACKLOG.md</code>, and <code>scripts/save-guard.sh</code>—remain intact unless your team explicitly chooses to delete them.</p>
+          </div>
+          <div class="callout-card">
+            <h3>Exact fenced markers used in shared rule files</h3>
+            <p>If you selected fenced append mode during cross-agent install, all always-on suite text lives strictly inside <code>&lt;!-- &gt;&gt;&gt; workflow-skills always-on rules &gt;&gt;&gt; --&gt;</code> and <code>&lt;!-- &lt;&lt;&lt; workflow-skills always-on rules &lt;&lt;&lt; --&gt;</code> so you can inspect or strip it manually at any time.</p>
+          </div>
+        </div>
 
         <div class="deep-dive-cta">
           <div>
@@ -110,7 +169,7 @@
 
         <div class="playbook-actions">
           <a class="btn-secondary" href="./index.html">Back to main /flow-* overview</a>
-          <a class="btn-secondary" href="https://github.com/kmbrady1a-prog/workFlow-Skills" target="_blank" rel="noopener">Open GitHub repository</a>
+          <a class="btn-secondary" href="https://github.com/jigcrafted/workflow-skills" target="_blank" rel="noopener">Open release repository</a>
         </div>
       </div>
     </section>

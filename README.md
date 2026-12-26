@@ -53,7 +53,9 @@ All skills in this repository follow the **`/flow-*` prefix standard** so typing
 > **Installed as a Set**: The nine `/flow-*` plugins are installed and enabled together as a unified suite—individual skills reference shared cross-plugin rules (`flow-research-resolve/rules/AGENTS.md` for the Plan Approval Gate, `flow-refactor-audit/rules/day-0-greenfield.md` for canonical Slice #0, and `flow-spec-check/rules/reliability-loop.md` for reliability-loop checks).
 
 > [!IMPORTANT]
-> **For AI Agents Installing This Repo**: Copying `SKILL.md` files alone creates a **broken partial install** that drops the 4 always-on `rules/AGENTS.md` guardrails (*Front Doors*, *Plan Gate*, *Floor Guard*, *Project Map*) and 7 conditional topic rules. For non-Antigravity harnesses (Claude Code, Codex CLI, Cursor, Windsurf, OpenCode, Cline), follow `UNIVERSAL_PROMPT` in [`docs/install.js`](docs/install.js) (or [`docs/install.html`](docs/install.html)). For Google Antigravity, run `scripts/sync-plugins.ps1 -Direction PushToGlobal`.
+> **For AI Agents Installing This Repo**: Copying `SKILL.md` files alone creates a **broken partial install** that drops the 4 always-on `rules/AGENTS.md` guardrails (*Front Doors*, *Plan Gate*, *Floor Guard*, *Project Map*) and 7 conditional topic rules. For non-Antigravity harnesses (Claude Code, Codex CLI, Cursor, Windsurf, OpenCode, Cline), follow `UNIVERSAL_PROMPT` in [`docs/install.js`](docs/install.js) (or [`docs/install.html`](docs/install.html)) targeting `https://github.com/jigcrafted/workflow-skills`. For Google Antigravity, run `scripts/sync-plugins.ps1 -Direction PushToGlobal` (syncs only the 9 `/flow-*` plugins).
+
+> **Safe for Existing Teams & Clean Uninstall**: Installing WorkFlow-Skills creates **zero** Front Doors, touches **zero** application code or design-system tokens, and never silently edits existing team rules (`CLAUDE.md`, `AGENTS.md`, `.cursor/rules/`). On existing repos, `/flow-project-map` catalogs your existing shared modules without moving them. Review exact file changes, always-on rule ramifications, and approval-gated uninstall steps in [`docs/install.html#uninstall`](docs/install.html#uninstall).
 
 ---
 
@@ -72,16 +74,6 @@ All skills in this repository follow the **`/flow-*` prefix standard** so typing
 | **`/flow-qa`** | [`plugins/flow-qa/`](plugins/flow-qa/) | **Automated End-to-End QA & Release Check**: Stack-agnostic 4-mode QA (*Live Checklist QA*, *Repeatable E2E Suite* with `@axe-core` gate, *Visual, Accessibility & Performance Sweep*, *Mode 4 Release Check* enforcing hard `SEC`/`QA`/`MAP` pre-release readiness gates, two-tier waivers, pre-tag commit order, local `ready-*`/`live-*` tags, `docs/RUNBOOK.md` & `docs/CHANGELOG.md`), conditional preview card, production hard-block, synthetic `QA_SYNTH_*` fixtures, and `"Save lesson?"` capture (zero always-on rules). | [`docs/specs/flow-qa-requirements.md`](docs/specs/flow-qa-requirements.md) |
 
 > **On-Demand Readiness Tracking (`9` Plugins, Zero Always-On Bloat)**: Qualifying sweeps (`/flow-security-audit` M2–3, `/flow-qa` M1–2, `/flow-refactor-audit` M2–3, `/flow-spec-check` M2, `/flow-project-map` M3) record pass facts in on-demand **`docs/FLOW_STATUS.md`** (`plugins/flow-project-map/skills/flow-project-map/references/readiness-ledger.md`), leaving live staleness evaluated read-only in memory via `/flow-project-map` Mode 3, `docs/BACKLOG.md`, `/flow-qa` Mode 4, or asking *"what's left before release?"*—with **no 10th `/flow-*` plugin** (`docs/specs/flow-readiness-tracking-requirements.md`).
-
----
-
-## Imported Upstream Plugins
-
-| Slash Command | Plugin Folder | Purpose & Workflow Role | Upstream Source |
-| :--- | :--- | :--- | :--- |
-| **`/deep-research`** | [`plugins/deep-research/`](plugins/deep-research/) | **Multi-Agent Deep Research**: Orchestrates parallel research subagents across non-overlapping tracks, verifies claims against primary sources, resolves gaps, and synthesizes a grounded report with inline citations. | [`google-gemini/demolab/skills/deep-research`](https://github.com/google-gemini/demolab/tree/main/skills/deep-research) (Apache-2.0) |
-| **`/gemini-frontend-design`** | [`plugins/gemini-frontend-design/`](plugins/gemini-frontend-design/) | **Web UI & Visual Craft**: Guides tailored visual direction, 3-size body typography discipline, opening format fit, art-directed imagery/motion, copy hygiene, and multi-viewport visual verification. | [`google-gemini/demolab/skills/gemini-frontend-design`](https://github.com/google-gemini/demolab/tree/main/skills/gemini-frontend-design) (Apache-2.0) |
-| **`/floorplan`** | [`plugins/floorplan/`](plugins/floorplan/) | **Interactive Codebase Map & PRD Blueprint**: Scans repos (or PRDs) to generate a zoomable, plain-English HTML architecture map (`floorplan/index.html`) with HTTP/import links, static health checks, and recent-work highlights. | [`haydenschmitty/floorplan`](https://github.com/haydenschmitty/floorplan) (MIT) |
 
 ---
 
@@ -126,14 +118,14 @@ workFlow-Skills/
 ├── docs/
 │   ├── .nojekyll                                      # Disables Jekyll on GitHub Pages
 │   ├── index.html                                     # GitHub Pages showcase site
-│   ├── deep-dive.html                                 # 11-Part Technical Deep Dive Series Catalog Hub (Parts 0–10 + Imported Strip)
+│   ├── deep-dive.html                                 # 11-Part Technical Deep Dive Series Catalog Hub (Parts 0–10)
 │   ├── deep-dive-front-doors.html                     # Part 1 interactive Technical Deep Dive (Front Doors, Rules & Enforcement)
 │   ├── deep-dive-<slug>.html                          # Parts 0 & 2–10 interactive Technical Deep Dive pages (setup .. qa)
 │   ├── security.html                                  # Dedicated /flow-security-audit page
 │   ├── install.html                                   # Dedicated Antigravity & cross-agent install page
 │   ├── styles.css                                     # Showcase design tokens & responsive layout
 │   ├── showcase-shared.js                             # Shared zero-dep showcase UI Front Door (DOM, tabs, copy, GFM modal)
-│   ├── deep-dive-series-manifest.js                   # Series manifest (Parts 0–10, 3 imported plugins, legacy Part 1 hashes)
+│   ├── deep-dive-series-manifest.js                   # Series manifest (Parts 0–10, legacy Part 1 hashes)
 │   ├── deep-dive-kit.js                               # Shared zero-dep interactive kit layered on FlowShowcase
 │   ├── data.js                                        # Structured suite data & research extension slot
 │   ├── app.js                                         # Interactive showcase controller
@@ -180,6 +172,7 @@ workFlow-Skills/
 │       ├── showcase-restructure-requirements.md         # Spec for WorkFlow-Skills showcase restructure
 │       ├── deep-dive-front-doors-rules-enforcement-requirements.md # Spec for Technical Deep Dive Part 1
 │       ├── deep-dive-series-requirements.md             # Spec for 11-Part Technical Deep Dive Series (Parts 0–10)
+│       ├── install-transparency-and-uninstall-requirements.md # Spec for install transparency, Front-Door education, uninstall & 9-plugin cleanup
 │       └── flow-suite-cycle-graphic-requirements.md     # Spec for 1:1 & 16:9 Flow Suite cycle graphics
 ├── plugins/
 │   ├── flow-plan/                                       # /flow-* suite plugin (zero always-on rules)
@@ -256,37 +249,13 @@ workFlow-Skills/
 │   │   └── skills/flow-project-map/
 │   │       ├── SKILL.md
 │   │       └── references/                              # Templates, slice-0-checklist.md, backlog-template.md, mechanical-checks.md & readiness-ledger.md
-│   ├── flow-qa/                                         # /flow-* suite plugin (zero always-on rules)
-│   │   ├── plugin.json
-│   │   ├── README.md
-│   │   ├── assets/logo.svg
-│   │   └── skills/flow-qa/
-│   │       ├── SKILL.md
-│   │       └── references/                              # Stack overlays, report template & release-check.md
-│   ├── deep-research/                                   # Imported upstream plugin (Apache-2.0)
-│   │   ├── plugin.json
-│   │   ├── README.md
-│   │   ├── assets/logo.svg
-│   │   └── skills/deep-research/
-│   │       └── SKILL.md
-│   ├── gemini-frontend-design/                          # Imported upstream plugin (Apache-2.0)
-│   │   ├── plugin.json
-│   │   ├── README.md
-│   │   ├── assets/logo.svg
-│   │   └── skills/gemini-frontend-design/
-│   │       └── SKILL.md
-│   └── floorplan/                                       # Imported upstream plugin (MIT)
+│   └── flow-qa/                                         # /flow-* suite plugin (zero always-on rules)
 │       ├── plugin.json
 │       ├── README.md
-│       ├── LICENSE
 │       ├── assets/logo.svg
-│       └── skills/floorplan/
+│       └── skills/flow-qa/
 │           ├── SKILL.md
-│           ├── workflow.json
-│           ├── agents/
-│           ├── scripts/
-│           ├── assets/
-│           └── references/
+│           └── references/                              # Stack overlays, report template & release-check.md
 └── scripts/
     ├── check-deep-dive-parity.mjs                     # Zero-dep Node invariant, bundle sync & 11-part dossier/.md/.js parity checker
     ├── test-deep-dive-parity.mjs                      # Zero-dep node:test acceptance & negative-drift suite for deep-dive series
@@ -308,10 +277,17 @@ After editing any skill or adding a new plugin in `plugins/<name>/`, push the `/
 powershell -ExecutionPolicy Bypass -File .\scripts\sync-plugins.ps1 -Direction PushToGlobal
 ```
 
-If you ever edit a `flow-*` or repo-tracked imported plugin directly in `C:\Users\User1\.gemini\config\plugins\` and want to pull those changes back into this Git repository before committing:
+If you ever edit a `flow-*` plugin directly in `C:\Users\User1\.gemini\config\plugins\` and want to pull those changes back into this Git repository before committing:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\sync-plugins.ps1 -Direction PullFromGlobal
+```
+
+To preview or cleanly uninstall the 9 `/flow-*` plugins (moves them to a timestamped backup outside `~/.gemini/config/plugins/` with a restore command and never modifies workspace files):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\sync-plugins.ps1 -Uninstall -WhatIf
+powershell -ExecutionPolicy Bypass -File .\scripts\sync-plugins.ps1 -Uninstall
 ```
 
 ---
@@ -335,4 +311,3 @@ Toggling plugins or MCP servers *mid-chat* breaks prompt caching—adjust them *
 | :--- | :--- | :--- |
 | **Core Always-On** | `flow-project-map`, `flow-discuss-design`, `flow-spec-check`, `flow-research-resolve`, `flow-refactor-audit`, `flow-security-audit`, `flow-plan`, `flow-debug`, `flow-qa` | Keep enabled **as a set** across projects (shared gate, Slice #0, and reliability-loop rules span plugins); `flow-discuss-design`, `flow-security-audit`, `flow-plan`, `flow-debug`, and `flow-qa` add zero always-on rules, and remaining `always_on` rules are trimmed to lean core invariants + 7 `model_decision` topic rules. |
 | **Stack-Specific (Toggle Between Chats)** | `firebase`, `chrome-devtools-plugin`, `android-cli-plugin`, `flutter`, `modern-web-guidance-plugin`, `gemini-api` *(has MCP)*, `google-antigravity-sdk`, `gdrive` | Enable only when working on that stack (especially `gemini-api` with its MCP tool schema and `firebase` with its 2.5 KB always-on rule) to shrink per-turn prompt & tool overhead. |
-| **On-Demand Specialty** | `deep-research`, `gemini-frontend-design`, `floorplan` | Low baseline cost (`SKILL.md` descriptions only, no always-on rules or MCPs); toggle off if you rarely use them. |

@@ -19,7 +19,7 @@ Run an attacker-mindset threat model or red-team audit (OWASP Top 10:2025 + user
 3. **Mandatory Specialist Delegation**: Apply `firebase-security-rules-auditor` when `firestore.rules` or `storage.rules` exist. During remediation, **strictly delegate** any `firestore.rules` changes to `firestore-rules-author` (stop and report blocked rules changes if unavailable).
 4. **Evidence & Honesty**: Every `SEC-xxx` MUST cite verified `file:///...#Lxx-Lyy` evidence, classify honestly (`Exploitable Defect` | `Probable Risk` | `Hardening Opportunity`), rate **Severity (`Critical`/`High`/`Medium`/`Low`/`Info`)**, **Likelihood (`High`/`Medium`/`Low`)**, and **Effort (`S`/`M`/`L`)**, and **redact** secrets. Record failed/timed-out/skipped lenses or scans under *Skipped / Incomplete Lenses & Coverage Gaps*.
 5. **Decision Memory (`docs/security-history.md`)**: Read if present; respect accepted/deferred risks (rationale + review date) under *Previously Accepted / Deferred Risks* unless newly worsened, expanded, or past review date.
-6. **Install Check**: Confirm the 4 always-on suite rules (*Project Map*, *Plan Gate*, *Floor Guard*, *Front Doors*) are loaded in your instructions and referenced conditional topic rules exist; if any are missing, pause, warn of a partial `SKILL.md`-only install, and offer full setup via https://kmbrady1a-prog.github.io/workFlow-Skills/install.html.
+6. **Install Check**: Verify 4 always-on rules (*Project Map*, *Plan Gate*, *Floor Guard*, *Front Doors*) + topic rules. If Skills-Only, proceed without nagging; else pause, note gaps, and offer consent-gated setup (no edits without approval): https://github.com/jigcrafted/workflow-skills#readme
 
 ---
 

@@ -117,32 +117,7 @@ function buildManifestObject(statusForNew = 'live') {
       nextSlug,
       credits,
     })),
-    importedPlugins: [
-      {
-        command: '/deep-research',
-        name: 'Deep Research',
-        sourceRepo: 'google-gemini/demolab',
-        sourceUrl: 'https://github.com/google-gemini/demolab/tree/main/skills/deep-research',
-        license: 'Apache-2.0',
-        summary: 'Parallel multi-track research synthesizer.',
-      },
-      {
-        command: '/gemini-frontend-design',
-        name: 'Gemini Frontend Design',
-        sourceRepo: 'google-gemini/demolab',
-        sourceUrl: 'https://github.com/google-gemini/demolab/tree/main/skills/gemini-frontend-design',
-        license: 'Apache-2.0',
-        summary: 'Polished web UI design craft.',
-      },
-      {
-        command: '/floorplan',
-        name: 'Floorplan',
-        sourceRepo: 'haydenschmitty/floorplan',
-        sourceUrl: 'https://github.com/haydenschmitty/floorplan',
-        license: 'MIT (v0.11.0)',
-        summary: 'Interactive HTML architecture mapper.',
-      },
-    ],
+    importedPlugins: [],
   };
 }
 
@@ -560,15 +535,7 @@ test('real workspace manifest defines Parts 0..10, 3 https:// imported plugins, 
     assert.ok(typeof part.summary === 'string' && part.summary.length > 0 && part.summary.length <= 220, `Summary length invalid for ${part.slug}`);
   }
 
-  assert.equal(manifest.importedPlugins.length, 3);
-  assert.deepEqual(
-    manifest.importedPlugins.map((p) => p.command),
-    ['/deep-research', '/gemini-frontend-design', '/floorplan']
-  );
-  for (const imp of manifest.importedPlugins) {
-    assert.match(imp.sourceUrl, /^https:\/\//);
-    assert.ok(imp.summary.length > 0 && imp.summary.length <= 180);
-  }
+  assert.equal(Array.isArray(manifest.importedPlugins) ? manifest.importedPlugins.length : 0, 0);
 
   for (const hash of ['#stack-guards', '#front-doors-mechanics', '#enforcement-matrix', '#bypass-traces', '#evidence', '#series-roadmap']) {
     assert.ok(manifest.legacyPart1Hashes.includes(hash), `Missing legacy Part 1 hash: ${hash}`);

@@ -31,7 +31,7 @@ window.FLOW_DEEP_DIVE_DATA = {
       {
         "tabLabel": "sync-plugins.ps1",
         "tool": "scripts/sync-plugins.ps1 (Staging-Atomic Global Sync)",
-        "code": "# Push all 9 /flow-* + 3 imported plugins atomically & purge legacy folders\npowershell -ExecutionPolicy Bypass -File .\\scripts\\sync-plugins.ps1 `\n  -Direction PushToGlobal -RemoveLegacyUnprefixed -RemoveLegacyMyPrefixed\n\n# Pull live edits from ~/.gemini/config/plugins/ back into Git before commit\npowershell -ExecutionPolicy Bypass -File .\\scripts\\sync-plugins.ps1 -Direction PullFromGlobal\n\n# Dry-run preview via PowerShell ShouldProcess\npowershell -ExecutionPolicy Bypass -File .\\scripts\\sync-plugins.ps1 -WhatIf",
+        "code": "# Push only the 9 /flow-* plugins atomically (with 4-rule disclosure summary)\npowershell -ExecutionPolicy Bypass -File .\\scripts\\sync-plugins.ps1 `\n  -Direction PushToGlobal -RemoveLegacyUnprefixed -RemoveLegacyMyPrefixed\n\n# Pull live edits from ~/.gemini/config/plugins/ back into Git before commit\npowershell -ExecutionPolicy Bypass -File .\\scripts\\sync-plugins.ps1 -Direction PullFromGlobal\n\n# Preview or safely uninstall to timestamped backup (leaves workspace files untouched)\npowershell -ExecutionPolicy Bypass -File .\\scripts\\sync-plugins.ps1 -Uninstall -WhatIf\npowershell -ExecutionPolicy Bypass -File .\\scripts\\sync-plugins.ps1 -Uninstall",
         "catches": "Half-copied plugin directories during interrupted writes, stale legacy discuss-design / refactor-audit / my-* rule collisions, and silent repo-vs-global drift.",
         "blindSpot": "Targets Windows $env:USERPROFILE\\.gemini\\config\\plugins\\; macOS/Linux setups copy plugins/* as a set, and unsynced manual global edits wait until PullFromGlobal runs."
       },
@@ -116,10 +116,6 @@ window.FLOW_DEEP_DIVE_DATA = {
           {
             "lead": "Tier 2: Stack-Specific",
             "detail": "firebase (~2.5 KB rule), gemini-api (MCP schemas), chrome-devtools-plugin, android-cli-plugin, flutter, modern-web-guidance-plugin, google-antigravity-sdk, gdrive — toggle strictly between chats."
-          },
-          {
-            "lead": "Tier 3: On-Demand Specialty",
-            "detail": "deep-research, gemini-frontend-design, floorplan (lean SKILL.md only, zero always-on rules or MCPs)."
           }
         ],
         "note": "Keeping GEMINI.md <= 120 lines and PROJECT_MAP.md <= 200 lines prevents per-turn context bloat without sacrificing 1-hop file lookup."
@@ -175,7 +171,7 @@ window.FLOW_DEEP_DIVE_DATA = {
         "owner": "docs/install.js (UNIVERSAL_PROMPT)",
         "tier": "Human / Zero-History Gate",
         "stage": "Porting / Setup",
-        "howEnforced": "Prompts user on global vs. project scope and Firebase usage, converts 6 layers, and checks that zero Antigravity tokens remain unmapped.",
+        "howEnforced": "Asks 4 questions (incl. Always-On Rules Consent: isolated file, fenced append, or skills-only), gates writes behind explicit approval, converts 6 layers from jigcrafted/workflow-skills, and prints an Uninstall Summary.",
         "failureBoundary": "Coding harnesses without native Plan Mode or zero-history subagents fall back to sequential self-review and scratch files with weaker isolation."
       },
       {

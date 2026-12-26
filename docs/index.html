@@ -134,6 +134,18 @@
           </div>
         </div>
 
+        <div class="callout-row" style="margin-top: 1.5rem;">
+          <div class="callout-card">
+            <h3>How Front Doors Are Created &amp; Enforced</h3>
+            <p>Installing WorkFlow-Skills creates <strong>zero</strong> Front Doors and touches <strong>zero</strong> application code, theme tokens, or shared UI libraries. On existing codebases, <code>/flow-project-map</code> discovers and catalogs your team's existing shared modules into <code>docs/PROJECT_MAP.md</code> without moving or overwriting them (brand-new repos only create Front Doors when you approve a plan or hit the Rule of Two). Enforcement relies on Layer 1 routing, the Plan Approval Gate, optional opt-in mechanical checks, and on-demand audits—with your Layer 3 org rules always taking precedence.</p>
+          </div>
+          <div class="callout-card">
+            <h3>Safe for Existing Teams &amp; Easy to Remove</h3>
+            <p>Existing team rules (<code>CLAUDE.md</code>, <code>AGENTS.md</code>, <code>.cursor/rules/</code>), design systems, and project docs are never edited silently during install or removed during uninstall. Review exact file changes and approval-gated uninstall steps before trying a pilot.</p>
+            <p style="margin-top: 0.75rem;"><a class="btn-secondary" href="./install.html#uninstall">Read install &amp; uninstall safeguards</a></p>
+          </div>
+        </div>
+
         <h3 style="margin-top: 2.75rem;">Two-tier global rule backbone and three-layer precedence</h3>
         <p class="muted">Layer 1 Universal SSOT (<code>AGENTS.md</code>) flows into Layer 2 On-Demand Topic Overlays (<code>model_decision</code>), while Layer 3 Project <code>GEMINI.md</code> overrides adapt to each codebase. Execution Floor Guard and Law 4 Security are non-negotiable.</p>
         <div class="two-col" id="rules-backbone" style="margin-top: 1.5rem;"></div>
@@ -246,7 +258,7 @@
         <p class="muted">Six zero-ceremony safety mechanisms protect everyday coding, debugging, and launches without drowning you in extra question cards or Git jargon.</p>
         <div class="grid-3" id="reliability-grid" style="margin-top: 1.5rem;"></div>
 
-        <h3 style="margin-top: 2.75rem;">The nine <code>/flow-*</code> skills (installed as a set) and three imported plugins</h3>
+        <h3 style="margin-top: 2.75rem;">The nine <code>/flow-*</code> skills (installed as a set)</h3>
         <div class="table-wrap">
           <table>
             <thead>
@@ -260,7 +272,6 @@
             <tbody id="skills-tbody"></tbody>
           </table>
         </div>
-        <div class="grid-3" id="imported-grid" style="margin-top: 2rem;"></div>
       </div>
     </section>
 

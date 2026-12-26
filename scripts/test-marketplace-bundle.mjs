@@ -248,3 +248,36 @@ test('MKT-REQ-05/NFR-06: sync-plugins.ps1 -RemoveLegacyFlowPlugins rejects PullF
   assert.equal(whatIfRes.status, 0, `PushToGlobal -WhatIf failed:\n${whatIfRes.stdout}\n${whatIfRes.stderr}`);
   assert.match(whatIfRes.stdout, /What if:/i, 'expected -WhatIf preview output');
 });
+
+test('INST-REQ-05: sync-plugins.ps1 -Uninstall rejects PullFromGlobal, previews with -WhatIf, and PushToGlobal defaults to 9 flow-* plugins only', () => {
+  // Break caught: uninstall runs during PullFromGlobal, mutates disk under -WhatIf, or PushToGlobal syncs removed/third-party plugins.
+  const pullUninstall = runPs(SYNC_SCRIPT, ['-Direction', 'PullFromGlobal', '-Uninstall']);
+  assert.notEqual(pullUninstall.status, 0, 'PullFromGlobal with -Uninstall must fail');
+  const pullOutput = `${pullUninstall.stdout}\n${pullUninstall.stderr}`;
+  assert.match(pullOutput, /PushToGlobal/i, 'error must mention PushToGlobal requirement');
+
+  const whatIfUninstall = runPs(SYNC_SCRIPT, ['-Uninstall', '-WhatIf']);
+  assert.equal(whatIfUninstall.status, 0, `-Uninstall -WhatIf failed:\n${whatIfUninstall.stdout}\n${whatIfUninstall.stderr}`);
+  assert.match(whatIfUninstall.stdout, /Uninstall|What if:/i, 'expected -Uninstall -WhatIf preview output');
+
+  const pushWhatIf = runPs(SYNC_SCRIPT, ['-Direction', 'PushToGlobal', '-WhatIf']);
+  assert.equal(pushWhatIf.status, 0, `PushToGlobal -WhatIf failed:\n${pushWhatIf.stdout}\n${pushWhatIf.stderr}`);
+  for (const up of UPSTREAM_PLUGINS) {
+    assert.equal(pushWhatIf.stdout.includes(up), false, `PushToGlobal -WhatIf must not target third-party plugin: ${up}`);
+  }
+  assert.match(pushWhatIf.stdout, /flow-project-map/, 'expected PushToGlobal to target flow-* plugins');
+  assert.match(pushWhatIf.stdout, /always-on/i, 'expected PushToGlobal to disclose always-on rules');
+});
+
+test('INST-REQ-07: repo plugins/ contains strictly the 9 flow-* plugins and zero removed upstream plugins', () => {
+  // Break caught: removed third-party upstream plugins remain or reappear under plugins/.
+  const pluginsDir = path.join(REPO_ROOT, 'plugins');
+  const dirs = fs.readdirSync(pluginsDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+  assert.deepEqual(dirs, EXPECTED_SKILLS, `expected strictly 9 flow-* plugins in plugins/, got: ${dirs.join(', ')}`);
+  for (const up of UPSTREAM_PLUGINS) {
+    assert.equal(dirs.includes(up), false, `removed upstream plugin still present: ${up}`);
+  }
+});

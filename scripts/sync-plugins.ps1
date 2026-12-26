@@ -1,11 +1,16 @@
 <#
 .SYNOPSIS
-    Synchronizes custom /flow-* and repo-tracked imported Antigravity plugins between the
-    workFlow-Skills Git repository and the global Antigravity plugins directory (~/.gemini/config/plugins/).
+    Synchronizes the 9 custom /flow-* Antigravity plugins between the workFlow-Skills
+    Git repository and the global Antigravity plugins directory (~/.gemini/config/plugins/).
 
 .PARAMETER Direction
-    'PushToGlobal' (default): Copies plugins from workFlow-Skills/plugins/* to ~/.gemini/config/plugins/*
-    'PullFromGlobal': Copies repo-tracked plugins from ~/.gemini/config/plugins/ back into workFlow-Skills/plugins/*
+    'PushToGlobal' (default): Copies the 9 flow-* plugins from workFlow-Skills/plugins/ to ~/.gemini/config/plugins/
+    'PullFromGlobal': Copies the 9 flow-* plugins from ~/.gemini/config/plugins/ back into workFlow-Skills/plugins/
+
+.PARAMETER Uninstall
+    When set (with PushToGlobal default), moves the installed 9 flow-* plugin folders out of
+    ~/.gemini/config/plugins/ into a timestamped backup directory and prints a 1-line restore command.
+    Supports -WhatIf for dry-run preview. Never deletes or modifies user workspace/project files.
 
 .PARAMETER RemoveLegacyUnprefixed
     When set during PushToGlobal, removes legacy unprefixed 'discuss-design' and 'refactor-audit'
@@ -25,6 +30,8 @@ param(
     [ValidateSet('PushToGlobal', 'PullFromGlobal')]
     [string]$Direction = 'PushToGlobal',
 
+    [switch]$Uninstall,
+
     [switch]$RemoveLegacyUnprefixed,
 
     [switch]$RemoveLegacyMyPrefixed,
@@ -38,7 +45,11 @@ if ($RemoveLegacyFlowPlugins -and ($Direction -ne 'PushToGlobal')) {
     throw '-RemoveLegacyFlowPlugins can only be used with -Direction PushToGlobal.'
 }
 
-$LegacyFlowAllowlist = @(
+if ($Uninstall -and ($Direction -ne 'PushToGlobal')) {
+    throw '-Uninstall can only be used with -Direction PushToGlobal.'
+}
+
+$FlowPluginAllowlist = @(
     'flow-discuss-design',
     'flow-spec-check',
     'flow-research-resolve',
@@ -49,6 +60,15 @@ $LegacyFlowAllowlist = @(
     'flow-qa',
     'flow-plan'
 )
+
+$AlwaysOnRulePlugins = @(
+    'flow-project-map',
+    'flow-research-resolve',
+    'flow-spec-check',
+    'flow-refactor-audit'
+)
+
+$LegacyFlowAllowlist = $FlowPluginAllowlist
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $RepoPluginsDir = Join-Path $RepoRoot 'plugins'
@@ -136,14 +156,59 @@ if (-not (Test-Path $GlobalPluginsDir)) {
     }
 }
 
-if ($Direction -eq 'PushToGlobal') {
+if ($Direction -eq 'PushToGlobal' -and $Uninstall) {
+    $backupRoot = Join-Path (Split-Path -Parent $GlobalPluginsDir) ".plugins-uninstall-backup-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+    $movedCount = 0
+    $previewCount = 0
+
+    foreach ($pluginName in $FlowPluginAllowlist) {
+        $installedPath = Join-Path $GlobalPluginsDir $pluginName
+        if (-not (Test-Path $installedPath -PathType Container)) {
+            continue
+        }
+        if ($PSCmdlet.ShouldProcess($installedPath, "Uninstall flow plugin to backup '$backupRoot'")) {
+            if (-not (Test-Path $backupRoot)) {
+                New-Item -ItemType Directory -Path $backupRoot -Force | Out-Null
+            }
+            $destPath = Join-Path $backupRoot $pluginName
+            try {
+                Move-Item -Path $installedPath -Destination $destPath -Force -ErrorAction Stop
+                $movedCount++
+                Write-Host "[Uninstall] Moved $pluginName -> $destPath" -ForegroundColor Yellow
+            }
+            catch {
+                throw "Windows file lock or permission error prevented moving '$installedPath' to '$destPath'. Close Antigravity/editors holding files open and retry: $($_.Exception.Message)"
+            }
+        }
+        else {
+            $previewCount++
+        }
+    }
+
+    if ($WhatIfPreference) {
+        Write-Host "[WhatIf] Uninstall preview complete: $previewCount of $($FlowPluginAllowlist.Count) /flow-* plugin folder(s) would be moved to '$backupRoot'. Zero workspace or project files are touched." -ForegroundColor Cyan
+    }
+    elseif ($movedCount -gt 0) {
+        Write-Host "[Uninstall] Moved $movedCount /flow-* plugin folder(s) to backup '$backupRoot'. Zero workspace or project files were modified." -ForegroundColor Green
+        Write-Host "[Restore] To restore backed-up /flow-* plugins, run:" -ForegroundColor Cyan
+        Write-Host "  Get-ChildItem -Path '$backupRoot' -Directory | ForEach-Object { Move-Item -Path `$_.FullName -Destination (Join-Path '$GlobalPluginsDir' `$_.Name) -Force }" -ForegroundColor Cyan
+    }
+    else {
+        Write-Host "[Uninstall] No installed /flow-* plugin folders found in '$GlobalPluginsDir'. Zero workspace or project files were modified." -ForegroundColor Green
+    }
+}
+elseif ($Direction -eq 'PushToGlobal') {
     $pluginDirs = Get-ChildItem -Path $RepoPluginsDir -Directory | Where-Object {
-        $_.Name -notmatch '\.(bak|staging)\.'
+        ($_.Name -notmatch '\.(bak|staging)\.') -and ($FlowPluginAllowlist -contains $_.Name)
     }
     foreach ($dir in $pluginDirs) {
         $targetPath = Join-Path $GlobalPluginsDir $dir.Name
         Sync-PluginDirectory -SourcePath $dir.FullName -TargetPath $targetPath -Label 'PushToGlobal' -Color Green
     }
+
+    Write-Host "[Disclosure] Synced $($pluginDirs.Count) /flow-* plugin(s) to '$GlobalPluginsDir'." -ForegroundColor Cyan
+    Write-Host "[Disclosure] Always-on rules (rules/AGENTS.md) ship in 4 plugins: $($AlwaysOnRulePlugins -join ', '). The other 5 /flow-* plugins ship zero always-on rules." -ForegroundColor Cyan
+    Write-Host "[Disclosure] Zero user workspace files, team rules, or app code were modified. To undo: powershell -ExecutionPolicy Bypass -File .\scripts\sync-plugins.ps1 -Uninstall" -ForegroundColor Cyan
 
     if ($RemoveLegacyUnprefixed) {
         foreach ($legacy in @('discuss-design', 'refactor-audit')) {

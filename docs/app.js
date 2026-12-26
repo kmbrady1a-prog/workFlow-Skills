@@ -198,7 +198,7 @@
       ulRight.appendChild(li);
     });
     colRight.appendChild(ulRight);
-    colRight.appendChild(el('p', 'small muted', 'Five plugins (flow-plan, flow-debug, flow-qa, flow-discuss-design, flow-security-audit) plus all three imported plugins carry zero always-on rules.'));
+    colRight.appendChild(el('p', 'small muted', 'Five plugins (flow-plan, flow-debug, flow-qa, flow-discuss-design, flow-security-audit) carry zero always-on rules.'));
     backbone.appendChild(colLeft);
     backbone.appendChild(colRight);
 
@@ -248,18 +248,6 @@
       tr.appendChild(el('td', '', sk.modes));
       tr.appendChild(el('td', '', sk.rules));
       tbody.appendChild(tr);
-    });
-
-    var impGrid = byId('imported-grid');
-    clearNode(impGrid);
-    D.IMPORTED_PLUGINS.forEach(function (p) {
-      var item = el('article', 'flat-item');
-      var h3 = el('h3');
-      h3.appendChild(el('code', '', p.command));
-      h3.appendChild(document.createTextNode(' (' + p.source + ', ' + p.license + ')'));
-      item.appendChild(h3);
-      item.appendChild(el('p', '', p.role));
-      impGrid.appendChild(item);
     });
   }
 

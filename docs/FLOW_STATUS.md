@@ -17,9 +17,9 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `SEC` | `ReleaseBlocker` | `false` | `—` | `—` | `—` | `—` | `0` | `0` | `—` | `Not applicable (no auth/DB/API/payments/deploy risk surface)` |
 | `QA` | `ReleaseBlocker` | `N/A` | `—` | `—` | `—` | `—` | `0` | `0` | `—` | `Never run` |
-| `MAP` | `ReleaseBlocker` | `N/A` | `—` | `M3` | `2026-12-22T17:50:00Z` | `9717c07` | `0` | `2` | `docs/PROJECT_MAP.md, GEMINI.md, scripts/save-guard.sh, scripts/check-cheat.sh, scripts/validate-suite.ps1` | `Mode 3 clean (0 blockers, 101/200 lines, 135 paths, 44/44 watched, save-guard green; uncommitted v0.2.0 edits pending)` |
-| `REF` | `MilestoneTracked` | `N/A` | `—` | `M2` | `2026-12-24T23:04:47Z` | `1d47347` | `0` | `2` | `scripts/*, docs/showcase-shared.js, docs/deep-dive-kit.js, docs/install.*, docs/security.*, plugins/flow-*/` | `Mode 2 Pit-Stop clean (0 open P0/P1; REF-012..024 resolved, REF-025 deferred; Stale: dirty working tree awaiting commit)` |
-| `SPEC` | `MilestoneTracked` | `N/A` | `—` | `M2` | `2026-12-25T16:29:18-08:00` | `d1247d4` | `0` | `0` | `docs/specs/flow-marketplace-publishing-requirements.md, marketplace/*, scripts/export-marketplace-bundle.ps1, scripts/validate-suite.ps1, scripts/sync-plugins.ps1, scripts/test-marketplace-bundle.mjs` | `Mode 2 clean: 7/7 Slice 1+MKT-REQ-07 Implemented, 0 Floor violations, 3 Built-But-Unspecified (dirty working tree on feat/marketplace-unified-plugin)` |
+| `MAP` | `ReleaseBlocker` | `N/A` | `—` | `M3` | `2026-12-22T17:50:00Z` | `9717c07` | `0` | `3` | `docs/PROJECT_MAP.md, GEMINI.md, scripts/save-guard.sh, scripts/check-cheat.sh, scripts/validate-suite.ps1` | `Mode 3 clean (0 blockers, 101/200 lines, 135 paths, 44/44 watched, save-guard green; uncommitted v0.2.0 edits pending)` |
+| `REF` | `MilestoneTracked` | `N/A` | `—` | `M2` | `2026-12-24T23:04:47Z` | `1d47347` | `0` | `3` | `scripts/*, docs/showcase-shared.js, docs/deep-dive-kit.js, docs/install.*, docs/security.*, plugins/flow-*/` | `Mode 2 Pit-Stop clean (0 open P0/P1; REF-012..024 resolved, REF-025 deferred; Stale: dirty working tree awaiting commit)` |
+| `SPEC` | `MilestoneTracked` | `N/A` | `—` | `M2` | `2026-12-25T16:29:18-08:00` | `d1247d4` | `0` | `1` | `docs/specs/flow-marketplace-publishing-requirements.md, marketplace/*, scripts/export-marketplace-bundle.ps1, scripts/validate-suite.ps1, scripts/sync-plugins.ps1, scripts/test-marketplace-bundle.mjs` | `Mode 2 clean: 7/7 Slice 1+MKT-REQ-07 Implemented, 0 Floor violations, 3 Built-But-Unspecified (dirty working tree on feat/marketplace-unified-plugin)` |
 
 ## Waivers & Milestone Snooze
 | Gate / Trigger | Kind | Reason | Release Tag | Snoozed At Slice | Snoozed Until |
@@ -41,3 +41,4 @@
 - `2026-12-25`: Slice `marketplace-publishing-s1` (`MKT-REQ-01`..`07`) checkpoint committed on `feat/marketplace-unified-plugin`; incremented `MAP` and `REF` `Slices Since Pass` to `1`.
 - `2026-12-25`: Snoozed `mvp-complete` milestone trigger until `release-check`.
 - `2026-12-25`: Slice `marketplace-publishing-s2` (`MKT-REQ-08`, `MKT-REQ-09`) checkpoint committed on `feat/marketplace-unified-plugin`; pushed clean `jigcrafted/workflow-skills` (`85b8c2f`), isolated `agy plugin install` passed; incremented `MAP` and `REF` `Slices Since Pass` to `2`.
+- `2026-12-26`: Slice `install-transparency-s1-s2` (`INST-REQ-01`..`08`) checkpoint committed; incremented `MAP` and `REF` `Slices Since Pass` to `3`, `SPEC` to `1`.

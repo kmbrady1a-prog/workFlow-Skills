@@ -364,30 +364,5 @@ window.FLOW_DEEP_DIVE_MANIFEST = {
       ]
     }
   ],
-  "importedPlugins": [
-    {
-      "command": "/deep-research",
-      "name": "Deep Research",
-      "sourceRepo": "google-gemini/demolab",
-      "sourceUrl": "https://github.com/google-gemini/demolab/tree/main/skills/deep-research",
-      "license": "Apache-2.0",
-      "summary": "Orchestrates parallel research subagents across non-overlapping tracks, verifies claims against primary sources, and synthesizes cited reports."
-    },
-    {
-      "command": "/gemini-frontend-design",
-      "name": "Gemini Frontend Design",
-      "sourceRepo": "google-gemini/demolab",
-      "sourceUrl": "https://github.com/google-gemini/demolab/tree/main/skills/gemini-frontend-design",
-      "license": "Apache-2.0",
-      "summary": "Guides tailored visual direction, 3-size body typography discipline, art-directed imagery/motion, copy hygiene, and multi-viewport verification."
-    },
-    {
-      "command": "/floorplan",
-      "name": "Floorplan",
-      "sourceRepo": "haydenschmitty/floorplan",
-      "sourceUrl": "https://github.com/haydenschmitty/floorplan",
-      "license": "MIT (v0.11.0)",
-      "summary": "Scans repos or PRDs to generate a zoomable, plain-English HTML architecture map with HTTP/import links and static health checks."
-    }
-  ]
+  "importedPlugins": []
 };

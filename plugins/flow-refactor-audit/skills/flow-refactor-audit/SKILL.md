@@ -18,7 +18,7 @@ Run a systematic, multi-lens health audit and safe refactoring workflow across a
 2. **Evidence Before Recommendations**: Every `REF-xxx` MUST cite verified `file:///...#Lxx-Lyy` lines, classify honestly (`Confirmed Defect` | `Probable Risk` | `Improvement Opportunity`; oversized file alone = *Opportunity*), and rate **Priority (`P0`–`P3`)**, **Effort (`S`/`M`/`L`)**, and **Regression Risk (`Low`/`Medium`/`High`)** separately.
 3. **No Speculative Rewrites & Behavior Preservation**: Never recommend style-only rewrites. Answer *"What existing behavior could this break, and how will we verify it hasn't?"* and add **characterization tests** first whenever critical behavior lacks coverage.
 4. **Decision Memory (`docs/audit-history.md`)**: Read `<workspace>/docs/audit-history.md` if present; respect accepted trade-offs under *Previously Accepted Trade-Offs* unless newly broken or worsened.
-5. **Install Check**: Confirm the 4 always-on suite rules (*Project Map*, *Plan Gate*, *Floor Guard*, *Front Doors*) are loaded in your instructions and referenced conditional topic rules exist; if any are missing, pause, warn of a partial `SKILL.md`-only install, and offer full setup via https://kmbrady1a-prog.github.io/workFlow-Skills/install.html.
+5. **Install Check**: Verify 4 always-on rules (*Project Map*, *Plan Gate*, *Floor Guard*, *Front Doors*) + topic rules. If Skills-Only, proceed without nagging; else pause, note gaps, and offer consent-gated setup (no edits without approval): https://github.com/jigcrafted/workflow-skills#readme
 
 ---
 
