@@ -6,11 +6,17 @@
 .PARAMETER CheckGlobalParity
     When set, verifies file-set and SHA-256 parity between repo plugins/* and
     $env:USERPROFILE\.gemini\config\plugins\*.
+
+.PARAMETER MarketplaceBundlePath
+    When set, validates an assembled unified WorkFlow Skills Marketplace plugin
+    bundle directory (manifest, layout, merged AGENTS.md, intra-plugin links,
+    privacy, portability, SVG, README, LICENSE) instead of repo-layout mode.
 #>
 [CmdletBinding()]
 param(
     [switch]$CheckGlobalParity,
-    [string]$RootPath
+    [string]$RootPath,
+    [string]$MarketplaceBundlePath
 )
 
 $ErrorActionPreference = 'Stop'
@@ -77,6 +83,413 @@ function Get-YamlFrontmatterField {
         }
     }
     return $null
+}
+
+function Test-HasUtf8Bom {
+    param([string]$FilePath)
+    $bytes = [System.IO.File]::ReadAllBytes($FilePath)
+    return ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF)
+}
+
+function Invoke-MarketplaceBundleValidation {
+    param([string]$BundleDir)
+
+    if (-not (Test-Path $BundleDir -PathType Container)) {
+        Add-Failure "Marketplace bundle directory not found: $BundleDir"
+        return
+    }
+    $bundleRoot = (Resolve-Path $BundleDir).Path
+    $bundleRootPrefix = $bundleRoot.TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar
+
+    # 1. Required root files
+    $requiredRoot = @('plugin.json', 'README.md', 'LICENSE', 'assets/logo.svg', 'rules/AGENTS.md')
+    foreach ($rel in $requiredRoot) {
+        if (-not (Test-Path (Join-Path $bundleRoot $rel) -PathType Leaf)) {
+            Add-Failure "Missing required bundle file: $rel"
+        }
+    }
+
+    # 2. Manifest validation
+    $manifestPath = Join-Path $bundleRoot 'plugin.json'
+    if (Test-Path $manifestPath -PathType Leaf) {
+        if (Test-HasUtf8Bom -FilePath $manifestPath) {
+            Add-Failure "plugin.json must not contain a UTF-8 BOM"
+        }
+        $manifest = $null
+        try {
+            $manifest = [System.IO.File]::ReadAllText($manifestPath, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+        }
+        catch {
+            Add-Failure "Invalid JSON in plugin.json: $($_.Exception.Message)"
+        }
+        if ($manifest) {
+            $allowedMktKeys = @('$schema', 'name', 'displayName', 'version', 'description', 'author', 'homepage', 'repository', 'logo', 'suggestedPrompts')
+            $presentKeys = @($manifest.PSObject.Properties.Name)
+            $extraKeys = @($presentKeys | Where-Object { $allowedMktKeys -notcontains $_ })
+            if ($extraKeys.Count -gt 0) {
+                Add-Failure "Unsupported key(s) in Marketplace plugin.json: $($extraKeys -join ', ')"
+            }
+            $missingKeys = @($allowedMktKeys | Where-Object { $presentKeys -notcontains $_ })
+            if ($missingKeys.Count -gt 0) {
+                Add-Failure "Missing required key(s) in Marketplace plugin.json: $($missingKeys -join ', ')"
+            }
+            if ($manifest.'$schema' -ne 'https://antigravity.google/schemas/v1/plugin.json') {
+                Add-Failure "plugin.json `$schema mismatch: '$($manifest.'$schema')'"
+            }
+            if ($manifest.name -ne 'workflow-skills') {
+                Add-Failure "plugin.json name must be 'workflow-skills' (got '$($manifest.name)')"
+            }
+            if ($manifest.displayName -ne 'WorkFlow Skills') {
+                Add-Failure "plugin.json displayName must be 'WorkFlow Skills' (got '$($manifest.displayName)')"
+            }
+            if (-not $manifest.version -or $manifest.version -notmatch '^\d+\.\d+\.\d+$') {
+                Add-Failure "plugin.json version must be semver (got '$($manifest.version)')"
+            }
+            if (-not $manifest.description -or ([string]$manifest.description).Length -gt 200) {
+                Add-Failure "plugin.json description must be 1..200 chars (got $(([string]$manifest.description).Length))"
+            }
+            if (-not $manifest.author -or $manifest.author.name -ne 'JigCrafted' -or $manifest.author.url -ne 'https://github.com/jigcrafted') {
+                Add-Failure "plugin.json author must be { name: 'JigCrafted', url: 'https://github.com/jigcrafted' }"
+            }
+            if ($manifest.homepage -ne 'https://github.com/jigcrafted') {
+                Add-Failure "plugin.json homepage must be 'https://github.com/jigcrafted'"
+            }
+            if ($manifest.repository -ne 'https://github.com/jigcrafted/workflow-skills') {
+                Add-Failure "plugin.json repository must be 'https://github.com/jigcrafted/workflow-skills'"
+            }
+            if ($manifest.logo -ne 'assets/logo.svg') {
+                Add-Failure "plugin.json logo must be 'assets/logo.svg'"
+            }
+            $prompts = @($manifest.suggestedPrompts)
+            if ($prompts.Count -ne 3) {
+                Add-Failure "plugin.json suggestedPrompts must contain exactly 3 items (got $($prompts.Count))"
+            }
+            else {
+                foreach ($p in $prompts) {
+                    $ps = [string]$p
+                    if ([string]::IsNullOrWhiteSpace($ps) -or $ps.Length -gt 100) {
+                        Add-Failure "plugin.json suggestedPrompt must be non-empty and <= 100 chars (got '$ps')"
+                    }
+                }
+            }
+            Pass-Check "Validated Marketplace plugin.json manifest fields and length bounds"
+        }
+    }
+
+    # 3. Layout & scope isolation (exact 9 skills, 7 topic rules, 0 upstream, 0 scripts/docs)
+    $expectedSkills = @(
+        'flow-debug',
+        'flow-discuss-design',
+        'flow-plan',
+        'flow-project-map',
+        'flow-qa',
+        'flow-refactor-audit',
+        'flow-research-resolve',
+        'flow-security-audit',
+        'flow-spec-check'
+    )
+    $expectedTopics = @(
+        'day-0-greenfield.md',
+        'receiving-code-review.md',
+        'reliability-loop.md',
+        'shared-code-buckets.md',
+        'storage-data-integrity.md',
+        'test-quality.md',
+        'ui-screens-and-debug-ids.md'
+    )
+    $forbiddenNames = @('deep-research', 'gemini-frontend-design', 'floorplan')
+
+    foreach ($badDir in @('scripts', 'docs')) {
+        if (Test-Path (Join-Path $bundleRoot $badDir)) {
+            Add-Failure "Forbidden directory '$badDir/' present in Marketplace bundle"
+        }
+    }
+    Get-ChildItem -Path $bundleRoot -Recurse -Force | Where-Object { $_.FullName -notmatch '[\\/]\.git([\\/]|$)' } | ForEach-Object {
+        if ($forbiddenNames -contains $_.Name) {
+            Add-Failure "Forbidden upstream plugin entry present in bundle: $($_.FullName.Substring($bundleRootPrefix.Length))"
+        }
+    }
+
+    $skillsDir = Join-Path $bundleRoot 'skills'
+    $actualSkills = @()
+    if (Test-Path $skillsDir -PathType Container) {
+        $actualSkills = @(Get-ChildItem -Path $skillsDir -Directory | Select-Object -ExpandProperty Name | Sort-Object)
+    }
+    $skillDiff = Compare-Object -ReferenceObject $expectedSkills -DifferenceObject $actualSkills
+    if ($skillDiff) {
+        Add-Failure "Bundle skills/ mismatch: found [$($actualSkills -join ', ')]"
+    }
+    else {
+        Pass-Check "Bundle contains exact 9 flow-* skills and 0 upstream plugins"
+    }
+
+    $rulesDir = Join-Path $bundleRoot 'rules'
+    $actualTopics = @()
+    if (Test-Path $rulesDir -PathType Container) {
+        $actualTopics = @(Get-ChildItem -Path $rulesDir -Filter '*.md' -File | Where-Object { $_.Name -ne 'AGENTS.md' } | Select-Object -ExpandProperty Name | Sort-Object)
+    }
+    $topicDiff = Compare-Object -ReferenceObject $expectedTopics -DifferenceObject $actualTopics
+    if ($topicDiff) {
+        Add-Failure "Bundle rules/ topic files mismatch: found [$($actualTopics -join ', ')]"
+    }
+    else {
+        Pass-Check "Bundle contains exact 7 model_decision topic rules"
+    }
+
+    # 4. Merged AGENTS.md, topic rule frontmatter, SKILL.md metadata, and byte budgets
+    $agentsPath = Join-Path $rulesDir 'AGENTS.md'
+    $skillAndRuleFiles = New-Object System.Collections.Generic.List[System.IO.FileInfo]
+    if (Test-Path $agentsPath -PathType Leaf) {
+        $agentsItem = Get-Item -Path $agentsPath
+        $skillAndRuleFiles.Add($agentsItem)
+        if (Test-HasUtf8Bom -FilePath $agentsPath) {
+            Add-Failure "rules/AGENTS.md must not contain a UTF-8 BOM"
+        }
+        $agentsLines = @(Get-Content -Path $agentsPath -Encoding UTF8)
+        if ($agentsLines.Count -gt 0 -and $agentsLines[0].Trim() -eq '---') {
+            Add-Failure "Merged rules/AGENTS.md must NOT contain YAML frontmatter"
+        }
+        if ($agentsItem.Length -gt 6000) {
+            Add-Failure "Merged rules/AGENTS.md is $($agentsItem.Length) bytes (limit <= 6000)"
+        }
+        else {
+            Pass-Check "Merged rules/AGENTS.md is $($agentsItem.Length) / 6000 bytes (no YAML frontmatter)"
+        }
+    }
+
+    foreach ($topicName in $actualTopics) {
+        $tPath = Join-Path $rulesDir $topicName
+        $skillAndRuleFiles.Add((Get-Item -Path $tPath))
+        $tRaw = [System.IO.File]::ReadAllText($tPath, [System.Text.Encoding]::UTF8)
+        $tTrigger = Get-YamlFrontmatterField -RawContent $tRaw -FieldName 'trigger'
+        $tDesc = Get-YamlFrontmatterField -RawContent $tRaw -FieldName 'description'
+        if ($tTrigger -ne 'model_decision') {
+            Add-Failure "rules/$topicName must declare trigger: model_decision"
+        }
+        if (-not $tDesc -or $tDesc.Length -gt 180) {
+            Add-Failure "rules/$topicName description must be 1..180 chars"
+        }
+    }
+
+    $refFilesCount = 0
+    foreach ($skillName in $actualSkills) {
+        $skillMdPath = Join-Path $skillsDir "$skillName\SKILL.md"
+        if (-not (Test-Path $skillMdPath -PathType Leaf)) {
+            Add-Failure "Missing SKILL.md for skills/$skillName"
+            continue
+        }
+        $sItem = Get-Item -Path $skillMdPath
+        $skillAndRuleFiles.Add($sItem)
+        if (Test-HasUtf8Bom -FilePath $skillMdPath) {
+            Add-Failure "skills/$skillName/SKILL.md must not contain a UTF-8 BOM"
+        }
+        if ($sItem.Length -gt 12500) {
+            Add-Failure "skills/$skillName/SKILL.md is $($sItem.Length) bytes (limit <= 12500)"
+        }
+        $sRaw = [System.IO.File]::ReadAllText($skillMdPath, [System.Text.Encoding]::UTF8)
+        if ($sRaw -notmatch "(?m)^name:\s*$([regex]::Escape($skillName))\s*$") {
+            Add-Failure "SKILL.md frontmatter name mismatch in skills/$skillName/SKILL.md"
+        }
+        $sDesc = Get-YamlFrontmatterField -RawContent $sRaw -FieldName 'description'
+        if (-not $sDesc -or $sDesc -cnotmatch '^Use when\b' -or $sDesc.Length -gt 280 -or -not $sDesc.EndsWith("(/$skillName)")) {
+            Add-Failure "skills/$skillName/SKILL.md invalid trigger description (must start with 'Use when', end with '(/$skillName)', <= 280 chars)"
+        }
+        $sRefDir = Join-Path $skillsDir "$skillName\references"
+        if (Test-Path $sRefDir -PathType Container) {
+            Get-ChildItem -Path $sRefDir -Filter '*.md' -File | ForEach-Object {
+                $refFilesCount++
+                if ($_.Length -gt 12000) {
+                    Add-Failure "Reference file skills/$skillName/references/$($_.Name) is $($_.Length) bytes (limit <= 12000)"
+                }
+            }
+        }
+    }
+
+    $combinedBytes = ($skillAndRuleFiles | Measure-Object -Property Length -Sum).Sum
+    if ($null -eq $combinedBytes) { $combinedBytes = 0 }
+    if ($combinedBytes -gt 122500) {
+        Add-Failure "Bundle byte budget exceeded: SKILL.md + rules/*.md = $combinedBytes bytes (limit <= 122500)"
+    }
+    else {
+        Pass-Check "Bundle byte budget SKILL.md + rules/*.md: $combinedBytes / 122500 bytes ($refFilesCount reference files checked)"
+    }
+
+    # 5. Cross-plugin legacy path ban & intra-plugin Markdown link resolution across **/*.md
+    $allFiles = @(Get-ChildItem -Path $bundleRoot -Recurse -File -Force | Where-Object { $_.FullName -notmatch '[\\/]\.git([\\/]|$)' })
+    $mdFiles = @($allFiles | Where-Object { $_.Extension -eq '.md' })
+    $legacyPathFails = 0
+    $brokenLinkFails = 0
+    $checkedLinks = 0
+
+    foreach ($md in $mdFiles) {
+        $relMd = $md.FullName.Substring($bundleRootPrefix.Length).Replace('\', '/')
+        $rawMd = [System.IO.File]::ReadAllText($md.FullName, [System.Text.Encoding]::UTF8)
+
+        if ($rawMd -match 'plugins/flow-') {
+            $legacyPathFails++
+            Add-Failure "Legacy 'plugins/flow-' path found in $relMd"
+        }
+        if ($rawMd -match '(?:\.\./)+flow-[a-z0-9-]+/(?:rules|skills)/') {
+            $legacyPathFails++
+            Add-Failure "Legacy '../flow-*/' cross-plugin path found in $relMd"
+        }
+        if ($rawMd -match '(?<![A-Za-z0-9_./-])flow-[a-z0-9-]+/(?:rules|skills)/') {
+            $legacyPathFails++
+            Add-Failure "Bare 'flow-*/{rules,skills}/' cross-plugin path found in $relMd"
+        }
+
+        $mdNoFences = [regex]::Replace($rawMd, '```[\s\S]*?```', '')
+        $mdDir = Split-Path -Parent $md.FullName
+        foreach ($lm in [regex]::Matches($mdNoFences, '\[[^\]]+\]\(([^)#\s]+)')) {
+            $target = $lm.Groups[1].Value.Trim()
+            if (-not $target) { continue }
+            if ($target -match '^(https?://|mailto:|file://|antigravity://|customization://)') { continue }
+            if ($target -match '[<>*]') { continue }
+            $checkedLinks++
+            try {
+                $combined = [System.IO.Path]::GetFullPath((Join-Path $mdDir $target))
+            }
+            catch {
+                $brokenLinkFails++
+                Add-Failure "Unresolvable link '$target' in $relMd"
+                continue
+            }
+            if (-not $combined.StartsWith($bundleRootPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+                $brokenLinkFails++
+                Add-Failure "Link escapes bundle root: '$target' in $relMd"
+                continue
+            }
+            if (-not (Test-Path $combined -PathType Leaf)) {
+                $brokenLinkFails++
+                Add-Failure "Broken relative link '$target' in $relMd"
+            }
+        }
+    }
+    if ($legacyPathFails -eq 0 -and $brokenLinkFails -eq 0) {
+        Pass-Check "Zero legacy cross-plugin paths and $checkedLinks relative Markdown link(s) resolved inside bundle"
+    }
+
+    # 6. Privacy & cross-platform portability scan across **/*
+    $allowedEmailDomains = @('users.noreply.github.com', 'github.com', 'example.com', 'example.org', 'example.test')
+    $privacyFails = 0
+    $portabilityFails = 0
+    foreach ($f in $allFiles) {
+        $relF = $f.FullName.Substring($bundleRootPrefix.Length).Replace('\', '/')
+        $rawF = [System.IO.File]::ReadAllText($f.FullName, [System.Text.Encoding]::UTF8)
+
+        if ($rawF -match '(?i)kmbrady1a-prog') {
+            $privacyFails++
+            Add-Failure "Personal GitHub handle 'kmbrady1a-prog' leaked in $relF"
+        }
+        foreach ($em in [regex]::Matches($rawF, '[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})')) {
+            $domain = $em.Groups[1].Value.ToLowerInvariant()
+            if ($allowedEmailDomains -notcontains $domain) {
+                $privacyFails++
+                Add-Failure "Unallowlisted email '$($em.Value)' found in $relF"
+            }
+        }
+        if ($rawF -match 'sync-plugins\.ps1|validate-suite\.ps1|export-marketplace-bundle\.ps1') {
+            $portabilityFails++
+            Add-Failure "Repo-local script reference leaked in $relF"
+        }
+        if ($rawF -match '(?<![A-Za-z0-9])[A-Za-z]:\\') {
+            $portabilityFails++
+            Add-Failure "Windows drive path pattern found in $relF"
+        }
+        foreach ($um in [regex]::Matches($rawF, '\\\\([A-Za-z0-9_.-]+)\\([A-Za-z0-9_.-]+)')) {
+            if ($um.Value -eq '\\attacker\share') { continue }
+            $portabilityFails++
+            Add-Failure "Windows UNC path pattern '$($um.Value)' found in $relF"
+        }
+    }
+    if ($privacyFails -eq 0) {
+        Pass-Check "Privacy scan passed across $($allFiles.Count) bundle file(s) (0 handle/email leaks)"
+    }
+    if ($portabilityFails -eq 0) {
+        Pass-Check "Portability scan passed across $($allFiles.Count) bundle file(s) (0 script/Windows path leaks)"
+    }
+
+    # 7. SVG validation (valid XML, square viewBox >= 128, no opaque full-canvas background rect)
+    $logoPath = Join-Path $bundleRoot 'assets\logo.svg'
+    if (Test-Path $logoPath -PathType Leaf) {
+        try {
+            $svgXml = [xml]([System.IO.File]::ReadAllText($logoPath, [System.Text.Encoding]::UTF8))
+            $svgEl = $svgXml.DocumentElement
+            $vb = $svgEl.GetAttribute('viewBox')
+            if (-not $vb -or $vb -notmatch '^\s*([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\s*$') {
+                Add-Failure "assets/logo.svg missing valid numeric viewBox"
+            }
+            else {
+                $vbW = [double]$matches[3]
+                $vbH = [double]$matches[4]
+                if ([Math]::Abs($vbW - $vbH) -gt 0.001 -or $vbW -lt 128) {
+                    Add-Failure "assets/logo.svg viewBox must be square and >= 128 (got '$vb')"
+                }
+                else {
+                    $opaqueBg = $false
+                    foreach ($rect in $svgXml.SelectNodes('//*[local-name()="rect"]')) {
+                        $rw = $rect.GetAttribute('width')
+                        $rh = $rect.GetAttribute('height')
+                        $rfill = $rect.GetAttribute('fill')
+                        $rop = $rect.GetAttribute('fill-opacity')
+                        $fullW = ($rw -eq '100%') -or (($rw -match '^[0-9.]+$') -and ([double]$rw -ge ($vbW * 0.95)))
+                        $fullH = ($rh -eq '100%') -or (($rh -match '^[0-9.]+$') -and ([double]$rh -ge ($vbH * 0.95)))
+                        if ($fullW -and $fullH -and ($rfill -ne 'none') -and ($rop -ne '0')) {
+                            $opaqueBg = $true
+                        }
+                    }
+                    if ($opaqueBg) {
+                        Add-Failure "assets/logo.svg must have a transparent background (found opaque full-canvas <rect>)"
+                    }
+                    else {
+                        Pass-Check "assets/logo.svg valid XML, square viewBox ($vb), transparent background"
+                    }
+                }
+            }
+        }
+        catch {
+            Add-Failure "Invalid SVG XML in assets/logo.svg: $($_.Exception.Message)"
+        }
+    }
+
+    # 8. README & LICENSE content checks
+    $readmePath = Join-Path $bundleRoot 'README.md'
+    if (Test-Path $readmePath -PathType Leaf) {
+        $readmeRaw = [System.IO.File]::ReadAllText($readmePath, [System.Text.Encoding]::UTF8)
+        $missingCmds = @($expectedSkills | Where-Object { $readmeRaw -notmatch [regex]::Escape("/$_") })
+        $alwaysOnNames = @('flow-project-map', 'flow-refactor-audit', 'flow-research-resolve', 'flow-spec-check')
+        $missingRules = @($alwaysOnNames | Where-Object { $readmeRaw -notmatch [regex]::Escape($_) })
+        if ($missingCmds.Count -gt 0) {
+            Add-Failure "Bundle README.md missing slash command(s): $($missingCmds -join ', ')"
+        }
+        if ($missingRules.Count -gt 0) {
+            Add-Failure "Bundle README.md missing always-on rule set(s): $($missingRules -join ', ')"
+        }
+        if ($missingCmds.Count -eq 0 -and $missingRules.Count -eq 0) {
+            Pass-Check "Bundle README.md documents all 9 /flow-* commands and all 4 always-on rule sets"
+        }
+    }
+
+    $licensePath = Join-Path $bundleRoot 'LICENSE'
+    if (Test-Path $licensePath -PathType Leaf) {
+        $licRaw = [System.IO.File]::ReadAllText($licensePath, [System.Text.Encoding]::UTF8)
+        if ($licRaw -notmatch 'MIT' -or $licRaw -notmatch 'JigCrafted') {
+            Add-Failure "Bundle LICENSE must declare MIT License attributed to JigCrafted"
+        }
+        else {
+            Pass-Check "Bundle LICENSE declares MIT License attributed solely to JigCrafted"
+        }
+    }
+}
+
+if (-not [string]::IsNullOrWhiteSpace($MarketplaceBundlePath)) {
+    Invoke-MarketplaceBundleValidation -BundleDir $MarketplaceBundlePath
+    if ($failures.Count -gt 0) {
+        Write-Host "`nMarketplace bundle validation FAILED with $($failures.Count) issue(s)." -ForegroundColor Red
+        exit 1
+    }
+    Write-Host "`nMarketplace bundle validation PASSED (0 issues)." -ForegroundColor Cyan
+    exit 0
 }
 
 # 1. PowerShell AST syntax check on scripts/*.ps1

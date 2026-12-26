@@ -7,7 +7,7 @@ CMD_MAP="powershell -ExecutionPolicy Bypass -File ./scripts/validate-suite.ps1"
 CMD_CHEAT="sh scripts/check-cheat.sh --staged"
 CMD_LINT='for f in docs/*.js scripts/*.mjs; do node --check "$f" || exit 1; done'
 CMD_TYPECHECK=""
-CMD_TEST="node scripts/check-deep-dive-parity.mjs --all --full && node scripts/test-deep-dive-parity.mjs && node --test scripts/test-check-cheat.mjs"
+CMD_TEST="node scripts/check-deep-dive-parity.mjs --all --full && node scripts/test-deep-dive-parity.mjs && node --test scripts/test-check-cheat.mjs && node --test scripts/test-marketplace-bundle.mjs"
 
 run_step() {
   label="$1"
