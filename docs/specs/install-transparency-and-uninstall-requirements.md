@@ -77,17 +77,17 @@ flowchart TD
 
 #### `Now (Slice 1 — MVP): Install Transparency, Org-Safe Front-Door Education & Approval-Gated Uninstall`
 
-- [ ] **`INST-REQ-01` — Explicit "How Front Doors Are Created & Enforced" Education on Home Page (`docs/index.html`)**
+- [x] **`INST-REQ-01` — Explicit "How Front Doors Are Created & Enforced" Education on Home Page (`docs/index.html`)** *(automated checks + user visual confirmation)*
   - Clarify directly inside `#front-doors` on `docs/index.html` that: (1) installing WorkFlow-Skills creates **zero** Front Doors and touches **zero** application code, theme tokens, or shared UI; (2) on existing codebases, `/flow-project-map` *discovers and catalogs* the team's existing shared modules into `docs/PROJECT_MAP.md` without moving or overwriting them (while brand-new repos only create Front Doors when the team approves a plan or hits the Rule of Two); (3) enforcement works via Layer 1 routing, Plan Approval Gate, optional opt-in mechanical checks, and on-demand audits—with Layer 3 org rules always taking precedence; and (4) include a concise *"Safe for Existing Teams & Easy to Remove"* callout linking to `install.html#uninstall`.
   - **Given** an engineering leader reading `#front-doors` on `docs/index.html`, **When** they review how Front Doors work, **Then** they see explicit confirmation that install creates zero code/Front Doors, existing org theme tokens/UI/wrappers are cataloged rather than overwritten, how enforcement works across layers, and a direct link to clean uninstall instructions.
 
-- [ ] **`INST-REQ-02` — Upfront Install Disclosure & Org-Focused Ramifications Table (`docs/install.html`, `docs/install.js`)**
+- [x] **`INST-REQ-02` — Upfront Install Disclosure & Org-Focused Ramifications Table (`docs/install.html`, `docs/install.js`)** *(automated checks + user visual confirmation)*
   - Add an upfront *"Before you install: Safe for existing teams, always-on rules & ramifications"* section on `docs/install.html` (and data-driven rendering in `docs/install.js`) covering:
     1. Zero code / design-system changes on install, and exact file-impact differences between Google Antigravity (isolated `~/.gemini/config/plugins/` folders, zero edits to user rule files) and Other Agents (permission-gated isolated rule files or fenced append).
     2. A 4-row **Ramifications Table** explaining what each of the 4 always-on rules (*Project Map*, *Plan Approval Gate*, *Execution Floor & Test Quality*, *Architectural Guardrails / Front Doors*) enforces continuously vs. what stops firing automatically if skipped in Skills-Only mode, plus a 1-line note that the 7 conditional topic rules load only on demand.
   - **Given** a visitor opening `docs/install.html`, **When** they scan the page before copying any command or prompt, **Then** they immediately see what files are touched, why the 4 always-on rules matter to how the suite runs, and the concrete ramifications of skipping them.
 
-- [ ] **`INST-REQ-03` — Consent-Gated Cross-Agent Install Prompt (`UNIVERSAL_PROMPT` in `docs/install.js`)**
+- [x] **`INST-REQ-03` — Consent-Gated Cross-Agent Install Prompt (`UNIVERSAL_PROMPT` in `docs/install.js`)**
   - Upgrade `UNIVERSAL_PROMPT` (and matching copy in `docs/install.html` / `PATHS` / `MAPPING_ROWS`) to:
     1. Point at the clean unified release repository `https://github.com/jigcrafted/workflow-skills` instead of `kmbrady1a-prog/workFlow-Skills`, reading the 9 `skills/flow-*/` folders, merged `rules/AGENTS.md`, and 7 `rules/<topic>.md` directly (zero imported third-party plugins, zero `scripts/`/`docs/`).
     2. Ask **4** pre-install questions, adding Question 4 (**Always-On Rules Consent**) explaining why the 4 always-on rules are core to how the suite runs and letting the user choose: `(a) Isolated dedicated rule file(s)` where supported (e.g., `.cursor/rules/workflow-skills.mdc`, `.claude/rules/workflow-skills.md` — zero edits to existing files), `(b) Fenced append` to existing `CLAUDE.md` / `AGENTS.md` wrapped inside `<!-- >>> workflow-skills always-on rules >>> -->` and `<!-- <<< workflow-skills always-on rules <<< -->` markers, or `(c) Skills-only` (skip always-on rules, note which guardrails become manual, and adapt/remove `Install Check` nagging in the converted skills so intentional Skills-Only users are not repeatedly warned).
@@ -95,13 +95,13 @@ flowchart TD
     4. Require an **Uninstall Summary** at completion listing every created file and fenced marker block.
   - **Given** a developer pasting `UNIVERSAL_PROMPT` into Claude Code, Codex CLI, Cursor, Windsurf, OpenCode, or Cline, **When** the agent prepares to install the suite, **Then** the agent reads from `https://github.com/jigcrafted/workflow-skills`, explains the 4 always-on rules, asks which install mode the user wants, presents an exact file plan, waits for explicit approval before editing, suppresses `Install Check` nagging if Skills-Only is chosen, and outputs a complete Uninstall Summary.
 
-- [ ] **`INST-REQ-04` — Approval-Gated Uninstall Section & Agent Prompt (`docs/install.html`, `docs/install.js`)**
+- [x] **`INST-REQ-04` — Approval-Gated Uninstall Section & Agent Prompt (`docs/install.html`, `docs/install.js`)** *(automated checks + user visual confirmation)*
   - Add a dedicated `#uninstall` section (plus desktop & mobile nav link) on `docs/install.html` with:
     1. A copyable **Universal Uninstall Prompt (`UNINSTALL_PROMPT`)** usable in Antigravity and other agents that instructs the agent to inspect installed `/flow-*` skills, `workflow-skills*` dedicated rule files, and `<!-- >>> workflow-skills always-on rules >>> -->` ... `<!-- <<< workflow-skills always-on rules <<< -->` fenced blocks, present an explicit **Removal Plan** requiring user approval before deleting or editing anything, confirm all existing team rules and project docs remain untouched, and print a final verification summary.
     2. `agy plugin uninstall workflow-skills` for users who installed from `https://github.com/jigcrafted/workflow-skills` or the Marketplace, alongside contributor Antigravity PowerShell preview & safe uninstall commands (`sync-plugins.ps1 -Uninstall -WhatIf` and `sync-plugins.ps1 -Uninstall`) plus an optional note listing repo-local pilot files (`GEMINI.md`, `docs/PROJECT_MAP.md`, `docs/FLOW_STATUS.md`, `docs/BACKLOG.md`, `scripts/save-guard.sh`) while guaranteeing uninstall never deletes them automatically.
   - **Given** a team deciding to remove WorkFlow-Skills after a pilot, **When** they follow `#uninstall` on `docs/install.html`, **Then** they have a copyable approval-gated agent prompt, `agy plugin uninstall workflow-skills`, and contributor CLI options that cleanly remove only suite files/markers and leave their own rules, shared code, and project docs untouched.
 
-- [ ] **`INST-REQ-05` — Antigravity Sync Script Disclosure, 9-Plugin Default & Safe `-Uninstall` (`scripts/sync-plugins.ps1` + test)**
+- [x] **`INST-REQ-05` — Antigravity Sync Script Disclosure, 9-Plugin Default & Safe `-Uninstall` (`scripts/sync-plugins.ps1` + test)**
   - Update `scripts/sync-plugins.ps1` so:
     1. `PushToGlobal` and `-Uninstall` target **only the 9 `flow-*` plugins** by default (never silently syncing unannounced third-party plugins).
     2. `PushToGlobal` prints a concise disclosure summary naming the 4 plugins that ship always-on `rules/AGENTS.md` (`flow-project-map`, `flow-research-resolve`, `flow-spec-check`, `flow-refactor-audit`), confirming zero user workspace files were modified, and showing the `-Uninstall` command.
@@ -109,13 +109,13 @@ flowchart TD
   - Add a `node:test` case in `scripts/test-marketplace-bundle.mjs` verifying `-Uninstall` rejects `PullFromGlobal` and runs cleanly with `-WhatIf`.
   - **Given** an Antigravity user running `sync-plugins.ps1`, **When** they run `-Direction PushToGlobal` or `-Uninstall -WhatIf`, **Then** only the 9 `flow-*` plugins are affected, always-on rules are explicitly disclosed, `-WhatIf` previews without mutating disk, and `-Uninstall` fails fast on `PullFromGlobal`.
 
-- [ ] **`INST-REQ-06` — Cross-Site Education Consistency (`marketplace/README.md`, `docs/deep-dive-setup.html`, `docs/deep-dive-setup.md`, `README.md`)**
+- [x] **`INST-REQ-06` — Cross-Site Education Consistency (`marketplace/README.md`, `docs/deep-dive-setup.html`, `docs/deep-dive-setup.md`, `README.md`)**
   - Add a concise *"Safe for Existing Teams & Clean Uninstall"* callout in `README.md` right under the install note linking to `docs/install.html#uninstall`.
   - Update `marketplace/README.md` (exported to `https://github.com/jigcrafted/workflow-skills#readme`) so anyone landing on the release repo README from `Install Check` or CLI install sees the same org-safe Front-Door framing, ramifications summary, and clean uninstall instructions (`agy plugin uninstall workflow-skills` + approval-gated removal).
   - Update Part 0 Setup Deep Dive (`docs/deep-dive-setup.md` and its synced interactive page/data `docs/deep-dive-setup.html` / `docs/deep-dive-setup-md.js`) to document non-destructive existing-org adoption (cataloging existing Front Doors rather than replacing them), permission-gated rule isolation, and approval-gated rollback, keeping `check-deep-dive-parity.mjs --all --full` green.
   - **Given** an engineer arriving via GitHub `README.md`, `https://github.com/jigcrafted/workflow-skills#readme`, or Part 0 Setup Deep Dive, **When** they read setup instructions, **Then** they receive the same consistent assurances on zero silent edits, existing Front-Door preservation, and clean removal.
 
-- [ ] **`INST-REQ-08` — Align `Install Check` Across All 9 `/flow-*` Skills (`plugins/flow-*/skills/*/SKILL.md`)**
+- [x] **`INST-REQ-08` — Align `Install Check` Across All 9 `/flow-*` Skills (`plugins/flow-*/skills/*/SKILL.md`)**
   - Update the `Install Check` clause in all 9 `plugins/flow-*/skills/*/SKILL.md` files (`flow-debug`, `flow-discuss-design`, `flow-plan`, `flow-project-map`, `flow-qa`, `flow-refactor-audit`, `flow-research-resolve`, `flow-security-audit`, `flow-spec-check`) so it:
     1. Links to `https://github.com/jigcrafted/workflow-skills#readme` instead of `https://kmbrady1a-prog.github.io/workFlow-Skills/install.html`.
     2. Still catches unintentional `SKILL.md`-only extractors by pausing, explaining the missing always-on rules, and offering consent-gated setup (never editing rule files without explicit user approval).
@@ -124,7 +124,7 @@ flowchart TD
 
 #### `Next (Slice 2): Remove the 3 Imported Upstream Plugins from Repository`
 
-- [ ] **`INST-REQ-07` — Remove `deep-research`, `gemini-frontend-design`, and `floorplan` from GitHub Repository**
+- [x] **`INST-REQ-07` — Remove `deep-research`, `gemini-frontend-design`, and `floorplan` from GitHub Repository**
   - Delete `plugins/deep-research/`, `plugins/gemini-frontend-design/`, and `plugins/floorplan/` from the repository.
   - Update `README.md`, `docs/PROJECT_MAP.md`, `docs/deep-dive.html`, `docs/deep-dive-series-manifest.js`, `docs/deep-dive.js`, `docs/deep-dive-setup.*`, `scripts/validate-suite.ps1`, `scripts/check-deep-dive-parity.mjs`, and `scripts/test-marketplace-bundle.mjs` (and `scripts/test-deep-dive-parity.mjs`) so zero broken paths, stale imported-plugin references, or failing parity checks remain.
   - **Given** a fresh clone of `workFlow-Skills`, **When** a user inspects `plugins/` and runs `scripts/save-guard.sh`, **Then** only the 9 `flow-*` plugins exist in `plugins/` and all suite validators and parity tests pass.
@@ -191,3 +191,4 @@ flowchart TD
 | 2026-12-26 | `v1.0` | Initial specification created via `/flow-discuss-design`. |
 | 2026-12-26 | `v1.1` | Added `INST-REQ-08` (`Install Check` alignment across all 9 skills), added `marketplace/README.md` coverage, and updated install/uninstall targets to `https://github.com/jigcrafted/workflow-skills` per Marketplace Publishing architecture. |
 | 2026-12-26 | `v1.2` | Added `Later` item to migrate the showcase website to a dedicated `JigCrafted` GitHub Pages repo. |
+| 2026-12-26 | `v1.3` | Shipped & closed out Slices 1 & 2 via `/flow-plan` (`INST-REQ-01`..`08` checked `[x]`; UI criteria `01`, `02`, `04` verified via automated checks + user visual confirmation); full `save-guard.sh` passed (`validate-suite.ps1`, `check-cheat.sh`, `check-deep-dive-parity.mjs --all --full`, `test-deep-dive-parity.mjs`, `test-check-cheat.mjs`, `test-marketplace-bundle.mjs` `7/7`). |
