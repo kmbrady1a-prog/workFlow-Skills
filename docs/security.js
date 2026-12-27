@@ -163,6 +163,7 @@ Give me the plain-English exploit report grouped by severity so I can approve fi
 
   var state = { modeIndex: 0, lensIndex: 0 };
   var S = window.FlowShowcase;
+  if (!S) return;
   var byId = S.byId;
   var clearNode = S.clearNode;
   var el = S.el;

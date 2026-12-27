@@ -11,7 +11,7 @@
     var legacy = manifest.legacyPart1Hashes || [];
     for (var i = 0; i < legacy.length; i++) {
       if (legacy[i].toLowerCase() === lowerHash) {
-        window.location.replace('./deep-dive-front-doors.html' + rawHash);
+        window.location.replace('./deep-dive-front-doors.html' + legacy[i]);
         return;
       }
     }
@@ -45,12 +45,14 @@
 
       var pills = S.el('div', 'guided-step-pills');
       var firstHref = null;
-      (track.slugs || []).forEach(function (slug, idx) {
+      var renderedCount = 0;
+      (track.slugs || []).forEach(function (slug) {
         var part = findPart(slug);
-        if (!part || !S.isSafeHref(part.pageHref)) return;
-        if (idx > 0) {
+        if (!part || part.status !== 'live' || !S.isSafeHref(part.pageHref)) return;
+        if (renderedCount > 0) {
           pills.appendChild(S.el('span', 'guided-step-arrow', '\u2192'));
         }
+        renderedCount++;
         var href = part.pageHref + '?track=' + encodeURIComponent(track.id);
         if (!firstHref) firstHref = href;
         var pill = S.el('a', 'guided-step-pill', 'Part ' + part.partNumber);

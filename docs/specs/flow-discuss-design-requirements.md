@@ -224,7 +224,7 @@ flowchart TD
 ### `REQ-21` — Plain-Language Framing & Anti-Creep Polish
 - **Description**: Sharpen MVP scope discipline, user context, and Board attribution hygiene with three lightweight rules.
 - **Acceptance Criteria**:
-  - **Scope-Triage Heuristic**: When `Now (Slice 1 — MVP)` grows beyond ~5 distinct items during discovery, offers the plain-English triage test (*"If Slice 1 did only this, would you still use it next week?"*) to move non-essentials cleanly into `Next` / `Later`.
+  - **Scope-Triage Heuristic**: When `Now` (`Now (Single Slice)` or `Now (Slice 1 — MVP)`) grows beyond ~5 distinct items *and* also exceeds single-cycle file/complexity budget (`> ~10` estimated prod files or genuinely multi-feature/high-complexity work—skipping triage for small multi-item tweaks touching only a few files), offers the plain-English triage test (*"If Slice 1 did only this, would you still use it next week?"*) to move non-essentials cleanly into `Next` / `Later`.
   - **3-Line User Profile**: `Target Users / Actors` in `board-template.md` and `spec-template.md` captures a concise 3-part profile (*who they are*, *what they already know/use* [devices, habits, vocabulary], and *what they care about most*—kept brief on internal/dev tools).
   - **Zero Silent Product Additions**: `board-template.md` and `SKILL.md` state explicitly that any agent-inferred **product behavior** goes strictly into `Unconfirmed Assumptions` or `Open Questions` (never silently into locked `REQ-*`), while proactively supplied engineering best practices remain explicitly tagged as `Stewarded Best Practices` with a 1-line *Why*.
 
@@ -234,6 +234,13 @@ flowchart TD
   - **Single-Slice Default (`<= ~10` prod files)**: When a feature or change is cohesive and fits comfortably within a single `/flow-plan` cycle (`<= ~10` estimated production files, no Phase 0, and no user-requested staged rollout), `/flow-discuss-design` keeps all items in **`Now (Single Slice)`** on the Board and exported spec, omitting empty or artificial `Next (Slice 2)` and `Later` buckets (while retaining the `> ~5`-item scope-triage prompt when work genuinely grows beyond MVP).
   - **Early Skip-Spec Off-Ramp**: If discovery reveals a minor, straightforward change eligible for `/flow-plan` Light Cycle (`<= ~10` prod files, no Phase 0, no Risk Zone, no new DB schema/migration or external/shared boundary contract, and no complex new domain entities needing a lasting spec), `/flow-discuss-design` proactively offers an option alongside spec export: **`Skip spec file — hand summary straight to /flow-plan (Light Cycle)`**, outputting a compact 5–8 line requirements summary ready for `/flow-plan` without writing a `docs/specs/<slug>-requirements.md` file.
   - **Smart Spec-Target Default**: When `docs/PROJECT_MAP.md` or existing `docs/specs/` unambiguously maps the discussed feature or plugin to existing spec file(s), `/flow-discuss-design` defaults directly to revising those spec(s) (with immutable IDs) without interrupting the user with a storage-location question; it asks **Revise existing spec vs. Create new feature spec** only when target ownership is genuinely ambiguous.
+
+### `REQ-23` — Small-Tail Slice Merge Prompt
+- **Description**: Prevent tiny leftover second slices when a design splits into `Now` + a small `Next (Slice 2)` bucket that can still fit comfortably in a single `/flow-plan` cycle.
+- **Acceptance Criteria**:
+  - Before exporting in Step 4, if `Next (Slice 2)` exists with only `<= 2–3` items (or `<= ~3–4` estimated production files) and combining `Now` + `Next` stays within `<= ~15` estimated production files (with no Phase 0 conflict and no user-requested staged rollout), `/flow-discuss-design` prompts via `ask_question`: **`Merge Slice 2 into Slice 1 (Single Slice)`** vs. **`Keep Slice 2 separate`**.
+  - If the user selects merge, folds Slice 2 into `Now (Single Slice)` (or `Now (Slice 1 — MVP)` when `Later` remains) and omits the empty `Next (Slice 2)` bucket.
+  - Emits no merge prompt when combined scope exceeds `~15` prod files, Phase 0 conflicts, or the user explicitly requested a staged rollout.
 
 ---
 
@@ -284,3 +291,4 @@ flowchart TD
 | 2026-12-15 | `v1.7` | Added `REQ-19` (Context-Gated Pre-Build Sanity & Blast-Radius Filter), `REQ-20` (Dedicated Section 1 `Hard Boundaries & Confirmation Gates` distinct from UX `Anti-Goals`), and `REQ-21` (Scope-triage test, 3-line User Profile, Zero Silent Product Additions); parked 5-line Outcome / whole-slice `"Done When"` framing. |
 | 2026-12-17 | `v1.8` | Added `REQ-22` (Single-Slice default for cohesive `<= ~10`-file work, early skip-spec off-ramp to `/flow-plan` Light Cycle, and Smart Spec-Target Default when `PROJECT_MAP.md`/existing specs clearly map the target). |
 | 2026-12-17 | `v1.9` | Shipped `REQ-22` in `plugins/flow-discuss-design/` (`SKILL.md`, `references/board-template.md`, `references/spec-template.md`) via `/flow-plan` (commit `86bb158`); verified `validate-suite.ps1 -CheckGlobalParity` and `save-guard.sh`. |
+| 2026-12-26 | `v2.0` | Updated `REQ-21` (immutable ID preserved) to tie `> ~5`-item scope triage to file/complexity budget (`> ~10` prod files or genuinely multi-feature/high-complexity work) and added `REQ-23` (Small-Tail Slice Merge Prompt for `Next (Slice 2)` with `<= 2–3` items / `<= ~3–4` prod files fitting `<= ~15` prod files combined). |

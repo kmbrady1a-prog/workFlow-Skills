@@ -116,7 +116,7 @@ const CORE_COUNT_ASSERTIONS = [
 ];
 
 const FORBIDDEN_SINK_REGEX = /\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval)\b|new\s+Function\s*\(/;
-const PERSONAL_PLUGIN_RESIDUE_REGEX = /\b(?:importedPlugins|deep-research|gemini-frontend-design|floorplan)\b|\.imported-strip\b/i;
+const PERSONAL_PLUGIN_RESIDUE_REGEX = /\b(?:importedPlugins|imported\s+plugins|deep-research|gemini-frontend-design|floorplan)\b|\.imported-strip\b/i;
 const CANONICAL_TRACK_IDS = ['understand-how', 'setup-and-audits', 'specs-and-shipping'];
 
 function scanPersonalPluginResidue(relPath) {
@@ -692,16 +692,12 @@ function validatePart1FrontDoors(mdRelOverride) {
       for (const ruleFile of SEVEN_MODEL_DECISION_RULES) {
         if (!pageJs.includes(ruleFile)) fail('Rule filename drift in Part 1 JS', ruleFile);
       }
-      for (const partId of TEN_ROADMAP_PARTS) {
-        if (!pageJs.includes(partId)) fail('Roadmap part drift in Part 1 JS', partId);
+      if (!pageJs.includes('FLOW_DEEP_DIVE_MANIFEST')) {
+        fail('Part 1 roadmap must derive from FLOW_DEEP_DIVE_MANIFEST', 'docs/deep-dive-front-doors.js');
       }
-      for (const skill of NINE_FLOW_SKILLS) {
-        if (!pageJs.includes(skill)) fail('Skill drift in Part 1 JS', skill);
-      }
-      for (const statusLabel of ALLOWED_ROADMAP_STATUSES) {
+      for (const statusLabel of ['Live on This Page', 'Live Deep Dive', 'Upcoming Installment']) {
         if (!pageJs.includes(statusLabel)) fail('Roadmap status drift in Part 1 JS', statusLabel);
       }
-      if (!pageJs.includes('./security.html')) fail('Missing ./security.html in Part 1 JS', './security.html');
       for (const tier of ALLOWED_ENFORCEMENT_TIERS) {
         if (!pageJs.includes(tier)) fail('Enforcement tier drift in Part 1 JS', tier);
       }
@@ -968,14 +964,26 @@ if (dossierOnly) {
   const manifestRequired = Boolean(runAll || requestedSlug);
   const manifest = loadManifest(manifestRequired);
 
-  for (const sharedFile of ['docs/deep-dive-kit.js', 'docs/deep-dive.js']) {
+  for (const sharedFile of [
+    'docs/deep-dive-kit.js',
+    'docs/deep-dive.js',
+    'docs/showcase-shared.js',
+    'docs/app.js',
+    'docs/data.js',
+    'docs/install.js',
+    'docs/security.js',
+    'docs/index.html',
+    'docs/install.html',
+    'docs/security.html',
+  ]) {
     scanForbiddenSinks(sharedFile);
   }
   scanPersonalPluginResidue('docs/styles.css');
+  scanPersonalPluginResidue('docs/deep-dive-front-doors.js');
   const docsDir = path.resolve(ROOT, 'docs');
   if (fs.existsSync(docsDir)) {
     for (const fileName of fs.readdirSync(docsDir)) {
-      if (/^deep-dive.*\.html$/i.test(fileName)) {
+      if (/^deep-dive.*\.html$/i.test(fileName) || /^deep-dive-.*\.md$/i.test(fileName)) {
         scanPersonalPluginResidue(`docs/${fileName}`);
       }
     }
@@ -1001,6 +1009,55 @@ if (dossierOnly) {
         fail('Missing required Hub/showcase HTML', rel);
       } else if (expectedHref && !fs.readFileSync(full, 'utf8').includes(expectedHref)) {
         fail('Missing non-destructive cross-link', `${rel} must link to ${expectedHref}`);
+      }
+    }
+    if (!mdOnly) {
+      const subpageFiles = [
+        'docs/deep-dive.html',
+        'docs/install.html',
+        'docs/security.html',
+        ...((manifest && Array.isArray(manifest.parts)) ? manifest.parts.map((p) => docRelFromHref(p.pageHref)) : []),
+      ];
+      for (const rel of subpageFiles) {
+        const full = path.resolve(ROOT, rel);
+        if (!fs.existsSync(full)) continue;
+        const html = fs.readFileSync(full, 'utf8');
+        for (const marker of ['has-subnav', 'site-header--subpage', 'page-subnav']) {
+          if (!html.includes(marker)) {
+            fail('Missing DDS-REQ-11 wayfinding marker', `${rel} must contain "${marker}"`);
+          }
+        }
+      }
+      if (manifest && Array.isArray(manifest.parts)) {
+        for (const part of manifest.parts) {
+          const rel = docRelFromHref(part.pageHref);
+          const full = path.resolve(ROOT, rel);
+          if (!fs.existsSync(full)) continue;
+          const html = fs.readFileSync(full, 'utf8');
+          for (const marker of ['id="series-bar-bottom-slot"', 'hero-problem-card']) {
+            if (!html.includes(marker)) {
+              fail('Missing DDS-REQ-11/14 deep-dive marker', `${rel} must contain ${marker}`);
+            }
+          }
+        }
+      }
+      const markerChecks = [
+        ['docs/deep-dive.html', ['id="guided-paths-grid"', 'impact-strip']],
+        ['docs/index.html', ['nav-divider', 'hero-credits-pill', 'impact-strip']],
+        ['docs/install.html', ['id="before-you-install"']],
+      ];
+      for (const [rel, markers] of markerChecks) {
+        const full = path.resolve(ROOT, rel);
+        if (!fs.existsSync(full)) {
+          fail('Missing required showcase HTML', rel);
+          continue;
+        }
+        const html = fs.readFileSync(full, 'utf8');
+        for (const marker of markers) {
+          if (!html.includes(marker)) {
+            fail('Missing DDS-REQ-11/13/15 showcase marker', `${rel} must contain "${marker}"`);
+          }
+        }
       }
     }
   } else if (requestedSlug) {

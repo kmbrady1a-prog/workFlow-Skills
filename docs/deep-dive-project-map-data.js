@@ -20,7 +20,7 @@ window.FLOW_DEEP_DIVE_DATA = {
       },
       {
         "title": "On-Demand Readiness & Backlog",
-        "body": "references/readiness-ledger.md keeps docs/FLOW_STATUS.md outside the 134,066-byte SKILL.md + rules/*.md ceiling, computing live Git staleness strictly in memory while Mode 3 regenerates docs/BACKLOG.md across buckets ①–⑥."
+        "body": "references/readiness-ledger.md keeps docs/FLOW_STATUS.md outside the 122,500-byte SKILL.md + rules/*.md ceiling, computing live Git staleness strictly in memory while Mode 3 regenerates docs/BACKLOG.md across buckets ①–⑥."
       }
     ]
   },
@@ -106,7 +106,7 @@ window.FLOW_DEEP_DIVE_DATA = {
         "items": [
           {
             "lead": "references/readiness-ledger.md",
-            "detail": "Extracted outside validate-suite.ps1's 134,066-byte SKILL.md + rules/*.md ceiling, keeping 0 new always-on rules and 0 new plugins."
+            "detail": "Extracted outside validate-suite.ps1's 122,500-byte SKILL.md + rules/*.md ceiling, keeping 0 new always-on rules and 0 new plugins."
           },
           {
             "lead": "Persisted Facts vs. In-Memory Evaluation",

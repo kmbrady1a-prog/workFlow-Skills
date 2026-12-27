@@ -31,7 +31,7 @@ Write to `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFac
 - **Phase 0 Bundled?**: `<Yes — missing items: ... (Green Checkpoint before Slice 1) | No (existing project / already complete)>`
 - **Before Snapshot / Save Guard**: `<First Approve takes a hidden before snapshot (reused on later clicks) | No Git: 2–3 plain lines on limited undo + declinable Git setup line>` · `<Save guard active / Phase 0 | Offer local save guard install as declinable plan line on existing repo>`
 - **Top Priority Check (Bucket ①)**: `<None | Top overdue SEC-/REF- review date, unconfirmed ready-* tag ("never confirmed live; say *it's live* if it went out"), or open item read directly from source docs>`
-- **One Thing at a Time**: `<Focus on one cohesive cycle (incl. batched small slices <= ~10 prod files) or bug per fresh chat (no card) | Partial slice [ ] in progress: <Slice X> — finish or park it before starting a new slice>`
+- **One Thing at a Time**: `<Focus on one cohesive cycle (incl. batched cohesive slices <= ~15 prod files or user-approved small-tail folds) or bug per fresh chat (no card) | Partial slice [ ] in progress: <Slice X> — finish or park it before starting a new slice>`
 
 ## 1. Mini Spec-to-Plan Alignment Check
 | Spec ID / Goal | Planned Step(s) | Verification |

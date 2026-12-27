@@ -11,6 +11,8 @@
   --dark-border: #24324B;
   --on-dark: #F8FAFC;
   --on-dark-muted: #CBD5E1;
+  --on-dark-accent: #93C5FD;
+  --on-dark-accent-hover: #BFDBFE;
   --accent: #1D4ED8;
   --accent-hover: #1E40AF;
   --accent-soft: #EFF6FF;
@@ -69,6 +71,9 @@ li + li { margin-top: 0.45rem; }
 .section-dark { background: var(--dark-bg); color: var(--on-dark); border-top-color: var(--dark-border); }
 .section-dark .muted { color: var(--on-dark-muted); }
 .section-dark code { background: var(--dark-surface); color: var(--on-dark); }
+.section-dark a { color: var(--on-dark-accent); }
+.section-dark a:hover { color: var(--on-dark-accent-hover); }
+.section-dark :focus-visible { outline-color: var(--on-dark-accent); }
 .section-intro { color: var(--ink-muted); margin-bottom: 2.25rem; }
 .section-dark .section-intro { color: var(--on-dark-muted); }
 
@@ -193,13 +198,39 @@ li + li { margin-top: 0.45rem; }
   background: var(--section-accent-soft, var(--accent-soft));
   color: var(--section-accent, var(--accent));
 }
-section[id], #credits, #before-you-install { scroll-margin-top: 84px; }
-body.has-subnav section[id],
-body.has-subnav .hero-problem-card,
-body.has-subnav .workbench[id],
-body.has-subnav #before-you-install,
-body.has-subnav #credits {
-  scroll-margin-top: 118px;
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 0.75rem;
+  z-index: 60;
+  padding: 0.55rem 0.9rem;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-decoration: none;
+}
+.skip-link:focus-visible {
+  top: 0.75rem;
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+[id] { scroll-margin-top: 84px; }
+#top { scroll-margin-top: 0; }
+body.has-subnav [id] { scroll-margin-top: 118px; }
+body.has-subnav #top { scroll-margin-top: 0; }
+.stage-bar {
+  width: 44px;
+  height: 4px;
+  border-radius: 999px;
+  margin-bottom: 0.75rem;
+}
+.stage-skills {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  margin-top: 0.75rem;
+  margin-bottom: 0;
 }
 
 /* Hero + Opening Workbench */
@@ -564,8 +595,8 @@ a.badge-live:hover { background: var(--accent-hover); color: #FFFFFF; text-decor
 .guided-card p { font-size: var(--text-sm); color: var(--ink-muted); margin-bottom: 0; }
 .guided-step-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-top: 0.75rem; }
 .guided-step-pill {
-  display: inline-flex; align-items: center; font-size: 0.76rem; font-weight: 700;
-  padding: 0.2rem 0.55rem; border-radius: 999px;
+  display: inline-flex; align-items: center; min-height: 28px; font-size: 0.76rem; font-weight: 700;
+  padding: 0.25rem 0.65rem; border-radius: 999px;
   background: var(--surface-muted); color: var(--ink); border: 1px solid var(--border);
   text-decoration: none; white-space: nowrap;
 }
@@ -647,13 +678,8 @@ a.badge-live:hover { background: var(--accent-hover); color: #FFFFFF; text-decor
   .nav-toggle { display: inline-flex; }
   .page-subnav { display: none; }
   body.has-subnav .hero { padding-top: 5.5rem; }
-  body.has-subnav section[id],
-  body.has-subnav .hero-problem-card,
-  body.has-subnav .workbench[id],
-  body.has-subnav #before-you-install,
-  body.has-subnav #credits {
-    scroll-margin-top: 80px;
-  }
+  body.has-subnav [id] { scroll-margin-top: 80px; }
+  body.has-subnav #top { scroll-margin-top: 0; }
 }
 
 @media (max-width: 900px) {

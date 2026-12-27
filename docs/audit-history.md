@@ -45,3 +45,29 @@ Decision memory log for `/flow-refactor-audit` runs in `workFlow-Skills`. Future
 - **Accepted / Deferred Trade-Offs**:
   - `REF-011` (`P3`): Retained from 2026-12-14 (historical `/plan` wording in older specs).
   - `REF-025` (`P3`): Splitting oversized single-file scripts (`check-deep-dive-parity.mjs`, `deep-dive-front-doors.js`, `validate-suite.ps1`) and adding a dedicated test suite for `validate-suite.ps1` / `sync-plugins.ps1` / `save-guard.sh` deferred until those scripts undergo structural expansion.
+
+---
+
+## 2026-12-26 — Mode 2: Pit-Stop Audit (Updated Showcase & Deep-Dive Pages @ `872476d`)
+
+- **Restore Tag**: `pre-refactor-20261226`
+- **Scope**: Commits `ae8b044c`..`872476df` across `docs/*.html`, `docs/*.js`, `docs/styles.css`, `docs/PROJECT_MAP.md`, `scripts/check-deep-dive-parity.mjs`, and `scripts/test-deep-dive-parity.mjs`.
+- **Resolved Findings (`REF-026`..`REF-039`)**:
+  - `REF-026` (`P1`): Added `--on-dark-accent` (`#93C5FD`) / `--on-dark-accent-hover` (`#BFDBFE`) tokens and `.section-dark a` / `.section-dark :focus-visible` overrides in `docs/styles.css` (`9.7:1` contrast on `#111C31`).
+  - `REF-027` (`P2`): Synced stale byte/line budgets (`38` lines / `5,546 B` `AGENTS.md` under `<= 6,000 B`; `17,784 B` for `7` `model_decision` rules; `122,500 B` bundle cap) and removed deleted `3 imported plugins` references across Part 0, Part 1 (HTML/JS/MD), and Part 4; regenerated `docs/deep-dive-md.js` via `--sync-bundle`.
+  - `REF-028` (`P2`): Auto-synced `aria-labelledby` inside `FlowShowcase.renderSegTabs` and added `role="tabpanel"` containers (`#chart-stage-panel`, `#prompt-grid`, `#hub-cards-grid`, and `#enforcement-matrix-panel` across all 11 deep-dive HTML pages).
+  - `REF-029` (`P2`): Generalized `scroll-margin-top` to `[id]` (`84px` / `118px` with subnav / `80px` on `<= 920px`, `#top` at `0`) so legacy Part 1 bookmarks and `#break-even` headings clear sticky headers.
+  - `REF-030` (`P2`): Added missing `.stage-bar` and `.stage-skills` CSS rules in `docs/styles.css` for `install.html` and `security.html`.
+  - `REF-031` (`P2`): Consolidated Part 1 (`docs/deep-dive-front-doors.js`) onto exported `FlowDeepDiveKit` reusable sub-renderers (`renderStackSwitcher`, `renderEnforcementMatrix`, `renderTraces`, `renderEvidenceAndBreakEven`, `initReaderModal`) and drove `renderSeriesRoadmap()` directly from `FLOW_DEEP_DIVE_MANIFEST.parts` (net `-215` LOC).
+  - `REF-032` (`P2`): Split prompt filter-tab vs. card-list rendering in `docs/app.js` so toggling `"Show all / Show fewer"` updates the button label in place and preserves keyboard focus.
+  - `REF-033` (`P2`): Added `matchMedia('(min-width: 921px)')` drawer cleanup and `body.modal-open` `Escape` guard inside `FlowShowcase.bindChrome`.
+  - `REF-034` (`P2`): Synced `docs/PROJECT_MAP.md` (`11-row roadmap table`; `deep-dive-series-requirements.md` `v1.8`, `DDS-REQ-01..15`, removed `Imported Plugins Strip`).
+  - `REF-035` (`P2`): Expanded `scripts/check-deep-dive-parity.mjs` sink scans (`showcase-shared.js`, `app.js`, `data.js`, `install.js`, `security.js`, `index.html`, `install.html`, `security.html`), residue scans (`deep-dive-front-doors.js`, `deep-dive-*.md`, `"imported plugins"`), and `DDS-REQ-11..15` HTML marker checks with negative tests in `scripts/test-deep-dive-parity.mjs`.
+  - `REF-036` (`P2`): Added zero-dependency `node:test` runtime tests (minimal DOM stub in `node:vm`) for `FlowDeepDiveKit.getActiveTrack`, `renderSeriesBar`, and `renderPlainEnglishWhy` in `scripts/test-deep-dive-parity.mjs`.
+  - `REF-037` (`P3`): Added `if (!S) return;` guards in `docs/install.js` and `docs/security.js`, canonical hash-case redirects and `part.status === 'live'` / `renderedCount > 0` arrow guards in `docs/deep-dive.js`, and static fallback `<h1>` titles on the 6 empty deep-dive shells.
+  - `REF-038` (`P3`): Added focus-visible `.skip-link` across all 15 HTML pages, converted `#mobile-drawer` to `<nav aria-label="Mobile navigation">`, differentiated top/bottom series `<nav>` labels in `docs/deep-dive-kit.js`, and raised `.guided-step-pill` height to `>= 28px`.
+  - `REF-039` (`P3`): Upgraded static external `target="_blank" rel="noopener"` links to `rel="noopener noreferrer"` across all 15 HTML pages.
+- **Accepted / Deferred Trade-Offs**:
+  - `REF-011` (`P3`): Retained from 2026-12-14 (historical `/plan` wording in older specs).
+  - `REF-025` (`P3`): Retained from 2026-12-24 (`validate-suite.ps1` / `check-deep-dive-parity.mjs` splits deferred).
+  - `REF-040` (`P3`): Splitting `deep-dive-kit.js`, `showcase-shared.js`, and `styles.css` further, in-place tab DOM updates in `renderSegTabs`, and `file://` inline bundles for `index.html` modals deferred until next structural addition.

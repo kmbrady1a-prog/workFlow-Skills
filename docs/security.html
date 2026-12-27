@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body class="has-subnav">
+  <a class="skip-link" href="#top">Skip to main content</a>
   <header class="site-header site-header--subpage section-security" id="site-header">
     <div class="container header-inner">
       <div class="brand-stack">
@@ -34,7 +35,7 @@
         <a href="#prompts">Prompts</a>
       </div>
     </nav>
-    <div class="mobile-drawer" id="mobile-drawer">
+    <nav class="mobile-drawer" id="mobile-drawer" aria-label="Mobile navigation">
       <div class="drawer-group">
         <span class="drawer-label">Site Navigation</span>
         <a href="./index.html">Home</a>
@@ -51,7 +52,7 @@
         <a href="#prove-it">Prove-It Tests</a>
         <a href="#prompts">Prompts</a>
       </div>
-    </div>
+    </nav>
   </header>
 
   <main id="top">
@@ -88,7 +89,7 @@
               <li><strong>UI-only access checks:</strong> Hiding a Delete button in React or Flutter while the backend endpoint only checks <code>auth != null</code> instead of ownership or role.</li>
               <li><strong>Admin SDK rule bypass:</strong> Cloud Functions, cron jobs, and server workers using Admin or service-role keys bypass Firestore Rules and SQL RLS completely.</li>
               <li><strong>Unbounded metered endpoints:</strong> AI chat, SMS, email, or export routes lacking per-user rate limits, token/size caps, or app attestation.</li>
-              <li><strong>LLM, package, and secret sprawl:</strong> Studies found <strong>45%</strong> of AI code failed security tests (<a href="https://www.veracode.com/blog/genai-code-security-report/" target="_blank" rel="noopener">Veracode 2025</a>), <strong>19.7%</strong> of recommended packages did not exist ("slopsquatting", <a href="https://arxiv.org/abs/2406.10279" target="_blank" rel="noopener">USENIX Security 2025</a>), and AI commits leaked keys at <strong>~2x</strong> baseline (<a href="https://blog.gitguardian.com/the-state-of-secrets-sprawl-2026/" target="_blank" rel="noopener">GitGuardian</a>).</li>
+              <li><strong>LLM, package, and secret sprawl:</strong> Studies found <strong>45%</strong> of AI code failed security tests (<a href="https://www.veracode.com/blog/genai-code-security-report/" target="_blank" rel="noopener noreferrer">Veracode 2025</a>), <strong>19.7%</strong> of recommended packages did not exist ("slopsquatting", <a href="https://arxiv.org/abs/2406.10279" target="_blank" rel="noopener noreferrer">USENIX Security 2025</a>), and AI commits leaked keys at <strong>~2x</strong> baseline (<a href="https://blog.gitguardian.com/the-state-of-secrets-sprawl-2026/" target="_blank" rel="noopener noreferrer">GitGuardian</a>).</li>
             </ul>
           </div>
         </div>
@@ -193,7 +194,7 @@
 
         <div class="playbook-actions">
           <a class="btn-primary" href="./index.html">Back to main /flow-* overview</a>
-          <a class="btn-secondary" href="https://github.com/kmbrady1a-prog/workFlow-Skills/blob/main/docs/specs/flow-security-audit-requirements.md" target="_blank" rel="noopener">Read /flow-security-audit spec</a>
+          <a class="btn-secondary" href="https://github.com/kmbrady1a-prog/workFlow-Skills/blob/main/docs/specs/flow-security-audit-requirements.md" target="_blank" rel="noopener noreferrer">Read /flow-security-audit spec</a>
         </div>
       </div>
     </section>
@@ -206,8 +207,8 @@
         <a href="./index.html">Home</a>
         <a href="./deep-dive.html">Deep Dive</a>
         <a href="./install.html">Install</a>
-        <a href="https://github.com/kmbrady1a-prog/workFlow-Skills" target="_blank" rel="noopener">GitHub Repository</a>
-        <a href="./ai-development-playbook.md" target="_blank" rel="noopener">Playbook Markdown</a>
+        <a href="https://github.com/kmbrady1a-prog/workFlow-Skills" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        <a href="./ai-development-playbook.md" target="_blank" rel="noopener noreferrer">Playbook Markdown</a>
         <a href="#top">Back to top</a>
       </div>
     </div>

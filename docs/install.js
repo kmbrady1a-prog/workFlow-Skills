@@ -155,6 +155,7 @@
 
   var activeMode = 0;
   var S = window.FlowShowcase;
+  if (!S) return;
   var byId = S.byId;
   var clearNode = S.clearNode;
   var el = S.el;

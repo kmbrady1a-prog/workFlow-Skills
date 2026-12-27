@@ -74,7 +74,7 @@ flowchart TD
 | `<Entity>` | `<id: string (req), note: string (nullable)>` | `<note <= 280; status: draft \| active>` | `<draft -> active -> archived>` |
 
 ### Iterative Vertical Slices (`Now (Single Slice)` or `Now / Next / Later`)
-*(Keep cohesive single-cycle changes `<= ~10` prod files with no Phase 0 and no user-requested staged rollout in **`Now (Single Slice)`**, omitting empty/artificial `Next (Slice 2)` and `Later` buckets. Use `Now (Slice 1 — MVP)` / `Next (Slice 2)` / `Later` when multi-slice rollout applies.)*
+*(Keep cohesive single-cycle changes `<= ~10` prod files with no Phase 0 and no user-requested staged rollout in **`Now (Single Slice)`**, omitting empty/artificial `Next (Slice 2)` and `Later` buckets. Check small-tail `Next (Slice 2)` buckets (`<= 2–3` items / `<= ~3–4` prod files) for merging into `Now` before export per `REQ-23`. Use `Now (Slice 1 — MVP)` / `Next (Slice 2)` / `Later` when multi-slice rollout applies.)*
 - **`Now (Single Slice)`** *(or `Now (Slice 1 — MVP)`)*:
   - [ ] **`REQ-01` — <Requirement Title>**: <What the system must do> *(optional: so that <benefit>)*
     - **Given** <initial state>, **When** <user/system action>, **Then** <verifiable outcome>.

@@ -7,9 +7,9 @@
 | :--- | :--- | :--- |
 | `SEC` | `Not applicable` | Static showcase & Markdown skill repo (`hasRiskSurface = false`) |
 | `QA` | `Never run` | Run `/flow-qa` Mode 1 or Mode 2 on showcase UI pages (`docs/*.html`) |
-| `MAP` | `Needs re-check` | Mode 3 passed with `0` blockers at `9717c07` (`101/200` lines, `135` paths, `44/44` watched, `save-guard.sh` + 12-plugin parity green), but uncommitted `/flow-security-audit` `v0.2.0` working-tree edits in `docs/PROJECT_MAP.md` & `scripts/validate-suite.ps1` await checkpoint commit |
-| `REF` | `Never run` | Advisory (`MilestoneTracked`, `3` slices since baseline): run `/flow-refactor-audit` Mode 2 or Mode 3 when ready |
-| `SPEC` | `Needs re-check` | Mode 2 passed at `d481410` on `deep-dive-series-requirements.md`, while `flow-security-audit-requirements.md` (`v1.3` dirty), `flow-cheat-scan-requirements.md`, `flow-plan-requirements.md`, & `flow-discuss-design-requirements.md` changed since pass |
+| `MAP` | `Needs re-check` | Mode 3 passed with `0` blockers at `872476d` (`103/200` lines, `140` paths, `44/44` watched, `save-guard.sh` `28/28` + `9`-plugin parity green); dirty working tree awaits commit |
+| `REF` | `Needs re-check` | Mode 2 Pit-Stop passed with `0` open P0/P1 at `872476d` (`REF-026`–`039` resolved, `REF-040` deferred); dirty working tree awaits commit |
+| `SPEC` | `Needs re-check` | Mode 2 passed at `d1247d4`; `flow-marketplace-publishing`, `install-transparency-and-uninstall`, `deep-dive-series`, `flow-discuss-design`, and `flow-plan` specs changed since pass |
 
 ## ① Urgent & Overdue *(Failed/stale SEC items, overdue review dates, or unconfirmed ready version)*
 *(None)*
@@ -21,14 +21,19 @@
 *(None)*
 
 ## ④ Next *(Open `Next` spec slices and non-overdue `SEC-` / `REF-` items)*
-- [`DDS` (`Next — Slice 2`)](docs/specs/deep-dive-series-requirements.md) — Optional live HTTP link-checker script or `/flow-qa` Mode 4 pre-publish sweep prior to pushing `main` to GitHub Pages
+- [`MKT-REQ-12`](docs/specs/flow-marketplace-publishing-requirements.md) — Marketplace rejection, revision, and cancellation lifecycle handling
+- [`MKT-REQ-10`–`11`](docs/specs/flow-marketplace-publishing-requirements.md) — Post-approval cutover README/install updates, native `plugins/workflow-skills/` consolidation, merge, and local `-RemoveLegacyFlowPlugins` sync
 - [`RDY-REQ-06`–`08` (`Next — Slice 2`)](docs/specs/flow-readiness-tracking-requirements.md) — Hard pre-release gate in `/flow-qa` Mode 4, two-tier auditable waivers, and interactive Milestone Prompt Cards
+- [`DDS` (`Next`)](docs/specs/deep-dive-series-requirements.md) — Optional live HTTP link-checker script or `/flow-qa` Mode 4 pre-publish sweep prior to pushing `main` to GitHub Pages
 - [`REF-011`](docs/audit-history.md) — Historical `/plan` wording in older spec top-level prose/diagrams *(deferred P3)*
+- [`REF-025`](docs/audit-history.md) — Splitting oversized scripts (`validate-suite.ps1`, `check-deep-dive-parity.mjs`) and adding dedicated validator/sync/save-guard tests *(deferred P3)*
+- [`REF-040`](docs/audit-history.md) — Splitting `deep-dive-kit.js`, `showcase-shared.js`, and `styles.css`, in-place tab DOM updates in `renderSegTabs`, and `file://` inline bundles for `index.html` modals *(deferred P3)*
 
 ## ⑤ Cleanups *(Open Prototype Shortcut cleanup triggers and minor cleanups)*
 *(None)*
 
 ## ⑥ Later *(Open `Later` spec slices)*
+- [`INST` (`Later`)](docs/specs/install-transparency-and-uninstall-requirements.md) — Migrate showcase website (`docs/`) to a dedicated `JigCrafted` GitHub Pages repository aligned with post-approval Marketplace Slice 3
 - [`CHEAT` (`Later`)](docs/specs/flow-cheat-scan-requirements.md) — Sync GitHub Pages showcase JS (`docs/data.js`, relevant deep-dive parts) and re-render 4K flowchart PNGs (`docs/charts/*.html` -> `docs/*.png`) if desired during a future doc refresh
 - [`DDS` (`Later`)](docs/specs/deep-dive-series-requirements.md) — Periodic refresh of Stage-1 research dossiers as new 2027+ empirical AI-engineering studies emerge
 - [`MECH` (`Later`)](docs/specs/flow-mechanical-guardrails-requirements.md) — Evaluate optional stack-specific CI templates (e.g., GitHub Actions reusable workflow snippets) if real demand emerges

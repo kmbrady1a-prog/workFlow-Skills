@@ -70,8 +70,22 @@
       a.addEventListener('click', closeDrawer);
     });
 
+    if (typeof window.matchMedia === 'function') {
+      var desktopMq = window.matchMedia('(min-width: 921px)');
+      var onDesktopChange = function (mq) {
+        if (mq.matches) closeDrawer();
+      };
+      if (typeof desktopMq.addEventListener === 'function') {
+        desktopMq.addEventListener('change', onDesktopChange);
+      } else if (typeof desktopMq.addListener === 'function') {
+        desktopMq.addListener(onDesktopChange);
+      }
+      if (desktopMq.matches) closeDrawer();
+    }
+
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && drawer.classList.contains('is-open')) {
+        if (document.body.classList.contains('modal-open')) return;
         closeDrawer();
         toggle.focus();
       }
@@ -145,6 +159,13 @@
       buttons.push(btn);
       container.appendChild(btn);
     });
+
+    if (opts.panelId && opts.idPrefix) {
+      var panel = byId(opts.panelId);
+      if (panel && panel.getAttribute('role') === 'tabpanel') {
+        panel.setAttribute('aria-labelledby', opts.idPrefix + '-' + activeIndex);
+      }
+    }
 
     return buttons;
   }

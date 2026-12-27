@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body class="has-subnav">
+  <a class="skip-link" href="#top">Skip to main content</a>
   <header class="site-header site-header--subpage section-deep-dive" id="site-header">
     <div class="container header-inner">
       <div class="brand-stack">
@@ -34,7 +35,7 @@
         <a href="#credits">Credits</a>
       </div>
     </nav>
-    <div class="mobile-drawer" id="mobile-drawer">
+    <nav class="mobile-drawer" id="mobile-drawer" aria-label="Mobile navigation">
       <div class="drawer-group">
         <span class="drawer-label">Site Navigation</span>
         <a href="./index.html">Home</a>
@@ -51,7 +52,7 @@
         <a href="#evidence">Evidence</a>
         <a href="#credits">Credits</a>
       </div>
-    </div>
+    </nav>
   </header>
 
   <main id="top">
@@ -59,7 +60,7 @@
       <div class="container hero-inner">
         <div id="series-bar-slot" class="series-bar-slot"></div>
         <span class="hero-eyebrow" id="hero-eyebrow"></span>
-        <h1 id="hero-title"></h1>
+        <h1 id="hero-title">Fast-Start Bug Triage, Diagnosis &amp; Hotfixes</h1>
         <p class="hero-lead" id="hero-lead"></p>
         <div class="playbook-actions hero-actions">
           <button class="btn-primary" id="open-deep-dive-md-btn" type="button">Read Full Markdown Paper</button>
@@ -116,7 +117,7 @@
           <p class="filter-status small muted" id="matrix-status" aria-live="polite"></p>
         </div>
 
-        <div class="table-wrap">
+        <div class="table-wrap" id="enforcement-matrix-panel" role="tabpanel">
           <table>
             <thead>
               <tr>
@@ -219,7 +220,7 @@
         <a href="./deep-dive.html">Series Hub</a>
         <a href="./security.html">Security Audit</a>
         <a href="./install.html">Install</a>
-        <a href="./deep-dive-debug.md" target="_blank" rel="noopener">Raw .md</a>
+        <a href="./deep-dive-debug.md" target="_blank" rel="noopener noreferrer">Raw .md</a>
         <a href="#top">Back to top</a>
       </div>
     </div>

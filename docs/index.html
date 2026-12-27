@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#top">Skip to main content</a>
   <header class="site-header" id="site-header">
     <div class="container header-inner">
       <a class="brand" href="#top">WorkFlow-Skills</a>
@@ -27,7 +28,7 @@
       </nav>
       <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-drawer">Menu</button>
     </div>
-    <div class="mobile-drawer" id="mobile-drawer">
+    <nav class="mobile-drawer" id="mobile-drawer" aria-label="Mobile navigation">
       <a href="#problem">Problem</a>
       <a href="#vibe-pitfalls">Vibe Slop</a>
       <a href="#front-doors">Front Doors</a>
@@ -36,7 +37,7 @@
       <a href="./deep-dive.html">Deep Dive</a>
       <a href="./security.html">Security</a>
       <a href="./install.html">Install</a>
-    </div>
+    </nav>
   </header>
 
   <main id="top">
@@ -187,7 +188,7 @@
           </div>
           <div class="playbook-actions">
             <a class="btn-secondary" href="./deep-dive.html">Read the Technical Deep Dive</a>
-            <a class="btn-secondary" href="./deep-dive-front-doors-rules-enforcement.md" target="_blank" rel="noopener">Open Raw .md</a>
+            <a class="btn-secondary" href="./deep-dive-front-doors-rules-enforcement.md" target="_blank" rel="noopener noreferrer">Open Raw .md</a>
           </div>
         </div>
       </div>
@@ -196,13 +197,13 @@
     <section class="section section-alt" id="tokens">
       <div class="container">
         <h2>Cut token burn, compact cleanly, and keep prompt caching warm</h2>
-        <p class="section-intro">Antigravity re-sends your active prefix (rules, MCP schemas, and chat history) on every turn. Repetitive live coding without cache hygiene can burn 4x more of a 5-hour quota for the exact same app (as <a href="https://www.youtube.com/watch?v=Xj8qsdO79SU" target="_blank" rel="noopener">AI with Surya</a> demonstrated).</p>
+        <p class="section-intro">Antigravity re-sends your active prefix (rules, MCP schemas, and chat history) on every turn. Repetitive live coding without cache hygiene can burn 4x more of a 5-hour quota for the exact same app (as <a href="https://www.youtube.com/watch?v=Xj8qsdO79SU" target="_blank" rel="noopener noreferrer">AI with Surya</a> demonstrated).</p>
 
         <div class="two-col">
           <div>
             <h3>Why repetitive live coding drains tokens fast</h3>
             <ul>
-              <li><strong>Growing history causes context rot:</strong> Re-prompting tiny fixes inside one endless thread re-sends everything while accuracy drops (<a href="https://research.trychroma.com/context-rot" target="_blank" rel="noopener">Chroma 2025</a>).</li>
+              <li><strong>Growing history causes context rot:</strong> Re-prompting tiny fixes inside one endless thread re-sends everything while accuracy drops (<a href="https://research.trychroma.com/context-rot" target="_blank" rel="noopener noreferrer">Chroma 2025</a>).</li>
               <li><strong>Blind codebase scanning:</strong> Without a map, each fresh chat reads dozens of unrelated files before making a small edit.</li>
               <li><strong>Arguing over bad turns:</strong> Debating a wrong turn bloats history; <strong>Hover -&gt; Undo to this point</strong> restores a clean branch immediately.</li>
               <li><strong>Breaking prompt caching:</strong> Switching models or toggling MCP servers mid-chat invalidates the cached prefix and re-ingests everything at full cost.</li>
@@ -214,7 +215,7 @@
             <ul>
               <li><strong>Stay warm for tight tweaks:</strong> Keep the same chat for immediate <code>&lt;= 2</code>-file fixes while the prefix cache is hot.</li>
               <li><strong>Rotate at milestones:</strong> Durable context lives in <code>GEMINI.md</code>, <code>docs/PROJECT_MAP.md</code>, and <code>docs/specs/</code>, so a new chat starts fast without old retry clutter.</li>
-              <li><strong>Compact deliberately:</strong> Auto-compaction loses edited file paths (<a href="https://factory.com/news/evaluating-compression" target="_blank" rel="noopener">Factory 2025</a>). At phase handoffs, run <code>/compact keep the key decisions, modified file paths, and failing tests, then do the next step</code>.</li>
+              <li><strong>Compact deliberately:</strong> Auto-compaction loses edited file paths (<a href="https://factory.com/news/evaluating-compression" target="_blank" rel="noopener noreferrer">Factory 2025</a>). At phase handoffs, run <code>/compact keep the key decisions, modified file paths, and failing tests, then do the next step</code>.</li>
               <li><strong>Keep main history surgical:</strong> Isolate side questions with <code>/btw &lt;question&gt;</code> and target exact files with <code>@file</code> or <code>Ctrl+L</code>.</li>
             </ul>
           </div>
@@ -297,7 +298,7 @@
         <p class="section-intro">Inspect our three 4K visual reference diagrams directly below, or open any chart in the full-resolution lightbox.</p>
 
         <div class="segmented" id="chart-tabs" role="tablist" aria-label="Select reference flowchart"></div>
-        <div class="chart-stage">
+        <div class="chart-stage" id="chart-stage-panel" role="tabpanel">
           <div class="chart-frame" id="chart-preview-trigger" role="button" tabindex="0" aria-label="Open selected flowchart in fullscreen zoom">
             <img id="chart-preview-img" src="./ai-development-playbook-flowchart.png" alt="">
           </div>
@@ -308,7 +309,7 @@
             </div>
             <div class="chart-actions">
               <button class="btn-secondary" id="chart-zoom-btn" type="button">Inspect full 4K chart</button>
-              <a class="btn-secondary" id="chart-raw-link" href="./ai-development-playbook-flowchart.png" target="_blank" rel="noopener">Open PNG</a>
+              <a class="btn-secondary" id="chart-raw-link" href="./ai-development-playbook-flowchart.png" target="_blank" rel="noopener noreferrer">Open PNG</a>
             </div>
           </div>
         </div>
@@ -321,7 +322,7 @@
         <p class="section-intro">Practical plain-English prompts from our playbook guide each stage, paired with four daily prompt habits and a Day-2 operations checklist.</p>
 
         <div class="segmented" id="prompt-filter-tabs" role="tablist" aria-label="Filter playbook prompts by stage"></div>
-        <div class="prompt-grid" id="prompt-grid"></div>
+        <div class="prompt-grid" id="prompt-grid" role="tabpanel"></div>
 
         <div class="two-col" style="margin-top: 2.75rem;">
           <div>
@@ -348,7 +349,7 @@
 
         <div class="playbook-actions">
           <button class="btn-secondary" id="open-playbook-btn" type="button">Read full AI Development Playbook</button>
-          <a class="btn-secondary" href="./ai-development-playbook.md" target="_blank" rel="noopener">Open raw Markdown</a>
+          <a class="btn-secondary" href="./ai-development-playbook.md" target="_blank" rel="noopener noreferrer">Open raw Markdown</a>
         </div>
       </div>
     </section>
@@ -369,8 +370,8 @@
         <a href="./deep-dive.html">Deep Dive</a>
         <a href="./security.html">Security Audit</a>
         <a href="./install.html">Install</a>
-        <a href="https://github.com/kmbrady1a-prog/workFlow-Skills" target="_blank" rel="noopener">GitHub Repository</a>
-        <a href="./ai-development-playbook.md" target="_blank" rel="noopener">Playbook Markdown</a>
+        <a href="https://github.com/kmbrady1a-prog/workFlow-Skills" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        <a href="./ai-development-playbook.md" target="_blank" rel="noopener noreferrer">Playbook Markdown</a>
         <a href="#top">Back to top</a>
       </div>
     </div>

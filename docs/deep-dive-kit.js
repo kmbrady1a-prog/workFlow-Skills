@@ -100,7 +100,10 @@
 
     S.clearNode(slotEl);
     var nav = S.el('nav', activeTrack ? 'series-bar series-path-bar' : 'series-bar');
-    nav.setAttribute('aria-label', 'Technical Deep Dive series navigation');
+    var navLabel = selectId && selectId.indexOf('bottom') !== -1
+      ? 'Technical Deep Dive series navigation (bottom)'
+      : 'Technical Deep Dive series navigation (top)';
+    nav.setAttribute('aria-label', navLabel);
 
     if (activeTrack) {
       var pathHeader = S.el('div', 'series-path-info');
@@ -211,6 +214,267 @@
     }
   }
 
+  function renderStackSwitcher(tabs, options) {
+    var list = Array.isArray(tabs) ? tabs : [];
+    var opts = options || {};
+    var swState = { idx: 0 };
+    var swTabsEl = S.byId(opts.tabsId || 'switcher-tabs');
+    var swCopyBtn = S.byId(opts.copyBtnId || 'switcher-copy-btn');
+    var panelId = opts.panelId || 'switcher-panel';
+    var idPrefix = opts.idPrefix || 'switcher-tab';
+    var titleId = opts.titleId || 'switcher-title';
+    var codeId = opts.codeId || 'switcher-code';
+    var whatId = opts.whatId || 'switcher-what';
+    var whatPrefix = typeof opts.whatPrefix === 'string' ? opts.whatPrefix : 'What it does: ';
+    var blindId = opts.blindId || 'switcher-blindspot';
+    var blindPrefix = typeof opts.blindPrefix === 'string' ? opts.blindPrefix : 'Blind spot / limit: ';
+
+    function updateSwitcherPanel() {
+      if (list.length === 0) return;
+      var cur = list[swState.idx];
+      setText(titleId, cur.tool || cur.title || '');
+      setText(codeId, cur.code || '');
+      var whatText = cur.catches || cur.whatItDoes || '';
+      setText(whatId, whatText ? whatPrefix + whatText : '');
+      var blindText = cur.blindSpot || '';
+      setText(blindId, blindText ? blindPrefix + blindText : '');
+      S.resetCopyButton(swCopyBtn, 'Copy');
+    }
+
+    function drawSwitcherTabs() {
+      if (!swTabsEl || list.length === 0) return;
+      S.renderSegTabs(
+        swTabsEl,
+        list,
+        function (_, idx) { return idx === swState.idx; },
+        function (item) { return item.tabLabel || item.label || 'Tab'; },
+        function (_, idx) {
+          swState.idx = idx;
+          drawSwitcherTabs();
+          updateSwitcherPanel();
+        },
+        { panelId: panelId, idPrefix: idPrefix }
+      );
+    }
+
+    drawSwitcherTabs();
+    updateSwitcherPanel();
+    if (swCopyBtn) {
+      swCopyBtn.addEventListener('click', function () {
+        if (list[swState.idx]) {
+          S.copyText(list[swState.idx].code || '', swCopyBtn, 'Copy', 'Copied!');
+        }
+      });
+    }
+  }
+
+  function renderEnforcementMatrix(rows, options) {
+    var mxRows = Array.isArray(rows) ? rows : [];
+    var opts = options || {};
+    var filterEl = S.byId(opts.filterId || 'matrix-filter-tabs');
+    var statusId = opts.statusId || 'matrix-status';
+    var tbodyId = opts.tbodyId || 'enforcement-matrix-tbody';
+    var panelId = opts.panelId || 'enforcement-matrix-panel';
+    var idPrefix = opts.idPrefix || 'matrix-filter';
+    var statusNoun = opts.statusNoun || 'guardrails';
+    var mxState = { tier: 'All' };
+    var mxFilterOpts = [
+      { id: 'All', label: 'All Tiers (' + mxRows.length + ')' },
+      { id: 'Hard Mechanical', label: 'Hard Mechanical' },
+      { id: 'Human / Zero-History Gate', label: 'Human / Zero-History Gate' },
+      { id: 'Probabilistic Prompt', label: 'Probabilistic Prompt' }
+    ];
+
+    function renderMatrixRows() {
+      var tbody = S.byId(tbodyId);
+      if (!tbody) return;
+      S.clearNode(tbody);
+      var filtered = mxRows.filter(function (row) {
+        return mxState.tier === 'All' || row.tier === mxState.tier;
+      });
+      setText(statusId, 'Showing ' + filtered.length + ' of ' + mxRows.length + ' ' + statusNoun);
+
+      if (filtered.length === 0) {
+        var emptyTr = S.el('tr');
+        var emptyTd = S.el('td', 'muted', 'No ' + statusNoun + ' match the selected tier filter.');
+        emptyTd.setAttribute('colspan', '5');
+        emptyTr.appendChild(emptyTd);
+        tbody.appendChild(emptyTr);
+        return;
+      }
+
+      filtered.forEach(function (row) {
+        var tr = S.el('tr');
+        var tdMech = S.el('td');
+        tdMech.appendChild(S.el('strong', '', row.mechanism || ''));
+        if (row.owner) {
+          if (opts.ownerInSubDiv) {
+            tdMech.appendChild(S.el('div', 'small muted', row.owner));
+          } else {
+            tdMech.appendChild(document.createElement('br'));
+            tdMech.appendChild(S.el('span', 'small muted', row.owner));
+          }
+        }
+        tr.appendChild(tdMech);
+
+        var tdTier = S.el('td');
+        tdTier.appendChild(S.el('span', badgeClassForTier(row.tier), row.tier || ''));
+        tr.appendChild(tdTier);
+
+        tr.appendChild(S.el('td', '', row.stage || ''));
+        tr.appendChild(S.el('td', '', row.howEnforced || ''));
+        tr.appendChild(S.el('td', opts.boundaryMuted ? 'muted' : '', row.failureBoundary || ''));
+        tbody.appendChild(tr);
+      });
+    }
+
+    function drawMatrixFilters() {
+      if (!filterEl) return;
+      S.renderSegTabs(
+        filterEl,
+        mxFilterOpts,
+        function (opt) { return opt.id === mxState.tier; },
+        function (opt) { return opt.label; },
+        function (opt) {
+          mxState.tier = opt.id;
+          drawMatrixFilters();
+          renderMatrixRows();
+        },
+        { panelId: panelId, idPrefix: idPrefix }
+      );
+    }
+
+    drawMatrixFilters();
+    renderMatrixRows();
+  }
+
+  function renderTraces(traces, options) {
+    var list = Array.isArray(traces) ? traces : [];
+    var opts = options || {};
+    var traceState = { idx: 0 };
+    var traceTabsEl = S.byId(opts.tabsId || 'trace-tabs');
+
+    function updateTracePanel() {
+      if (list.length === 0) return;
+      var cur = list[traceState.idx];
+      setText('trace-context', cur.context || '');
+      setText('trace-attempt-title', cur.attemptTitle || '');
+      setText('trace-attempt-code', cur.attemptCode || '');
+      setText('trace-attempt-foot', cur.attemptFoot || '');
+      setText('trace-block-title', cur.blockTitle || '');
+      setText('trace-block-output', cur.blockOutput || '');
+      setText('trace-block-foot', cur.blockFoot || '');
+    }
+
+    function drawTraceTabs() {
+      if (!traceTabsEl || list.length === 0) return;
+      S.renderSegTabs(
+        traceTabsEl,
+        list,
+        function (_, idx) { return idx === traceState.idx; },
+        function (item) { return item.label || 'Trace'; },
+        function (_, idx) {
+          traceState.idx = idx;
+          drawTraceTabs();
+          updateTracePanel();
+        },
+        { panelId: opts.panelId || 'trace-panel', idPrefix: opts.idPrefix || 'trace-tab' }
+      );
+    }
+
+    drawTraceTabs();
+    updateTracePanel();
+  }
+
+  function renderEvidenceAndBreakEven(evRows, beRows, options) {
+    var opts = options || {};
+    var evTbody = S.byId(opts.evidenceTbodyId || 'evidence-tbody');
+    if (evTbody) {
+      S.clearNode(evTbody);
+      (Array.isArray(evRows) ? evRows : []).forEach(function (row) {
+        var tr = S.el('tr');
+        var tdAxis = S.el('td');
+        tdAxis.appendChild(S.el('strong', '', row.topic || row.axis || ''));
+        var stCls = row.stance === 'Supporting' ? 'badge badge-supporting' : 'badge badge-nuance';
+        if (opts.badgeStack) {
+          var stanceWrap = S.el('div', 'badge-stack');
+          stanceWrap.appendChild(S.el('span', stCls, row.stance || ''));
+          tdAxis.appendChild(stanceWrap);
+        } else {
+          tdAxis.appendChild(document.createElement('br'));
+          tdAxis.appendChild(S.el('span', stCls, row.stance || ''));
+        }
+        tr.appendChild(tdAxis);
+
+        var tdSrc = S.el('td');
+        tdSrc.appendChild(S.extLink(row.primaryUrl, row.primaryLabel || row.primaryUrl));
+        if (row.secondaryUrl && row.secondaryLabel) {
+          tdSrc.appendChild(S.el('div', 'small badge-stack')).appendChild(S.extLink(row.secondaryUrl, row.secondaryLabel));
+        }
+        if (row.authorDate) {
+          tdSrc.appendChild(document.createElement('br'));
+          tdSrc.appendChild(S.el('span', 'small muted', row.authorDate));
+        }
+        tr.appendChild(tdSrc);
+
+        tr.appendChild(S.el('td', '', row.finding || ''));
+        tr.appendChild(S.el('td', '', row.response || ''));
+        evTbody.appendChild(tr);
+      });
+    }
+
+    var beTbody = S.byId(opts.breakEvenTbodyId || 'breakeven-tbody');
+    if (beTbody) {
+      S.clearNode(beTbody);
+      (Array.isArray(beRows) ? beRows : []).forEach(function (row) {
+        var tr = S.el('tr');
+        if (opts.strongProfile) {
+          var td1 = S.el('td');
+          td1.appendChild(S.el('strong', '', row.profile || ''));
+          tr.appendChild(td1);
+        } else {
+          tr.appendChild(S.el('td', '', row.profile || ''));
+        }
+        tr.appendChild(S.el('td', '', row.pureVibe || row.withoutSkill || ''));
+        tr.appendChild(S.el('td', '', row.scoped || row.lightPath || ''));
+        tr.appendChild(S.el('td', '', row.fullHarness || row.fullSkill || ''));
+        tr.appendChild(S.el('td', '', row.choice || row.recommendation || ''));
+        beTbody.appendChild(tr);
+      });
+    }
+  }
+
+  function initReaderModal(options) {
+    var opts = options || {};
+    var modal = S.createMarkdownModal({
+      modalId: opts.modalId || 'deep-dive-modal',
+      titleId: opts.titleId || 'deep-dive-modal-title',
+      downloadId: opts.downloadId || 'deep-dive-download-link',
+      bodyId: opts.bodyId || 'deep-dive-modal-body',
+      closeId: opts.closeId || 'deep-dive-modal-close'
+    });
+    if (!modal) return;
+
+    function openPaper(triggerEl) {
+      var inlineMd = opts.mdGlobalName && typeof window[opts.mdGlobalName] === 'string'
+        ? window[opts.mdGlobalName]
+        : null;
+      modal.open({
+        title: opts.title || 'Technical Deep Dive (Markdown Paper)',
+        docUrl: opts.docUrl,
+        downloadName: opts.downloadName || (opts.docUrl || 'deep-dive.md').replace(/^\.\//, ''),
+        inlineContent: inlineMd,
+        triggerEl: triggerEl
+      });
+    }
+
+    var topBtn = S.byId('open-deep-dive-md-btn');
+    if (topBtn) topBtn.addEventListener('click', function () { openPaper(topBtn); });
+
+    var bottomBtn = S.byId('open-deep-dive-md-btn-bottom');
+    if (bottomBtn) bottomBtn.addEventListener('click', function () { openPaper(bottomBtn); });
+  }
+
   function mountInstallment(data) {
     if (!data) return;
     S.bindChrome();
@@ -253,48 +517,7 @@
     setText('mechanics-heading', sw.heading);
     setText('mechanics-intro', sw.intro);
 
-    var tabs = Array.isArray(sw.tabs) ? sw.tabs : [];
-    var swState = { idx: 0 };
-    var swTabsEl = S.byId('switcher-tabs');
-    var swCopyBtn = S.byId('switcher-copy-btn');
-
-    function updateSwitcherPanel() {
-      if (tabs.length === 0) return;
-      var cur = tabs[swState.idx];
-      setText('switcher-title', cur.tool || cur.title || '');
-      setText('switcher-code', cur.code || '');
-      var whatText = cur.catches || cur.whatItDoes || '';
-      setText('switcher-what', whatText ? 'What it does: ' + whatText : '');
-      var blindText = cur.blindSpot || '';
-      setText('switcher-blindspot', blindText ? 'Blind spot / limit: ' + blindText : '');
-      S.resetCopyButton(swCopyBtn, 'Copy');
-    }
-
-    function drawSwitcherTabs() {
-      if (!swTabsEl || tabs.length === 0) return;
-      S.renderSegTabs(
-        swTabsEl,
-        tabs,
-        function (_, idx) { return idx === swState.idx; },
-        function (item) { return item.tabLabel || item.label || 'Tab'; },
-        function (_, idx) {
-          swState.idx = idx;
-          drawSwitcherTabs();
-          updateSwitcherPanel();
-        },
-        { panelId: 'switcher-panel', idPrefix: 'switcher-tab' }
-      );
-    }
-
-    drawSwitcherTabs();
-    updateSwitcherPanel();
-    if (swCopyBtn) {
-      swCopyBtn.addEventListener('click', function () {
-        if (tabs[swState.idx]) {
-          S.copyText(tabs[swState.idx].code || '', swCopyBtn, 'Copy', 'Copied!');
-        }
-      });
-    }
+    renderStackSwitcher(sw.tabs);
 
     var calloutsEl = S.byId('mechanics-callouts');
     if (calloutsEl && Array.isArray(sw.callouts) && sw.callouts.length > 0) {
@@ -347,73 +570,7 @@
       mx.intro,
       'Filter controls by enforcement tier—comparing Hard Mechanical exit codes, Human / Zero-History Gates, and Probabilistic Prompts alongside honest failure boundaries.'
     );
-    var mxRows = Array.isArray(mx.rows) ? mx.rows : [];
-    var mxState = { tier: 'All' };
-    var mxFilterOpts = [
-      { id: 'All', label: 'All Tiers (' + mxRows.length + ')' },
-      { id: 'Hard Mechanical', label: 'Hard Mechanical' },
-      { id: 'Human / Zero-History Gate', label: 'Human / Zero-History Gate' },
-      { id: 'Probabilistic Prompt', label: 'Probabilistic Prompt' }
-    ];
-
-    function renderMatrixRows() {
-      var tbody = S.byId('enforcement-matrix-tbody');
-      if (!tbody) return;
-      S.clearNode(tbody);
-      var filtered = mxRows.filter(function (row) {
-        return mxState.tier === 'All' || row.tier === mxState.tier;
-      });
-      setText('matrix-status', 'Showing ' + filtered.length + ' of ' + mxRows.length + ' guardrails');
-
-      if (filtered.length === 0) {
-        var emptyTr = S.el('tr');
-        var emptyTd = S.el('td', 'muted', 'No guardrails match the selected tier filter.');
-        emptyTd.setAttribute('colspan', '5');
-        emptyTr.appendChild(emptyTd);
-        tbody.appendChild(emptyTr);
-        return;
-      }
-
-      filtered.forEach(function (row) {
-        var tr = S.el('tr');
-        var tdMech = S.el('td');
-        tdMech.appendChild(S.el('strong', '', row.mechanism || ''));
-        if (row.owner) {
-          tdMech.appendChild(document.createElement('br'));
-          tdMech.appendChild(S.el('span', 'small muted', row.owner));
-        }
-        tr.appendChild(tdMech);
-
-        var tdTier = S.el('td');
-        tdTier.appendChild(S.el('span', badgeClassForTier(row.tier), row.tier || ''));
-        tr.appendChild(tdTier);
-
-        tr.appendChild(S.el('td', '', row.stage || ''));
-        tr.appendChild(S.el('td', '', row.howEnforced || ''));
-        tr.appendChild(S.el('td', '', row.failureBoundary || ''));
-        tbody.appendChild(tr);
-      });
-    }
-
-    function drawMatrixFilters() {
-      var filterEl = S.byId('matrix-filter-tabs');
-      if (!filterEl) return;
-      S.renderSegTabs(
-        filterEl,
-        mxFilterOpts,
-        function (opt) { return opt.id === mxState.tier; },
-        function (opt) { return opt.label; },
-        function (opt) {
-          mxState.tier = opt.id;
-          drawMatrixFilters();
-          renderMatrixRows();
-        },
-        { panelId: 'enforcement-matrix-tbody', idPrefix: 'matrix-filter' }
-      );
-    }
-
-    drawMatrixFilters();
-    renderMatrixRows();
+    renderEnforcementMatrix(mx.rows);
 
     // 5. Trace Explorer
     setTextWithDefault('traces-heading', data.tracesHeading, 'Adversarial & Failure Walkthrough Traces');
@@ -422,40 +579,7 @@
       data.tracesIntro,
       'Concrete shortcut, misconfiguration, and boundary-pressure attempts paired with the exact gate or CLI output that stops them.'
     );
-    var traces = Array.isArray(data.traces) ? data.traces : [];
-    var traceState = { idx: 0 };
-    var traceTabsEl = S.byId('trace-tabs');
-
-    function updateTracePanel() {
-      if (traces.length === 0) return;
-      var cur = traces[traceState.idx];
-      setText('trace-context', cur.context || '');
-      setText('trace-attempt-title', cur.attemptTitle || '');
-      setText('trace-attempt-code', cur.attemptCode || '');
-      setText('trace-attempt-foot', cur.attemptFoot || '');
-      setText('trace-block-title', cur.blockTitle || '');
-      setText('trace-block-output', cur.blockOutput || '');
-      setText('trace-block-foot', cur.blockFoot || '');
-    }
-
-    function drawTraceTabs() {
-      if (!traceTabsEl || traces.length === 0) return;
-      S.renderSegTabs(
-        traceTabsEl,
-        traces,
-        function (_, idx) { return idx === traceState.idx; },
-        function (item) { return item.label || 'Trace'; },
-        function (_, idx) {
-          traceState.idx = idx;
-          drawTraceTabs();
-          updateTracePanel();
-        },
-        { panelId: 'trace-panel', idPrefix: 'trace-tab' }
-      );
-    }
-
-    drawTraceTabs();
-    updateTracePanel();
+    renderTraces(data.traces);
 
     // 6. External Evidence & Break-Even Matrix
     setTextWithDefault('evidence-heading', data.evidenceHeading, 'Supporting vs. Contradicting External Evidence & Break-Even Limits');
@@ -464,47 +588,7 @@
       data.evidenceIntro,
       'Stage-1 primary studies balancing supporting findings with contradicting or nuance caveats, followed by practical adoption break-even thresholds.'
     );
-    var evRows = Array.isArray(data.evidenceRows) ? data.evidenceRows : [];
-    var evTbody = S.byId('evidence-tbody');
-    if (evTbody) {
-      S.clearNode(evTbody);
-      evRows.forEach(function (row) {
-        var tr = S.el('tr');
-        var tdAxis = S.el('td');
-        tdAxis.appendChild(S.el('strong', '', row.topic || row.axis || ''));
-        tdAxis.appendChild(document.createElement('br'));
-        var stCls = row.stance === 'Supporting' ? 'badge badge-supporting' : 'badge badge-nuance';
-        tdAxis.appendChild(S.el('span', stCls, row.stance || ''));
-        tr.appendChild(tdAxis);
-
-        var tdSrc = S.el('td');
-        tdSrc.appendChild(S.extLink(row.primaryUrl, row.primaryLabel || row.primaryUrl));
-        if (row.authorDate) {
-          tdSrc.appendChild(document.createElement('br'));
-          tdSrc.appendChild(S.el('span', 'small muted', row.authorDate));
-        }
-        tr.appendChild(tdSrc);
-
-        tr.appendChild(S.el('td', '', row.finding || ''));
-        tr.appendChild(S.el('td', '', row.response || ''));
-        evTbody.appendChild(tr);
-      });
-    }
-
-    var beRows = Array.isArray(data.breakEvenRows) ? data.breakEvenRows : [];
-    var beTbody = S.byId('breakeven-tbody');
-    if (beTbody) {
-      S.clearNode(beTbody);
-      beRows.forEach(function (row) {
-        var tr = S.el('tr');
-        tr.appendChild(S.el('td', '', row.profile || ''));
-        tr.appendChild(S.el('td', '', row.pureVibe || row.withoutSkill || ''));
-        tr.appendChild(S.el('td', '', row.scoped || row.lightPath || ''));
-        tr.appendChild(S.el('td', '', row.fullHarness || row.fullSkill || ''));
-        tr.appendChild(S.el('td', '', row.choice || row.recommendation || ''));
-        beTbody.appendChild(tr);
-      });
-    }
+    renderEvidenceAndBreakEven(data.evidenceRows, data.breakEvenRows);
 
     // 7. Upstream Attribution & Credits
     var credits = Array.isArray(data.credits) ? data.credits : [];
@@ -532,38 +616,24 @@
     }
 
     // 8. Offline GFM Reader Modal
-    var modal = S.createMarkdownModal({
-      modalId: 'deep-dive-modal',
-      titleId: 'deep-dive-modal-title',
-      downloadId: 'deep-dive-download-link',
-      bodyId: 'deep-dive-modal-body',
-      closeId: 'deep-dive-modal-close'
+    initReaderModal({
+      title: (hero.title || 'Technical Deep Dive') + ' (Markdown Paper)',
+      docUrl: data.mdHref,
+      downloadName: (data.mdHref || 'deep-dive.md').replace(/^\.\//, ''),
+      mdGlobalName: data.mdGlobalName
     });
-    if (modal) {
-      function openPaper(triggerEl) {
-        var inlineMd = data.mdGlobalName && typeof window[data.mdGlobalName] === 'string'
-          ? window[data.mdGlobalName]
-          : null;
-        modal.open({
-          title: (hero.title || 'Technical Deep Dive') + ' (Markdown Paper)',
-          docUrl: data.mdHref,
-          downloadName: (data.mdHref || 'deep-dive.md').replace(/^\.\//, ''),
-          inlineContent: inlineMd,
-          triggerEl: triggerEl
-        });
-      }
-
-      var topBtn = S.byId('open-deep-dive-md-btn');
-      if (topBtn) topBtn.addEventListener('click', function () { openPaper(topBtn); });
-
-      var bottomBtn = S.byId('open-deep-dive-md-btn-bottom');
-      if (bottomBtn) bottomBtn.addEventListener('click', function () { openPaper(bottomBtn); });
-    }
   }
 
   window.FlowDeepDiveKit = {
+    getActiveTrack: getActiveTrack,
+    badgeClassForTier: badgeClassForTier,
     renderSeriesBar: renderSeriesBar,
     renderPlainEnglishWhy: renderPlainEnglishWhy,
+    renderStackSwitcher: renderStackSwitcher,
+    renderEnforcementMatrix: renderEnforcementMatrix,
+    renderTraces: renderTraces,
+    renderEvidenceAndBreakEven: renderEvidenceAndBreakEven,
+    initReaderModal: initReaderModal,
     mountInstallment: mountInstallment
   };
 })();

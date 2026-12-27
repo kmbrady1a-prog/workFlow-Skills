@@ -255,7 +255,7 @@
     renderSegTabs(byId('chart-tabs'), D.FLOWCHARTS, function (_, i) { return i === state.chartIndex; },
       function (c) { return c.tabLabel; },
       function (_, i) { state.chartIndex = i; syncUrlState(); renderFlowcharts(); },
-      { panelId: 'chart-preview-img', idPrefix: 'chart-tab' });
+      { panelId: 'chart-stage-panel', idPrefix: 'chart-tab' });
     var cur = D.FLOWCHARTS[state.chartIndex];
     var img = byId('chart-preview-img');
     img.src = cur.src;
@@ -276,17 +276,7 @@
     S.copyText(text, btn, 'Copy prompt', 'Copied');
   }
 
-  function renderPrompts() {
-    renderSegTabs(byId('prompt-filter-tabs'), PROMPT_GROUPS, function (g) { return g.id === state.promptGroup; },
-      function (g) { return g.label; },
-      function (g) {
-        state.promptGroup = g.id;
-        state.promptsExpanded = false;
-        syncUrlState();
-        renderPrompts();
-      },
-      { panelId: 'prompt-grid', idPrefix: 'prompt-tab' });
-
+  function renderPromptCards() {
     var grid = byId('prompt-grid');
     clearNode(grid);
     var filtered = D.PLAYBOOK_PROMPTS.filter(function (p) {
@@ -315,23 +305,41 @@
 
     var moreWrap = byId('prompt-more-wrap');
     if (shouldCap) {
+      var moreBtn = byId('prompt-more-btn');
       if (!moreWrap) {
         moreWrap = el('div', 'prompt-more-wrap');
         moreWrap.id = 'prompt-more-wrap';
         grid.parentNode.insertBefore(moreWrap, grid.nextSibling);
       }
-      clearNode(moreWrap);
-      var moreBtn = el('button', 'btn-secondary', state.promptsExpanded ? 'Show fewer' : 'Show all ' + filtered.length + ' prompts');
-      moreBtn.type = 'button';
-      moreBtn.addEventListener('click', function () {
-        state.promptsExpanded = !state.promptsExpanded;
-        renderPrompts();
-      });
-      moreWrap.appendChild(moreBtn);
+      if (!moreBtn) {
+        moreBtn = el('button', 'btn-secondary', '');
+        moreBtn.type = 'button';
+        moreBtn.id = 'prompt-more-btn';
+        moreBtn.addEventListener('click', function () {
+          state.promptsExpanded = !state.promptsExpanded;
+          renderPromptCards();
+          moreBtn.focus();
+        });
+        moreWrap.appendChild(moreBtn);
+      }
+      moreBtn.textContent = state.promptsExpanded ? 'Show fewer' : 'Show all ' + filtered.length + ' prompts';
       moreWrap.hidden = false;
     } else if (moreWrap) {
       moreWrap.hidden = true;
     }
+  }
+
+  function renderPrompts() {
+    renderSegTabs(byId('prompt-filter-tabs'), PROMPT_GROUPS, function (g) { return g.id === state.promptGroup; },
+      function (g) { return g.label; },
+      function (g) {
+        state.promptGroup = g.id;
+        state.promptsExpanded = false;
+        syncUrlState();
+        renderPrompts();
+      },
+      { panelId: 'prompt-grid', idPrefix: 'prompt-tab' });
+    renderPromptCards();
   }
 
   function renderCredits() {

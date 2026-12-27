@@ -254,7 +254,7 @@ function existsCaseExact(rel) {
     },
     {
       id: 'model-decision-rules',
-      mechanism: '7 On-Demand model_decision Topic Rules (22,386 B Loaded Only When Matched)',
+      mechanism: '7 On-Demand model_decision Topic Rules (17,784 B Loaded Only When Matched)',
       owner: 'Layer 1 (flow-refactor-audit & flow-spec-check rules/)',
       tier: 'Probabilistic Prompt',
       stage: 'Domain Match Trigger',
@@ -376,7 +376,7 @@ Save guard BLOCKED: map freshness failed. Fix before saving.`,
       primaryLabel: 'ETH Zurich & LogicStar.ai (Feb 2026): arXiv:2602.11988',
       primaryUrl: 'https://arxiv.org/abs/2602.11988',
       finding: 'Evaluating AGENTS.md / CLAUDE.md on SWE-bench Lite & AGENTbench found LLM-generated context dumps dropped pass rates by ~2%-3% and increased inference cost by >20% via attention dilution and extra exploration calls.',
-      response: 'Full concession on bloat. WorkFlow-Skills bans auto-generated repo dumps, ships zero always-on rules in 5 of 9 /flow-* skills (+ 3 imported plugins), caps 4 AGENTS.md files at 33 total lines (5,546 B), and keeps PROJECT_MAP.md out of the system prompt.'
+      response: 'Full concession on bloat. WorkFlow-Skills bans auto-generated repo dumps, ships zero always-on rules in 5 of 9 /flow-* skills, caps 4 AGENTS.md files at 38 total lines (5,546 B), and keeps PROJECT_MAP.md out of the system prompt.'
     },
     {
       topic: 'Context Progressive Disclosure',
@@ -463,84 +463,14 @@ Save guard BLOCKED: map freshness failed. Fix before saving.`,
     }
   ];
 
-  var SERIES_ROADMAP = [
-    { order: 'Part 0', slug: 'setup', title: 'Setup, Sync, Day-0 Harness & Prefix Hygiene', command: 'Setup & Harness Bootstrap', summary: 'Covers atomic PushToGlobal sync, validate-suite.ps1, Day-0 save-guard.sh & AST linters, per-skill toolchains, cross-agent porting, and prompt-cache hygiene.', status: 'Upcoming Installment', href: null },
-    { order: 'Part 1', slug: 'front-doors', title: 'Shared Front Doors, Global Rules & Enforcement', command: 'Suite Foundation (4 AGENTS.md + 7 model_decision)', summary: 'Separates deterministic AST/map/Git-ref enforcement from human gates and ~2,000-token prefix hygiene across all skills.', status: 'Live on This Page', href: null },
-    { order: 'Part 2', slug: 'discuss-design', title: 'Collaborative Requirements & Scope Slicing', command: '/flow-discuss-design', summary: 'Turns rough ideas into immutable-ID Now/Next/Later specs and Key Entities constraints pre-code to stop scope creep.', status: 'Upcoming Installment', href: null },
-    { order: 'Part 3', slug: 'spec-check', title: 'Zero-History Spec Stress-Testing, Drift & Doubt', command: '/flow-spec-check', summary: 'Runs 3 parallel zero-history Goldfish critics pre-code (Mode 1), Cheat Scan + map drift checks (Mode 2), and Mode 3 Doubt Diff.', status: 'Upcoming Installment', href: null },
-    { order: 'Part 4', slug: 'project-map', title: 'Low-Token Spatial Routing & Readiness Tracking', command: '/flow-project-map', summary: 'Maintains the <= 200-line PROJECT_MAP.md + GEMINI.md kit, mechanical boundary recipes, and live FLOW_STATUS.md staleness.', status: 'Upcoming Installment', href: null },
-    { order: 'Part 5', slug: 'plan', title: 'Thin-Slice Planning, Snapshots & Tests-Red Loop', command: '/flow-plan', summary: 'Orchestrates 1-hop orientation, Approve Gate, off-index BeforeSnapshot + tests-red baseline, and checkpoint close-out.', status: 'Upcoming Installment', href: null },
-    { order: 'Part 6', slug: 'research-resolve', title: 'Read-Only Root-Cause Investigation & Trade-Offs', command: '/flow-research-resolve', summary: 'Isolates multi-file architecture research, 2-3 trade-off options, and Try It Safely First experiments before code mutations.', status: 'Upcoming Installment', href: null },
-    { order: 'Part 7', slug: 'debug', title: 'Fast-Start Bug Triage, Diagnosis & Hotfixes', command: '/flow-debug', summary: 'Bounds probes, enforces Front-Door ownership (Section 1, Path A, step 3), and isolates hotfix/* branches from dirty trees.', status: 'Upcoming Installment', href: null },
-    { order: 'Part 8', slug: 'refactor-audit', title: '17-Lens Architectural Health & Debt Burn-Down', command: '/flow-refactor-audit', summary: 'Dispatches Specialist A-D scanners across architecture, state unions, and async safety with characterization tests.', status: 'Upcoming Installment', href: null },
-    { order: 'Part 9', slug: 'security-audit', title: '3-Lens Attacker Red-Team & Exploit Prove-It', command: '/flow-security-audit', summary: 'Threat-models auth, Firestore/SQL rules, secrets, and injection via 3 attacker lenses + local Prove-It exploit tests.', status: 'Live Dedicated Page', href: './security.html' },
-    { order: 'Part 10', slug: 'qa', title: '4-Mode Functional QA, Visual Sweeps & Releases', command: '/flow-qa', summary: 'Runs 3-tier Test Oracle walkthroughs, Playwright/axe E2E checks, and clean-tree ready-* -> live-* release gates.', status: 'Upcoming Installment', href: null }
-  ];
-
-  var FILTER_OPTIONS = [
-    { id: 'All', label: 'All Tiers (' + ENFORCEMENT_MATRIX.length + ')' },
-    { id: 'Hard Mechanical', label: 'Hard Mechanical' },
-    { id: 'Human / Zero-History Gate', label: 'Human / Zero-History Gate' },
-    { id: 'Probabilistic Prompt', label: 'Probabilistic Prompt' }
-  ];
-
-  var state = {
-    stackIdx: 0,
-    matrixTier: 'All',
-    traceIdx: 0
-  };
-
-  function badgeClassForTier(tier) {
-    if (tier === 'Hard Mechanical') return 'badge badge-mechanical';
-    if (tier === 'Human / Zero-History Gate') return 'badge badge-gate';
-    return 'badge badge-prompt';
-  }
-
-  function renderStackSwitcher() {
-    var tabsEl = S.byId('stack-guard-tabs');
-    var copyBtn = S.byId('stack-guard-copy-btn');
-
-    function updatePanel() {
-      var cur = STACK_SNIPPETS[state.stackIdx];
-      S.byId('stack-guard-title').textContent = cur.tool;
-      S.byId('stack-guard-code').textContent = cur.code;
-      S.byId('stack-guard-catches').textContent = 'What it catches: ' + cur.catches;
-      S.byId('stack-guard-blindspot').textContent = cur.blindSpot;
-      S.resetCopyButton(copyBtn, 'Copy');
-    }
-
-    function drawTabs() {
-      S.renderSegTabs(
-        tabsEl,
-        STACK_SNIPPETS,
-        function (_, idx) { return idx === state.stackIdx; },
-        function (item) { return item.tabLabel; },
-        function (_, idx) {
-          state.stackIdx = idx;
-          drawTabs();
-          updatePanel();
-        },
-        { panelId: 'stack-guard-panel', idPrefix: 'stack-tab' }
-      );
-    }
-
-    drawTabs();
-    updatePanel();
-
-    if (copyBtn) {
-      copyBtn.addEventListener('click', function () {
-        var cur = STACK_SNIPPETS[state.stackIdx];
-        S.copyText(cur.code, copyBtn, 'Copy', 'Copied!');
-      });
-    }
-  }
+  var kit = window.FlowDeepDiveKit;
 
   function renderRuleEngine() {
     var container = S.byId('rule-tiers-columns');
     S.clearNode(container);
 
     var left = S.el('div');
-    left.appendChild(S.el('h3', '', 'Layer 1 Universal SSOT: Only 4 AGENTS.md files (33 lines / 5,546 B)'));
+    left.appendChild(S.el('h3', '', 'Layer 1 Universal SSOT: Only 4 AGENTS.md files (38 lines / 5,546 B)'));
     var ulLeft = S.el('ul');
     ALWAYS_ON_RULES.forEach(function (r) {
       var li = S.el('li');
@@ -549,7 +479,7 @@ Save guard BLOCKED: map freshness failed. Fix before saving.`,
       ulLeft.appendChild(li);
     });
     left.appendChild(ulLeft);
-    left.appendChild(S.el('p', 'small muted', '5 of 9 /flow-* skills (/flow-discuss-design, /flow-plan, /flow-debug, /flow-qa, /flow-security-audit) plus all 3 imported plugins (deep-research, gemini-frontend-design, floorplan) ship ZERO always-on rules.'));
+    left.appendChild(S.el('p', 'small muted', '5 of 9 /flow-* skills (/flow-discuss-design, /flow-plan, /flow-debug, /flow-qa, /flow-security-audit) ship ZERO always-on rules.'));
 
     var right = S.el('div');
     right.appendChild(S.el('h3', '', 'Layer 2 On-Demand Overlays: 7 model_decision rules (<= 180-char triggers)'));
@@ -567,221 +497,76 @@ Save guard BLOCKED: map freshness failed. Fix before saving.`,
     container.appendChild(right);
   }
 
-  function renderEnforcementMatrix() {
-    var filterContainer = S.byId('matrix-filter-tabs');
-    var statusEl = S.byId('matrix-status');
-    var tbody = S.byId('enforcement-matrix-tbody');
-
-    function drawRows() {
-      var filtered = ENFORCEMENT_MATRIX.filter(function (row) {
-        return state.matrixTier === 'All' || row.tier === state.matrixTier;
-      });
-      statusEl.textContent = 'Showing ' + filtered.length + ' of ' + ENFORCEMENT_MATRIX.length + ' mechanisms';
-
-      S.clearNode(tbody);
-      if (filtered.length === 0) {
-        var emptyTr = S.el('tr');
-        var emptyTd = S.el('td', 'muted', 'No mechanisms match the selected filter.');
-        emptyTd.colSpan = 5;
-        emptyTr.appendChild(emptyTd);
-        tbody.appendChild(emptyTr);
-        return;
-      }
-
-      filtered.forEach(function (row) {
-        var tr = S.el('tr');
-        var tdMech = S.el('td');
-        tdMech.appendChild(S.el('strong', '', row.mechanism));
-        tdMech.appendChild(S.el('div', 'small muted', row.owner));
-        tr.appendChild(tdMech);
-
-        var tdTier = S.el('td');
-        tdTier.appendChild(S.el('span', badgeClassForTier(row.tier), row.tier));
-        tr.appendChild(tdTier);
-
-        tr.appendChild(S.el('td', '', row.stage));
-        tr.appendChild(S.el('td', '', row.howEnforced));
-        tr.appendChild(S.el('td', 'muted', row.failureBoundary));
-        tbody.appendChild(tr);
-      });
-    }
-
-    function drawFilterTabs() {
-      S.renderSegTabs(
-        filterContainer,
-        FILTER_OPTIONS,
-        function (opt) { return opt.id === state.matrixTier; },
-        function (opt) { return opt.label; },
-        function (opt) {
-          state.matrixTier = opt.id;
-          drawFilterTabs();
-          drawRows();
-        },
-        { panelId: 'enforcement-matrix-tbody', idPrefix: 'matrix-tab' }
-      );
-    }
-
-    drawFilterTabs();
-    drawRows();
-  }
-
-  function renderTraces() {
-    var tabsEl = S.byId('trace-tabs');
-
-    function updateTracePanel() {
-      var cur = ADVERSARIAL_TRACES[state.traceIdx];
-      S.byId('trace-context').textContent = cur.context;
-      S.byId('trace-attempt-title').textContent = cur.attemptTitle;
-      S.byId('trace-attempt-code').textContent = cur.attemptCode;
-      S.byId('trace-attempt-foot').textContent = cur.attemptFoot;
-      S.byId('trace-block-title').textContent = cur.blockTitle;
-      S.byId('trace-block-output').textContent = cur.blockOutput;
-      S.byId('trace-block-foot').textContent = cur.blockFoot;
-    }
-
-    function drawTraceTabs() {
-      S.renderSegTabs(
-        tabsEl,
-        ADVERSARIAL_TRACES,
-        function (_, idx) { return idx === state.traceIdx; },
-        function (t) { return t.label; },
-        function (_, idx) {
-          state.traceIdx = idx;
-          drawTraceTabs();
-          updateTracePanel();
-        },
-        { panelId: 'trace-panel', idPrefix: 'trace-tab' }
-      );
-    }
-
-    drawTraceTabs();
-    updateTracePanel();
-  }
-
-  function renderEvidenceAndBreakEven() {
-    var evBody = S.byId('evidence-tbody');
-    S.clearNode(evBody);
-    EXTERNAL_EVIDENCE.forEach(function (item) {
-      var tr = S.el('tr');
-
-      var tdAxis = S.el('td');
-      tdAxis.appendChild(S.el('strong', '', item.topic));
-      var badgeCls = item.stance === 'Supporting' ? 'badge badge-supporting' : 'badge badge-nuance';
-      var stanceWrap = S.el('div', 'badge-stack');
-      stanceWrap.appendChild(S.el('span', badgeCls, item.stance));
-      tdAxis.appendChild(stanceWrap);
-      tr.appendChild(tdAxis);
-
-      var tdSrc = S.el('td');
-      tdSrc.appendChild(S.extLink(item.primaryUrl, item.primaryLabel));
-      if (item.secondaryUrl && item.secondaryLabel) {
-        tdSrc.appendChild(S.el('div', 'small badge-stack')).appendChild(S.extLink(item.secondaryUrl, item.secondaryLabel));
-      }
-      tr.appendChild(tdSrc);
-
-      tr.appendChild(S.el('td', '', item.finding));
-      tr.appendChild(S.el('td', '', item.response));
-      evBody.appendChild(tr);
-    });
-
-    var beBody = S.byId('breakeven-tbody');
-    S.clearNode(beBody);
-    BREAK_EVEN_ROWS.forEach(function (r) {
-      var tr = S.el('tr');
-      var td1 = S.el('td');
-      td1.appendChild(S.el('strong', '', r.profile));
-      tr.appendChild(td1);
-      tr.appendChild(S.el('td', '', r.pureVibe));
-      tr.appendChild(S.el('td', '', r.scoped));
-      tr.appendChild(S.el('td', '', r.fullHarness));
-      tr.appendChild(S.el('td', '', r.choice));
-      beBody.appendChild(tr);
-    });
-  }
-
   function renderSeriesRoadmap() {
     var tbody = S.byId('roadmap-tbody');
+    if (!tbody) return;
     S.clearNode(tbody);
     var manifestParts = (window.FLOW_DEEP_DIVE_MANIFEST && window.FLOW_DEEP_DIVE_MANIFEST.parts) || [];
 
-    SERIES_ROADMAP.forEach(function (row) {
+    manifestParts.forEach(function (part) {
       var tr = S.el('tr');
       var tdOrder = S.el('td');
-      tdOrder.appendChild(S.el('strong', '', row.order));
+      tdOrder.appendChild(S.el('strong', '', 'Part ' + part.partNumber));
       tr.appendChild(tdOrder);
 
-      tr.appendChild(S.el('td', '', row.title));
+      tr.appendChild(S.el('td', '', part.title || ''));
 
       var tdCmd = S.el('td');
-      tdCmd.appendChild(S.el('code', '', row.command));
+      tdCmd.appendChild(S.el('code', '', part.command || ''));
       tr.appendChild(tdCmd);
 
-      tr.appendChild(S.el('td', '', row.summary));
-
-      var liveMatch = null;
-      for (var i = 0; i < manifestParts.length; i++) {
-        if (manifestParts[i].slug === row.slug && manifestParts[i].status === 'live') {
-          liveMatch = manifestParts[i];
-          break;
-        }
-      }
+      tr.appendChild(S.el('td', '', part.summary || ''));
 
       var tdStatus = S.el('td');
-      if (row.slug === 'front-doors') {
-        tdStatus.appendChild(S.el('span', 'badge badge-live', row.status));
-      } else if (liveMatch && S.isSafeHref(liveMatch.pageHref)) {
-        tdStatus.appendChild(S.extLink(liveMatch.pageHref, 'Live Deep Dive', 'badge badge-live'));
-      } else if (row.href) {
-        tdStatus.appendChild(S.extLink(row.href, row.status, 'badge badge-live'));
+      if (part.slug === 'front-doors') {
+        tdStatus.appendChild(S.el('span', 'badge badge-live', 'Live on This Page'));
+      } else if (part.status === 'live' && S.isSafeHref(part.pageHref)) {
+        tdStatus.appendChild(S.extLink(part.pageHref, 'Live Deep Dive', 'badge badge-live'));
       } else {
-        var cls = row.status === 'Live on This Page' ? 'badge badge-live' : 'badge badge-upcoming';
-        tdStatus.appendChild(S.el('span', cls, row.status));
+        tdStatus.appendChild(S.el('span', 'badge badge-upcoming', 'Upcoming Installment'));
       }
       tr.appendChild(tdStatus);
       tbody.appendChild(tr);
     });
   }
 
-  function initReaderModal() {
-    var modal = S.createMarkdownModal({
-      modalId: 'deep-dive-modal',
-      titleId: 'deep-dive-modal-title',
-      downloadId: 'deep-dive-download-link',
-      bodyId: 'deep-dive-modal-body',
-      closeId: 'deep-dive-modal-close'
-    });
-    if (!modal) return;
-
-    function openPaper(triggerEl) {
-      modal.open({
-        title: 'Technical Deep Dive (Part 1): Shared Front Doors, Global Rules & Enforcement',
-        docUrl: './deep-dive-front-doors-rules-enforcement.md',
-        downloadName: 'deep-dive-front-doors-rules-enforcement.md',
-        inlineContent: window.FLOW_DEEP_DIVE_MD || null,
-        triggerEl: triggerEl
-      });
-    }
-
-    var topBtn = S.byId('open-deep-dive-md-btn');
-    if (topBtn) topBtn.addEventListener('click', function () { openPaper(topBtn); });
-
-    var bottomBtn = S.byId('open-deep-dive-md-btn-bottom');
-    if (bottomBtn) bottomBtn.addEventListener('click', function () { openPaper(bottomBtn); });
-  }
-
   S.bindChrome();
-  if (window.FlowDeepDiveKit) {
-    window.FlowDeepDiveKit.renderSeriesBar(S.byId('series-bar-slot'), 'front-doors', 'series-jump-top');
-    window.FlowDeepDiveKit.renderSeriesBar(S.byId('series-bar-bottom-slot'), 'front-doors', 'series-jump-bottom');
-    if (typeof window.FlowDeepDiveKit.renderPlainEnglishWhy === 'function') {
-      window.FlowDeepDiveKit.renderPlainEnglishWhy(S.byId('architecture-summary'), 'front-doors');
+  if (kit) {
+    kit.renderSeriesBar(S.byId('series-bar-slot'), 'front-doors', 'series-jump-top');
+    kit.renderSeriesBar(S.byId('series-bar-bottom-slot'), 'front-doors', 'series-jump-bottom');
+    if (typeof kit.renderPlainEnglishWhy === 'function') {
+      kit.renderPlainEnglishWhy(S.byId('architecture-summary'), 'front-doors');
     }
+    kit.renderStackSwitcher(STACK_SNIPPETS, {
+      tabsId: 'stack-guard-tabs',
+      copyBtnId: 'stack-guard-copy-btn',
+      panelId: 'stack-guard-panel',
+      idPrefix: 'stack-tab',
+      titleId: 'stack-guard-title',
+      codeId: 'stack-guard-code',
+      whatId: 'stack-guard-catches',
+      whatPrefix: 'What it catches: ',
+      blindId: 'stack-guard-blindspot',
+      blindPrefix: ''
+    });
+    renderRuleEngine();
+    kit.renderEnforcementMatrix(ENFORCEMENT_MATRIX, {
+      idPrefix: 'matrix-tab',
+      statusNoun: 'mechanisms',
+      ownerInSubDiv: true,
+      boundaryMuted: true
+    });
+    kit.renderTraces(ADVERSARIAL_TRACES);
+    kit.renderEvidenceAndBreakEven(EXTERNAL_EVIDENCE, BREAK_EVEN_ROWS, {
+      badgeStack: true,
+      strongProfile: true
+    });
+    renderSeriesRoadmap();
+    kit.initReaderModal({
+      title: 'Technical Deep Dive (Part 1): Shared Front Doors, Global Rules & Enforcement',
+      docUrl: './deep-dive-front-doors-rules-enforcement.md',
+      downloadName: 'deep-dive-front-doors-rules-enforcement.md',
+      mdGlobalName: 'FLOW_DEEP_DIVE_MD'
+    });
   }
-  renderStackSwitcher();
-  renderRuleEngine();
-  renderEnforcementMatrix();
-  renderTraces();
-  renderEvidenceAndBreakEven();
-  renderSeriesRoadmap();
-  initReaderModal();
 })();

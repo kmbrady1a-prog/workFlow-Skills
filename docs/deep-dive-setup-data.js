@@ -12,7 +12,7 @@ window.FLOW_DEEP_DIVE_DATA = {
     "cards": [
       {
         "title": "Staging-Atomic Sync & 9-Check Parity",
-        "body": "scripts/sync-plugins.ps1 swaps plugins via .staging.$PID / .bak.$PID rollback while scripts/validate-suite.ps1 checks 6-key manifests, rule caps, byte budgets (<= 8,542 B AGENTS.md), case-exact map paths, and SHA-256 parity."
+        "body": "scripts/sync-plugins.ps1 swaps plugins via .staging.$PID / .bak.$PID rollback while scripts/validate-suite.ps1 checks 6-key manifests, rule caps, byte budgets (<= 6,000 B AGENTS.md), case-exact map paths, and SHA-256 parity."
       },
       {
         "title": "Day-0 Slice #0 & Marked Save Guard",
@@ -38,7 +38,7 @@ window.FLOW_DEEP_DIVE_DATA = {
       {
         "tabLabel": "validate-suite.ps1",
         "tool": "scripts/validate-suite.ps1 -CheckGlobalParity (9 Read-Only Checks)",
-        "code": "# Run all 9 deterministic checks + SHA-256 repo-vs-global mirror verification\npowershell -ExecutionPolicy Bypass -File .\\scripts\\validate-suite.ps1 -CheckGlobalParity\n\n# Enforced budgets & caps:\n# - plugins/*/plugin.json: 6-key allowlist + folder match + logo exists\n# - flow-plan/rules absent; flow-plan SKILL.md <= 200 lines\n# - flow-spec-check AGENTS.md <= 10 lines; other 3 AGENTS.md <= 40 lines (<= 8,542 B total)\n# - 7 model_decision descriptions <= 180 chars; 9 SKILL.md <= 280 chars\n# - GEMINI.md <= 120 lines; PROJECT_MAP.md <= 200 lines + Test-CaseExactRepoPath",
+        "code": "# Run all 9 deterministic checks + SHA-256 repo-vs-global mirror verification\npowershell -ExecutionPolicy Bypass -File .\\scripts\\validate-suite.ps1 -CheckGlobalParity\n\n# Enforced budgets & caps:\n# - plugins/*/plugin.json: 6-key allowlist + folder match + logo exists\n# - flow-plan/rules absent; flow-plan SKILL.md <= 200 lines\n# - flow-spec-check AGENTS.md <= 10 lines; other 3 AGENTS.md <= 40 lines (<= 6,000 B total)\n# - 7 model_decision descriptions <= 180 chars; 9 SKILL.md <= 280 chars\n# - GEMINI.md <= 120 lines; PROJECT_MAP.md <= 200 lines + Test-CaseExactRepoPath",
         "catches": "PowerShell AST errors, unsupported plugin.json keys, YAML frontmatter leaked into AGENTS.md, broken rule refs, Windows/Linux path casing mismatches, unmapped specs/scripts, and SHA-256 mirror drift.",
         "blindSpot": "Validates structural invariants and byte/line caps statically; runtime LLM adherence to prose instructions inside SKILL.md requires workflow gates and tests."
       },
@@ -111,7 +111,7 @@ window.FLOW_DEEP_DIVE_DATA = {
           },
           {
             "lead": "Tier 1: Core Always-On",
-            "detail": "All 9 /flow-* plugins enabled together as a set (0 MCP servers, 5 zero-rule plugins, <= 8,542 B combined AGENTS.md)."
+            "detail": "All 9 /flow-* plugins enabled together as a set (0 MCP servers, 5 zero-rule plugins, <= 6,000 B combined AGENTS.md)."
           },
           {
             "lead": "Tier 2: Stack-Specific",
@@ -131,7 +131,7 @@ window.FLOW_DEEP_DIVE_DATA = {
         "owner": "scripts/sync-plugins.ps1 & scripts/validate-suite.ps1",
         "tier": "Hard Mechanical",
         "stage": "Install / Sync",
-        "howEnforced": "PID-scoped .staging.$PID / .bak.$PID swap with catch rollback, 6-key plugin.json allowlist, byte caps (8,542 / 134,066), and Get-FileHash SHA-256 mirror check.",
+        "howEnforced": "PID-scoped .staging.$PID / .bak.$PID swap with catch rollback, 6-key plugin.json allowlist, byte caps (6,000 / 122,500), and Get-FileHash SHA-256 mirror check.",
         "failureBoundary": "Live tweaks edited directly in ~/.gemini/config/plugins/ stay uncaptured in Git unless -Direction PullFromGlobal or -CheckGlobalParity runs."
       },
       {
@@ -234,7 +234,7 @@ window.FLOW_DEEP_DIVE_DATA = {
       "primaryLabel": "Context caching \u2014 Gemini API Docs",
       "authorDate": "Google AI for Developers (2025\u20132026)",
       "finding": "Gemini implicit and explicit context caching reuse precomputed KV states only when shared tokens (system instructions, tool schemas, and prior turns) match at the exact beginning of the prompt prefix, cutting cached input token costs by up to 90\u201395% while any early-prefix mutation forces a full re-prefill.",
-      "response": "/flow-* locks prefix stability by shipping 5 zero-rule plugins, capping all 4 always-on AGENTS.md files under 8,542 bytes total, avoiding mid-chat model switches, and restricting plugin or MCP toggles strictly to between-chat boundaries."
+      "response": "/flow-* locks prefix stability by shipping 5 zero-rule plugins, capping all 4 always-on AGENTS.md files under 6,000 bytes total, avoiding mid-chat model switches, and restricting plugin or MCP toggles strictly to between-chat boundaries."
     },
     {
       "topic": "MCP Tool-Schema Bloat & Selection Degradation (Domain 5)",
@@ -286,7 +286,7 @@ window.FLOW_DEEP_DIVE_DATA = {
     {
       "profile": "Throwaway 1-File Script, Scratch Demo, or < 2-Hour Spike",
       "pureVibe": "Zero bootstrap ceremony; fastest time-to-first-output when code will be discarded after one session and carries no production secrets or multi-module boundaries.",
-      "scoped": "Keep the 9 /flow-* global rules enabled passively (<= 8.5 KB cached prefix) for basic clarify-first and test rigor, or use /flow-research-resolve \"Try it safely first\" without scaffolding Slice #0.",
+      "scoped": "Keep the 9 /flow-* global rules enabled passively (<= 6 KB cached prefix) for basic clarify-first and test rigor, or use /flow-research-resolve \"Try it safely first\" without scaffolding Slice #0.",
       "fullHarness": "Full Day-0 Slice #0 (GEMINI.md, PROJECT_MAP.md, AST boundary linters, save-guard.sh hook wiring, SCR-001 anchor screen) costs more setup turns than the script's entire lifespan.",
       "choice": "Pure Vibe / Passive Rules Only \u2014 skip Day-0 Slice #0 and optional QA/emulator toolchains until the prototype graduates into a persistent repo."
     },

@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
 
 const REPO_ROOT = process.cwd();
@@ -285,7 +286,7 @@ function buildInstallmentBundle(root, entry, sources = defaultSourcesForSlug(ent
   writeFile(
     root,
     `docs/deep-dive-${slug}.html`,
-    `<!DOCTYPE html><html><body><div id="series-bar-slot"></div>
+    `<!DOCTYPE html><html><body class="has-subnav"><header class="site-header site-header--subpage"><nav class="page-subnav"></nav></header><div id="series-bar-slot"></div><div class="hero-problem-card"></div><div id="series-bar-bottom-slot"></div>
 <script src="./showcase-shared.js"></script>
 <script src="./deep-dive-series-manifest.js"></script>
 <script src="./deep-dive-kit.js"></script>
@@ -370,9 +371,10 @@ function seedFullTempWorkspace(tmpDir) {
   );
   writeFile(tmpDir, 'docs/deep-dive-kit.js', 'window.FlowDeepDiveKit = {};\n');
   writeFile(tmpDir, 'docs/deep-dive.js', 'window.addEventListener("load", function () {});\n');
-  writeFile(tmpDir, 'docs/deep-dive.html', '<!DOCTYPE html><html><body>Hub</body></html>\n');
-  writeFile(tmpDir, 'docs/install.html', '<!DOCTYPE html><html><body><a href="./deep-dive-setup.html">Setup</a></body></html>\n');
-  writeFile(tmpDir, 'docs/security.html', '<!DOCTYPE html><html><body><a href="./deep-dive-security-audit.html">Sec</a></body></html>\n');
+  writeFile(tmpDir, 'docs/deep-dive.html', '<!DOCTYPE html><html><body class="has-subnav"><header class="site-header site-header--subpage"><nav class="page-subnav"></nav></header><div class="impact-strip"></div><div id="guided-paths-grid"></div></body></html>\n');
+  writeFile(tmpDir, 'docs/index.html', '<!DOCTYPE html><html><body><span class="nav-divider"></span><a class="hero-credits-pill" href="#credits">Credits</a><div class="impact-strip"></div></body></html>\n');
+  writeFile(tmpDir, 'docs/install.html', '<!DOCTYPE html><html><body class="has-subnav"><header class="site-header site-header--subpage"><nav class="page-subnav"></nav></header><section id="before-you-install"></section><a href="./deep-dive-setup.html">Setup</a></body></html>\n');
+  writeFile(tmpDir, 'docs/security.html', '<!DOCTYPE html><html><body class="has-subnav"><header class="site-header site-header--subpage"><nav class="page-subnav"></nav></header><a href="./deep-dive-security-audit.html">Sec</a></body></html>\n');
 
   // Seed immutable Part 1 docs directly from repo + minimal front-doors controller fixture
   const part1Md = fs.readFileSync(path.join(REPO_ROOT, 'docs/deep-dive-front-doors-rules-enforcement.md'), 'utf8');
@@ -382,7 +384,7 @@ function seedFullTempWorkspace(tmpDir) {
     'docs/deep-dive-md.js',
     `// Generated from docs/deep-dive-front-doors-rules-enforcement.md\nwindow.FLOW_DEEP_DIVE_MD = ${JSON.stringify(part1Md.replace(/\r\n/g, '\n'))};\n`
   );
-  writeFile(tmpDir, 'docs/deep-dive-front-doors.html', '<!DOCTYPE html><html><body><div id="series-bar-slot"></div></body></html>\n');
+  writeFile(tmpDir, 'docs/deep-dive-front-doors.html', '<!DOCTYPE html><html><body class="has-subnav"><header class="site-header site-header--subpage"><nav class="page-subnav"></nav></header><div id="series-bar-slot"></div><div class="hero-problem-card"></div><div id="series-bar-bottom-slot"></div></body></html>\n');
   writeFile(
     tmpDir,
     'docs/deep-dive-front-doors.js',
@@ -408,7 +410,7 @@ function seedFullTempWorkspace(tmpDir) {
       '  "Part 1", "Part 2", "Part 3", "Part 4", "Part 5", "Part 6", "Part 7", "Part 8", "Part 9", "Part 10",',
       '  "/flow-discuss-design", "/flow-spec-check", "/flow-project-map", "/flow-plan",',
       '  "/flow-research-resolve", "/flow-debug", "/flow-refactor-audit", "/flow-security-audit", "/flow-qa",',
-      '  "Live on This Page", "Live Dedicated Page", "Upcoming Installment", "./security.html",',
+      '  "Live on This Page", "Live Deep Dive", "Upcoming Installment", "FLOW_DEEP_DIVE_MANIFEST",',
       '  "Hard Mechanical", "Human / Zero-History Gate", "Probabilistic Prompt",',
       '  "TS / ESLint", "Python / Ruff", "Kotlin / Detekt", "Dart / Generic Test", "save-guard.sh", "check-map.mjs"',
       '];',
@@ -748,4 +750,163 @@ test('rejects missing, >320-char, or HTML-tag plainEnglishWhy in manifest.parts'
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+// Name the Break: catches forbidden sinks in showcase scripts, residue in Part 1 JS, and dropped DDS-REQ-11..15 HTML markers
+test('rejects forbidden sinks in showcase JS, residue in Part 1 JS, and missing DDS-REQ-11..15 HTML markers', () => {
+  const tmpDir = makeTempDir('dd-gates-');
+  try {
+    seedFullTempWorkspace(tmpDir);
+
+    // (a) Forbidden sink in docs/showcase-shared.js
+    writeFile(tmpDir, 'docs/showcase-shared.js', 'function bad(el) { el.innerHTML = "x"; }\n');
+    const resSink = runChecker(['--root', tmpDir, '--all', '--full']);
+    assert.notEqual(resSink.code, 0, 'innerHTML in showcase-shared.js must fail');
+    assert.match(resSink.stderr + resSink.stdout, /showcase-shared\.js|innerHTML/i);
+    fs.unlinkSync(path.join(tmpDir, 'docs/showcase-shared.js'));
+
+    // (b) Personal-plugin residue in docs/deep-dive-front-doors.js
+    const origPart1Js = fs.readFileSync(path.join(tmpDir, 'docs/deep-dive-front-doors.js'), 'utf8');
+    writeFile(tmpDir, 'docs/deep-dive-front-doors.js', `${origPart1Js}\n// imported plugins residue\n`);
+    const resResidue = runChecker(['--root', tmpDir, '--all', '--full']);
+    assert.notEqual(resResidue.code, 0, 'imported plugins residue in Part 1 JS must fail');
+    assert.match(resResidue.stderr + resResidue.stdout, /residue|imported plugins/i);
+    writeFile(tmpDir, 'docs/deep-dive-front-doors.js', origPart1Js);
+
+    // (c) Missing DDS-REQ-11/13/15 marker on index.html
+    const origIndex = fs.readFileSync(path.join(tmpDir, 'docs/index.html'), 'utf8');
+    writeFile(tmpDir, 'docs/index.html', '<!DOCTYPE html><html><body>No markers</body></html>\n');
+    const resMarker = runChecker(['--root', tmpDir, '--all', '--full']);
+    assert.notEqual(resMarker.code, 0, 'Missing DDS-REQ markers on index.html must fail');
+    assert.match(resMarker.stderr + resMarker.stdout, /hero-credits-pill|impact-strip/i);
+    writeFile(tmpDir, 'docs/index.html', origIndex);
+
+    // (d) Clean workspace passes
+    const ok = runChecker(['--root', tmpDir, '--all', '--full']);
+    assert.equal(ok.code, 0, ok.stderr + ok.stdout);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+// Name the Break: catches regressions in FlowDeepDiveKit ?track= state machine, <select> propagation, and renderPlainEnglishWhy idempotency
+test('runtime: FlowDeepDiveKit getActiveTrack, renderSeriesBar, and renderPlainEnglishWhy handle edge cases safely', () => {
+  function createStubElement(tag) {
+    const attrs = Object.create(null);
+    const listeners = Object.create(null);
+    const node = {
+      tagName: tag.toUpperCase(),
+      className: '',
+      textContent: '',
+      href: '',
+      value: '',
+      id: '',
+      selected: false,
+      children: [],
+      parentNode: null,
+      setAttribute(k, v) { attrs[k] = String(v); },
+      getAttribute(k) { return Object.prototype.hasOwnProperty.call(attrs, k) ? attrs[k] : null; },
+      appendChild(child) {
+        child.parentNode = node;
+        node.children.push(child);
+        return child;
+      },
+      insertBefore(child, ref) {
+        child.parentNode = node;
+        const idx = node.children.indexOf(ref);
+        if (idx === -1) node.children.push(child);
+        else node.children.splice(idx, 0, child);
+        return child;
+      },
+      removeChild(child) {
+        const idx = node.children.indexOf(child);
+        if (idx !== -1) node.children.splice(idx, 1);
+        child.parentNode = null;
+        return child;
+      },
+      addEventListener(type, fn) {
+        (listeners[type] = listeners[type] || []).push(fn);
+      },
+      querySelector(sel) {
+        const targetCls = sel.startsWith('.') ? sel.slice(1) : null;
+        for (const ch of node.children) {
+          if (targetCls && ch.className.split(/\s+/).includes(targetCls)) return ch;
+          const found = ch.querySelector(sel);
+          if (found) return found;
+        }
+        return null;
+      },
+      findAll(predicate, acc = []) {
+        if (predicate(node)) acc.push(node);
+        for (const ch of node.children) ch.findAll(predicate, acc);
+        return acc;
+      }
+    };
+    Object.defineProperty(node, 'firstChild', { get() { return node.children[0] || null; } });
+    return node;
+  }
+
+  function loadKitWithSearch(search) {
+    const mockDoc = {
+      createElement: (tag) => createStubElement(tag),
+      createTextNode: (text) => ({ tagName: '#text', textContent: String(text), children: [], findAll: () => [] }),
+      getElementById: () => null,
+      addEventListener: () => {}
+    };
+    const mockWin = {
+      location: { search, href: '' },
+      history: { replaceState: () => {} },
+      addEventListener: () => {}
+    };
+    const ctx = { window: mockWin, document: mockDoc, URLSearchParams, encodeURIComponent };
+    vm.createContext(ctx);
+    for (const rel of ['docs/showcase-shared.js', 'docs/deep-dive-series-manifest.js', 'docs/deep-dive-kit.js']) {
+      vm.runInContext(fs.readFileSync(path.resolve(REPO_ROOT, rel), 'utf8'), ctx, { filename: rel });
+    }
+    return { kit: mockWin.FlowDeepDiveKit, manifest: mockWin.FLOW_DEEP_DIVE_MANIFEST, doc: mockDoc };
+  }
+
+  // (a) Unknown ?track= falls back to null
+  const unk = loadKitWithSearch('?track=does-not-exist');
+  assert.equal(unk.kit.getActiveTrack(unk.manifest, 'setup'), null);
+
+  // (b) Valid ?track= on an off-track slug falls back to null
+  const track = unk.manifest.tracks[0];
+  const offSlug = unk.manifest.parts.find((p) => !track.slugs.includes(p.slug)).slug;
+  const offCtx = loadKitWithSearch(`?track=${track.id}`);
+  assert.equal(offCtx.kit.getActiveTrack(offCtx.manifest, offSlug), null);
+
+  // (c) Step 1 of N renders distinct top/bottom aria-label, Exit Path without ?track=, and <select> preserving/dropping ?track=
+  const firstSlug = track.slugs[0];
+  const slotTop = createStubElement('div');
+  offCtx.kit.renderSeriesBar(slotTop, firstSlug, 'series-jump-top');
+  const navTop = slotTop.children[0];
+  assert.equal(navTop.getAttribute('aria-label'), 'Technical Deep Dive series navigation (top)');
+  const exitLink = navTop.findAll((n) => n.className === 'series-exit-link')[0];
+  assert.ok(exitLink, 'Expected Exit Path link');
+  assert.equal(exitLink.href.includes('?track='), false, 'Exit Path must drop ?track=');
+  assert.match(navTop.findAll((n) => n.className === 'series-path-badge')[0].textContent, new RegExp(`Step 1 of ${track.slugs.length}`));
+
+  const options = navTop.findAll((n) => n.tagName === 'OPTION');
+  const inTrackPart = offCtx.manifest.parts.find((p) => p.slug === track.slugs[1]);
+  const offTrackPart = offCtx.manifest.parts.find((p) => p.slug === offSlug);
+  const inOpt = options.find((o) => o.value.includes(inTrackPart.pageHref));
+  const outOpt = options.find((o) => o.value.includes(offTrackPart.pageHref));
+  assert.ok(inOpt && inOpt.value.endsWith(`?track=${track.id}`), 'In-track <option> must keep ?track=');
+  assert.ok(outOpt && !outOpt.value.includes('?track='), 'Off-track <option> must drop ?track=');
+
+  const slotBottom = createStubElement('div');
+  offCtx.kit.renderSeriesBar(slotBottom, track.slugs[track.slugs.length - 1], 'series-jump-bottom');
+  assert.equal(slotBottom.children[0].getAttribute('aria-label'), 'Technical Deep Dive series navigation (bottom)');
+
+  // (d) renderPlainEnglishWhy inserts before .grid-3 and is idempotent on repeat calls
+  const target = createStubElement('div');
+  const grid = createStubElement('div');
+  grid.className = 'grid-3';
+  target.appendChild(grid);
+  offCtx.kit.renderPlainEnglishWhy(target, firstSlug);
+  offCtx.kit.renderPlainEnglishWhy(target, firstSlug);
+  const boxes = target.findAll((n) => n.className === 'why-this-matters');
+  assert.equal(boxes.length, 1, 'renderPlainEnglishWhy must be idempotent');
+  assert.equal(target.children[0], boxes[0], 'why-this-matters must precede .grid-3');
 });
