@@ -122,6 +122,19 @@ try {
         $dstAsset = Join-Path $stageDir $relAsset
         Copy-TextUtf8NoBom -SourceFile $srcAsset -DestFile $dstAsset
     }
+    $binaryAssets = @('assets\flow-suite-cycle.png')
+    foreach ($relAsset in $binaryAssets) {
+        $srcAsset = Join-Path $marketplaceDir $relAsset
+        if (-not (Test-Path $srcAsset -PathType Leaf)) {
+            throw "Required marketplace binary asset missing: $srcAsset"
+        }
+        $dstAsset = Join-Path $stageDir $relAsset
+        $dstParent = Split-Path -Parent $dstAsset
+        if ($dstParent -and -not (Test-Path $dstParent)) {
+            New-Item -ItemType Directory -Path $dstParent -Force | Out-Null
+        }
+        Copy-Item -Path $srcAsset -Destination $dstAsset -Force
+    }
 
     # 2. Assemble the 9 flow-* skills and 7 topic rules (explicit allowlist; zero upstream plugins)
     $stageRulesDir = Join-Path $stageDir 'rules'

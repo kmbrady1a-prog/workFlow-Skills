@@ -1,6 +1,55 @@
+<div align="center">
+  <h2>🌐 View the Interactive Showcase Website</h2>
+  <p>Explore the visual guide, workflow diagrams, security audit deep-dive, and installation instructions.</p>
+  <h3><a href="https://jigcrafted.github.io/workflow-skills/">👉 Open the Live WorkFlow-Skills Website</a></h3>
+  <p>
+    <a href="https://jigcrafted.github.io/workflow-skills/deep-dive.html">Technical Deep Dive Series (Parts 0–10)</a>
+    &nbsp;&bull;&nbsp;
+    <a href="https://jigcrafted.github.io/workflow-skills/security.html">Security Audit</a>
+    &nbsp;&bull;&nbsp;
+    <a href="https://jigcrafted.github.io/workflow-skills/install.html">Install &amp; Cross-Agent Setup</a>
+  </p>
+  <p>
+    <img src="assets/flow-suite-cycle.png" alt="Flow Suite Cycle: Design (/flow-discuss-design) -> Spec Check (/flow-spec-check) -> Plan &amp; Build (/flow-plan) -> Test &amp; Ship (/flow-qa) -> Refactor (/flow-refactor-audit) -> Security (/flow-security-audit) looping around Project Map (/flow-project-map), with Debug (/flow-debug) and Research (/flow-research-resolve) as anytime helpers." width="440">
+  </p>
+  <sub>Scroll down for the traditional repository README ↓</sub>
+</div>
+
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+
+---
+
 # WorkFlow Skills
 
 A unified Antigravity plugin bundling all 9 `/flow-*` development workflow skills, 4 always-on engineering guardrail rule sets, and 7 on-demand topic rules for structured, verified software delivery.
+
+> [!IMPORTANT]
+> **For AI Agents Installing This Repo**: Copying `SKILL.md` files alone creates a **broken partial install** that drops the 4 always-on `rules/AGENTS.md` guardrails (*Front Doors*, *Plan Gate*, *Floor Guard*, *Project Map*) and 7 conditional topic rules. For Google Antigravity, run `agy plugin install https://github.com/jigcrafted/workflow-skills`. For non-Antigravity harnesses (Claude Code, Codex CLI, Cursor, Windsurf, OpenCode, Cline), follow the cross-agent install guide at [`https://jigcrafted.github.io/workflow-skills/install.html`](https://jigcrafted.github.io/workflow-skills/install.html) and explicitly choose between **(a)** isolated dedicated rule files, **(b)** a fenced block inside `<!-- >>> workflow-skills always-on rules >>> -->` / `<!-- <<< workflow-skills always-on rules <<< -->`, or **(c)** **Skills-Only** mode (never edit existing team rule files without explicit user approval).
 
 ## Safe for Existing Teams & Architecture
 
@@ -68,7 +117,7 @@ agy plugin uninstall workflow-skills
 
 ## Privacy, Security & Portability
 
-- **Pure local content**: Markdown, JSON, and SVG only.
+- **Pure local content**: Markdown, JSON, SVG, and PNG only.
 - **Zero telemetry**: No analytics, tracking, or usage reporting.
 - **Zero network calls**: No remote fetches or external API calls.
 - **Zero bundled scripts or binaries**: Cross-platform across macOS, Linux, and Windows.

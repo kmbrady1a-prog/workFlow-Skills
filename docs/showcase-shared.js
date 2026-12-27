@@ -1,6 +1,14 @@
 (function () {
   'use strict';
 
+  if (typeof window !== 'undefined' && window.location && window.location.hostname === 'kmbrady1a-prog.github.io') {
+    var legacyPath = window.location.pathname || '/';
+    var targetPath = legacyPath.replace(/^\/workFlow-Skills(?=\/|$)/i, '/workflow-skills');
+    if (targetPath === '/workflow-skills') targetPath = '/workflow-skills/';
+    window.location.replace('https://jigcrafted.github.io' + targetPath + window.location.search + window.location.hash);
+    return;
+  }
+
   var copyTimers = new WeakMap();
   var copyGens = new WeakMap();
 

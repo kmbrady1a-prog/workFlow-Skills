@@ -102,7 +102,7 @@ function Invoke-MarketplaceBundleValidation {
     $bundleRootPrefix = $bundleRoot.TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar
 
     # 1. Required root files
-    $requiredRoot = @('plugin.json', 'README.md', 'LICENSE', 'assets/logo.svg', 'rules/AGENTS.md')
+    $requiredRoot = @('plugin.json', 'README.md', 'LICENSE', 'assets/logo.svg', 'assets/flow-suite-cycle.png', 'rules/AGENTS.md')
     foreach ($rel in $requiredRoot) {
         if (-not (Test-Path (Join-Path $bundleRoot $rel) -PathType Leaf)) {
             Add-Failure "Missing required bundle file: $rel"
@@ -369,11 +369,15 @@ function Invoke-MarketplaceBundleValidation {
         Pass-Check "Zero legacy cross-plugin paths and $checkedLinks relative Markdown link(s) resolved inside bundle"
     }
 
-    # 6. Privacy & cross-platform portability scan across **/*
+    # 6. Privacy & cross-platform portability scan across **/* (text files; skip binary image extensions)
+    $binaryExtensions = @('.png', '.jpg', '.jpeg', '.webp', '.ico')
     $allowedEmailDomains = @('users.noreply.github.com', 'github.com', 'example.com', 'example.org', 'example.test')
     $privacyFails = 0
     $portabilityFails = 0
+    $scannedTextCount = 0
     foreach ($f in $allFiles) {
+        if ($binaryExtensions -contains $f.Extension.ToLowerInvariant()) { continue }
+        $scannedTextCount++
         $relF = $f.FullName.Substring($bundleRootPrefix.Length).Replace('\', '/')
         $rawF = [System.IO.File]::ReadAllText($f.FullName, [System.Text.Encoding]::UTF8)
 
@@ -403,10 +407,10 @@ function Invoke-MarketplaceBundleValidation {
         }
     }
     if ($privacyFails -eq 0) {
-        Pass-Check "Privacy scan passed across $($allFiles.Count) bundle file(s) (0 handle/email leaks)"
+        Pass-Check "Privacy scan passed across $scannedTextCount text bundle file(s) (0 handle/email leaks)"
     }
     if ($portabilityFails -eq 0) {
-        Pass-Check "Portability scan passed across $($allFiles.Count) bundle file(s) (0 script/Windows path leaks)"
+        Pass-Check "Portability scan passed across $scannedTextCount text bundle file(s) (0 script/Windows path leaks)"
     }
 
     # 7. SVG validation (valid XML, square viewBox >= 128, no opaque full-canvas background rect)

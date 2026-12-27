@@ -91,9 +91,15 @@ test('MKT-REQ-02/03/04/NFR-02..05: valid assembled bundle matches manifest, layo
     const res = runPs(EXPORT_SCRIPT, ['-OutputPath', outDir, '-SkipAgyValidate']);
     assert.equal(res.status, 0, `export failed:\nSTDOUT:\n${res.stdout}\nSTDERR:\n${res.stderr}`);
 
-    for (const rel of ['plugin.json', 'README.md', 'LICENSE', 'assets/logo.svg', 'rules/AGENTS.md']) {
+    for (const rel of ['plugin.json', 'README.md', 'LICENSE', 'assets/logo.svg', 'assets/flow-suite-cycle.png', 'rules/AGENTS.md']) {
       assert.equal(fs.existsSync(path.join(outDir, rel)), true, `missing root file: ${rel}`);
     }
+    const pngMagic = fs.readFileSync(path.join(outDir, 'assets/flow-suite-cycle.png')).subarray(0, 8);
+    assert.deepEqual(
+      pngMagic,
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      'assets/flow-suite-cycle.png must have valid PNG magic bytes',
+    );
 
     assert.equal(hasUtf8Bom(path.join(outDir, 'plugin.json')), false, 'plugin.json must not have UTF-8 BOM');
     assert.equal(hasUtf8Bom(path.join(outDir, 'rules/AGENTS.md')), false, 'rules/AGENTS.md must not have UTF-8 BOM');
@@ -147,6 +153,7 @@ test('MKT-REQ-02/03/04/NFR-02..05: valid assembled bundle matches manifest, layo
 
     const winDriveRe = /(?<![A-Za-z0-9])[A-Za-z]:\\/;
     for (const filePath of listFilesRecursive(outDir)) {
+      if (filePath.toLowerCase().endsWith('.png')) continue;
       const content = fs.readFileSync(filePath, 'utf8');
       const rel = path.relative(outDir, filePath).replaceAll('\\', '/');
       assert.equal(/kmbrady1a-prog/i.test(content), false, `personal handle leaked in ${rel}`);
