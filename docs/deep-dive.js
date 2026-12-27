@@ -21,8 +21,57 @@
   if (!S) return;
 
   var parts = manifest.parts || [];
+  var tracks = Array.isArray(manifest.tracks) ? manifest.tracks : [];
   var stages = manifest.stages || ['All'];
   var state = { stage: 'All' };
+
+  function findPart(slug) {
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i].slug === slug) return parts[i];
+    }
+    return null;
+  }
+
+  function renderGuidedPaths() {
+    var grid = S.byId('guided-paths-grid');
+    if (!grid) return;
+    S.clearNode(grid);
+
+    tracks.forEach(function (track) {
+      var card = S.el('article', 'guided-card');
+      var top = S.el('div');
+      top.appendChild(S.el('h3', '', track.title));
+      top.appendChild(S.el('p', '', track.question));
+
+      var pills = S.el('div', 'guided-step-pills');
+      var firstHref = null;
+      (track.slugs || []).forEach(function (slug, idx) {
+        var part = findPart(slug);
+        if (!part || !S.isSafeHref(part.pageHref)) return;
+        if (idx > 0) {
+          pills.appendChild(S.el('span', 'guided-step-arrow', '\u2192'));
+        }
+        var href = part.pageHref + '?track=' + encodeURIComponent(track.id);
+        if (!firstHref) firstHref = href;
+        var pill = S.el('a', 'guided-step-pill', 'Part ' + part.partNumber);
+        pill.href = href;
+        pill.setAttribute('title', part.title);
+        pills.appendChild(pill);
+      });
+      top.appendChild(pills);
+      card.appendChild(top);
+
+      if (firstHref) {
+        var actions = S.el('div', 'hub-card-actions');
+        var startBtn = S.el('a', 'btn-primary', 'Start Path \u2192');
+        startBtn.href = firstHref;
+        actions.appendChild(startBtn);
+        card.appendChild(actions);
+      }
+
+      grid.appendChild(card);
+    });
+  }
 
   function renderStageTabs() {
     var tabsEl = S.byId('hub-stage-tabs');
@@ -106,6 +155,7 @@
   }
 
   S.bindChrome();
+  renderGuidedPaths();
   renderStageTabs();
   renderCards();
 })();

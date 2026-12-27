@@ -28,6 +28,41 @@ window.FLOW_DEEP_DIVE_MANIFEST = {
     "#external-evidence",
     "#break-even"
   ],
+  "tracks": [
+    {
+      "id": "understand-how",
+      "title": "Understand How & Why It Works",
+      "question": "How do shared structure, maps, planning, and debugging prevent vibe-coding decay?",
+      "slugs": [
+        "front-doors",
+        "project-map",
+        "plan",
+        "debug"
+      ]
+    },
+    {
+      "id": "setup-and-audits",
+      "title": "Inspect Setup, Enforcement & Audits",
+      "question": "How are plugins installed, rules enforced, and codebases audited for debt and security?",
+      "slugs": [
+        "setup",
+        "front-doors",
+        "refactor-audit",
+        "security-audit"
+      ]
+    },
+    {
+      "id": "specs-and-shipping",
+      "title": "Specs, Verification & Shipping Safely",
+      "question": "How do specs, independent reviews, safe research, and QA guard every release?",
+      "slugs": [
+        "discuss-design",
+        "spec-check",
+        "research-resolve",
+        "qa"
+      ]
+    }
+  ],
   "parts": [
     {
       "partNumber": 0,
@@ -43,6 +78,7 @@ window.FLOW_DEEP_DIVE_MANIFEST = {
       "bundleGlobal": "FLOW_DEEP_DIVE_SETUP_MD",
       "dossierPath": "docs/research/deep-dive-setup-dossier.md",
       "summary": "Covers plugin set sync, validate-suite.ps1, Day-0 save-guard.sh & AST boundary linters, per-skill toolchains, cross-agent porting, and prompt-cache prefix hygiene.",
+      "plainEnglishWhy": "Shows how to install, sync, and verify the suite so your tools work reliably from day one without touching app code or bloating every chat prompt with unused rules.",
       "prevSlug": null,
       "nextSlug": "front-doors",
       "credits": [
@@ -72,6 +108,7 @@ window.FLOW_DEEP_DIVE_MANIFEST = {
       "bundleGlobal": "FLOW_DEEP_DIVE_MD",
       "dossierPath": null,
       "summary": "Separates deterministic AST/map/Git-ref enforcement from human gates and ~2,000-token prefix hygiene across all skills.",
+      "plainEnglishWhy": "Explains why shared helper modules, lean always-on rules, and automatic checks keep AI-built apps clean across sessions instead of slowly tangling into copy-pasted code.",
       "prevSlug": "setup",
       "nextSlug": "discuss-design",
       "credits": [
@@ -101,6 +138,7 @@ window.FLOW_DEEP_DIVE_MANIFEST = {
       "bundleGlobal": "FLOW_DEEP_DIVE_DISCUSS_DESIGN_MD",
       "dossierPath": "docs/research/deep-dive-discuss-design-dossier.md",
       "summary": "Turns rough ideas into immutable-ID Now/Next/Later specs, Hard Boundaries, and Key Entities constraints pre-code to stop scope creep.",
+      "plainEnglishWhy": "Helps turn rough app ideas into clear specs, boundaries, and small slices before coding starts—cutting rework, guesswork, and surprise scope creep.",
       "prevSlug": "front-doors",
       "nextSlug": "spec-check",
       "credits": [
@@ -135,6 +173,7 @@ window.FLOW_DEEP_DIVE_MANIFEST = {
       "bundleGlobal": "FLOW_DEEP_DIVE_SPEC_CHECK_MD",
       "dossierPath": "docs/research/deep-dive-spec-check-dossier.md",
       "summary": "Runs 3 zero-history Goldfish critics pre-code (Mode 1), Cheat Scan + map drift checks (Mode 2), and Mode 3 Doubt Diff with Floor Guard.",
+      "plainEnglishWhy": "Uses fresh-context reviewers and hard quality checks to catch missing requirements, silent shortcuts, and spec drift before bugs make it into your app.",
       "prevSlug": "discuss-design",
       "nextSlug": "project-map",
       "credits": [
@@ -169,6 +208,7 @@ window.FLOW_DEEP_DIVE_MANIFEST = {
       "bundleGlobal": "FLOW_DEEP_DIVE_PROJECT_MAP_MD",
       "dossierPath": "docs/research/deep-dive-project-map-dossier.md",
       "summary": "Maintains the <= 200-line case-exact PROJECT_MAP.md + GEMINI.md kit, mechanical boundary recipes, FLOW_STATUS.md ledger, and BACKLOG.md.",
+      "plainEnglishWhy": "Gives every new AI chat a compact, accurate map of your project so it jumps straight to the right files instead of wandering around and burning tokens.",
       "prevSlug": "spec-check",
       "nextSlug": "plan",
       "credits": [
@@ -198,6 +238,7 @@ window.FLOW_DEEP_DIVE_MANIFEST = {
       "bundleGlobal": "FLOW_DEEP_DIVE_PLAN_MD",
       "dossierPath": "docs/research/deep-dive-plan-dossier.md",
       "summary": "Zero-rule build engine orchestrating 1-hop map pre-flight, Approve Gate, off-index BeforeSnapshot + tests-red baseline, and 1-click close-out.",
+      "plainEnglishWhy": "Breaks features into small, reversible steps with tests first and an approval pause before editing—so you can build fast and undo cleanly if a turn goes sideways.",
       "prevSlug": "project-map",
       "nextSlug": "research-resolve",
       "credits": [
@@ -232,6 +273,7 @@ window.FLOW_DEEP_DIVE_MANIFEST = {
       "bundleGlobal": "FLOW_DEEP_DIVE_RESEARCH_RESOLVE_MD",
       "dossierPath": "docs/research/deep-dive-research-resolve-dossier.md",
       "summary": "Owns the global Plan Approval Gate, read-only file:line architecture traces, 2-3 options, and Try It Safely First off-index experiments.",
+      "plainEnglishWhy": "Separates careful investigation from code edits so tricky bugs and design trade-offs get real evidence and safe experiments before anything in your repo changes.",
       "prevSlug": "plan",
       "nextSlug": "debug",
       "credits": [
@@ -261,6 +303,7 @@ window.FLOW_DEEP_DIVE_MANIFEST = {
       "bundleGlobal": "FLOW_DEEP_DIVE_DEBUG_MD",
       "dossierPath": "docs/research/deep-dive-debug-dossier.md",
       "summary": "Enforces Anchor-First <= 4-read triage, Front-Door bypass check (Section 1, Path A, step 3), 2-attempt circuit breaker, and hotfix/* isolation.",
+      "plainEnglishWhy": "Keeps bug fixes fast and focused with a two-attempt stop limit, preventing the AI from guessing in circles and accidentally breaking working features.",
       "prevSlug": "research-resolve",
       "nextSlug": "refactor-audit",
       "credits": [
@@ -290,6 +333,7 @@ window.FLOW_DEEP_DIVE_MANIFEST = {
       "bundleGlobal": "FLOW_DEEP_DIVE_REFACTOR_AUDIT_MD",
       "dossierPath": "docs/research/deep-dive-refactor-audit-dossier.md",
       "summary": "Dispatches Specialist A-D scanners across Front Doors, explicit state unions, async safety, and Scoped Ratchet with pre-* restore tags.",
+      "plainEnglishWhy": "Runs a structured codebase health check to catch duplicated plumbing, fragile state, and growing debt before they slow down new features or cause regressions.",
       "prevSlug": "debug",
       "nextSlug": "security-audit",
       "credits": [
@@ -319,6 +363,7 @@ window.FLOW_DEEP_DIVE_MANIFEST = {
       "bundleGlobal": "FLOW_DEEP_DIVE_SECURITY_AUDIT_MD",
       "dossierPath": "docs/research/deep-dive-security-audit-dossier.md",
       "summary": "Audits OWASP Top 10:2025 app boundaries and user-system endpoints via zero-history attacker lenses, conditional overlays, firestore-rules-author delegation, and exploit tests.",
+      "plainEnglishWhy": "Tests your own app locally like an attacker—checking permissions, data leaks, and risky endpoints with real negative tests before real users ever see it.",
       "prevSlug": "refactor-audit",
       "nextSlug": "qa",
       "credits": [
@@ -348,6 +393,7 @@ window.FLOW_DEEP_DIVE_MANIFEST = {
       "bundleGlobal": "FLOW_DEEP_DIVE_QA_MD",
       "dossierPath": "docs/research/deep-dive-qa-dossier.md",
       "summary": "Runs 3-tier Test Oracle walkthroughs, Playwright/axe E2E checks, production hard-blocks, and clean-tree ready-* -> live-* release gates.",
+      "plainEnglishWhy": "Automates end-to-end walkthroughs, visual checks, and release gates so broken buttons, layout bugs, and risky deploys get caught before you ship.",
       "prevSlug": "security-audit",
       "nextSlug": null,
       "credits": [
@@ -363,6 +409,5 @@ window.FLOW_DEEP_DIVE_MANIFEST = {
         }
       ]
     }
-  ],
-  "importedPlugins": []
+  ]
 };

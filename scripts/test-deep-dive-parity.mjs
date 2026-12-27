@@ -85,6 +85,41 @@ function buildManifestObject(statusForNew = 'live') {
     ]],
   ];
 
+  const plainEnglishWhyMap = {
+    'setup': 'Shows how to install, sync, and verify the suite so your tools work reliably without bloating every chat prompt.',
+    'front-doors': 'Explains why shared helper modules, lean global rules, and automatic checks keep AI-built apps clean across sessions.',
+    'discuss-design': 'Helps turn rough app ideas into clear specs and boundaries before coding, cutting rework and surprise scope creep.',
+    'spec-check': 'Uses fresh-context reviewers and hard quality checks to catch spec gaps, drift, and shortcuts before bugs ship.',
+    'project-map': 'Gives every new chat a compact map of your project so the AI finds the right files fast without burning tokens.',
+    'plan': 'Breaks features into small, reversible steps with tests first so you can build quickly and undo cleanly if needed.',
+    'research-resolve': 'Separates careful investigation from editing so tricky bugs and design choices get real proof before code changes.',
+    'debug': 'Guides fast, focused bug fixes with a two-attempt stop limit so the AI stops guessing and protects working code.',
+    'refactor-audit': 'Runs a structured health check to spot duplicated plumbing, fragile state, and growing debt before they stall shipping.',
+    'security-audit': 'Red-teams your own app locally with attacker checklists and exploit tests to close real leaks before launch.',
+    'qa': 'Automates functional checks, visual sweeps, and release gates so you catch broken flows before real users do.',
+  };
+
+  const tracks = [
+    {
+      id: 'understand-how',
+      title: 'Understand How & Why It Works',
+      question: 'How do shared structure, maps, planning, and debugging prevent vibe-coding decay?',
+      slugs: ['front-doors', 'project-map', 'plan', 'debug'],
+    },
+    {
+      id: 'setup-and-audits',
+      title: 'Inspect Setup, Enforcement & Audits',
+      question: 'How are plugins installed, rules enforced, and codebases audited for debt and security?',
+      slugs: ['setup', 'front-doors', 'refactor-audit', 'security-audit'],
+    },
+    {
+      id: 'specs-and-shipping',
+      title: 'Specs, Verification & Shipping Safely',
+      question: 'How do specs, independent reviews, safe research, and QA guard every release?',
+      slugs: ['discuss-design', 'spec-check', 'research-resolve', 'qa'],
+    },
+  ];
+
   return {
     seriesTitle: 'WorkFlow-Skills Technical Deep Dive Series',
     hubHref: './deep-dive.html',
@@ -99,6 +134,7 @@ function buildManifestObject(statusForNew = 'live') {
       '#evidence',
       '#series-roadmap',
     ],
+    tracks,
     parts: specs.map(([partNumber, slug, command, stage, prevSlug, nextSlug, bundleGlobal, credits]) => ({
       partNumber,
       slug,
@@ -113,11 +149,11 @@ function buildManifestObject(statusForNew = 'live') {
       bundleGlobal,
       dossierPath: slug === 'front-doors' ? null : `docs/research/deep-dive-${slug}-dossier.md`,
       summary: `Technical deep dive for ${command}.`,
+      plainEnglishWhy: plainEnglishWhyMap[slug],
       prevSlug,
       nextSlug,
       credits,
     })),
-    importedPlugins: [],
   };
 }
 
@@ -514,7 +550,7 @@ test('--all --full validates all 11 manifest slugs and fails non-zero when any s
   }
 });
 
-test('real workspace manifest defines Parts 0..10, 3 https:// imported plugins, legacy Part 1 hashes, zero innerHTML/eval in shared scripts, and every live entry passes --slug <slug> --full', () => {
+test('real workspace manifest defines Parts 0..10, 3 guided tracks, plainEnglishWhy bridges, zero personal-plugin residue, legacy Part 1 hashes, zero innerHTML/eval in shared scripts, and every live entry passes --slug <slug> --full', () => {
   const manifestPath = path.join(REPO_ROOT, 'docs/deep-dive-series-manifest.js');
   assert.equal(fs.existsSync(manifestPath), true, 'docs/deep-dive-series-manifest.js must exist');
   const rawManifest = fs.readFileSync(manifestPath, 'utf8')
@@ -529,13 +565,35 @@ test('real workspace manifest defines Parts 0..10, 3 https:// imported plugins, 
 
   const allowedStages = new Set(['Bootstrap', 'Foundation', 'Design', 'Build', 'Harden', 'Ship']);
   const allowedStatuses = new Set(['live', 'upcoming']);
+  const validSlugs = new Set(manifest.parts.map((p) => p.slug));
   for (const part of manifest.parts) {
     assert.ok(allowedStages.has(part.stage), `Invalid stage for ${part.slug}: ${part.stage}`);
     assert.ok(allowedStatuses.has(part.status), `Invalid status for ${part.slug}: ${part.status}`);
     assert.ok(typeof part.summary === 'string' && part.summary.length > 0 && part.summary.length <= 220, `Summary length invalid for ${part.slug}`);
+    assert.ok(
+      typeof part.plainEnglishWhy === 'string' && part.plainEnglishWhy.length > 0 && part.plainEnglishWhy.length <= 320,
+      `plainEnglishWhy missing or > 320 chars for ${part.slug}`
+    );
+    assert.equal(/<[^>]*>/.test(part.plainEnglishWhy), false, `plainEnglishWhy must not contain HTML tags for ${part.slug}`);
   }
 
-  assert.equal(Array.isArray(manifest.importedPlugins) ? manifest.importedPlugins.length : 0, 0);
+  // Personal imported plugins must be fully removed
+  assert.equal('importedPlugins' in manifest, false, 'importedPlugins key must be removed from manifest');
+  assert.ok(Array.isArray(manifest.tracks) && manifest.tracks.length === 3, 'Expected exactly 3 guided tracks in manifest.tracks');
+  assert.deepEqual(
+    manifest.tracks.map((t) => t.id),
+    ['understand-how', 'setup-and-audits', 'specs-and-shipping'],
+    'Expected canonical guided track IDs'
+  );
+  for (const track of manifest.tracks) {
+    assert.ok(typeof track.title === 'string' && track.title.length > 0);
+    assert.ok(typeof track.question === 'string' && track.question.length > 0 && track.question.length <= 180);
+    assert.ok(Array.isArray(track.slugs) && track.slugs.length >= 3 && track.slugs.length <= 5);
+    assert.equal(new Set(track.slugs).size, track.slugs.length, `Duplicate slug in track ${track.id}`);
+    for (const s of track.slugs) {
+      assert.ok(validSlugs.has(s), `Unknown slug "${s}" in track ${track.id}`);
+    }
+  }
 
   for (const hash of ['#stack-guards', '#front-doors-mechanics', '#enforcement-matrix', '#bypass-traces', '#evidence', '#series-roadmap']) {
     assert.ok(manifest.legacyPart1Hashes.includes(hash), `Missing legacy Part 1 hash: ${hash}`);
@@ -568,6 +626,125 @@ test('rejects forbidden sink placed after an https:// string literal on the same
     fs.writeFileSync(qaDataPath, `${orig}\nconst u = "https://x"; eval("1");\n`, 'utf8');
     const res = runChecker(['--root', tmpDir, '--slug', 'qa', '--full']);
     assert.notEqual(res.code, 0, 'eval() after https:// URL on same line must not evade stripJsComments');
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+// Name the Break: catches malformed Guided Paths manifest.tracks entries breaking ?track=<id> navigation
+test('rejects manifest.tracks with unknown slug, duplicate slug, or question > 180 chars', () => {
+  const tmpDir = makeTempDir('dd-tracks-');
+  try {
+    const baseManifest = seedFullTempWorkspace(tmpDir);
+    const writeManifest = (m) => writeFile(
+      tmpDir,
+      'docs/deep-dive-series-manifest.js',
+      `// Manifest\nwindow.FLOW_DEEP_DIVE_MANIFEST = ${JSON.stringify(m, null, 2)};\n`
+    );
+
+    // (a) Unknown slug
+    const badSlug = structuredClone(baseManifest);
+    badSlug.tracks[0].slugs[1] = 'nonexistent-slug';
+    writeManifest(badSlug);
+    const resA = runChecker(['--root', tmpDir, '--all', '--full']);
+    assert.notEqual(resA.code, 0, 'Unknown track slug must fail parity check');
+    assert.match(resA.stderr + resA.stdout, /track/i);
+
+    // (b) Duplicate slug inside track
+    const dupSlug = structuredClone(baseManifest);
+    dupSlug.tracks[0].slugs = ['front-doors', 'front-doors', 'plan'];
+    writeManifest(dupSlug);
+    const resB = runChecker(['--root', tmpDir, '--all', '--full']);
+    assert.notEqual(resB.code, 0, 'Duplicate track slug must fail parity check');
+    assert.match(resB.stderr + resB.stdout, /duplicate|track/i);
+
+    // (c) Question > 180 chars
+    const longQ = structuredClone(baseManifest);
+    longQ.tracks[0].question = 'Q'.repeat(181);
+    writeManifest(longQ);
+    const resC = runChecker(['--root', tmpDir, '--all', '--full']);
+    assert.notEqual(resC.code, 0, 'Track question > 180 chars must fail parity check');
+    assert.match(resC.stderr + resC.stdout, /question|180|track/i);
+
+    // (d) Valid tracks restored exits 0
+    writeManifest(baseManifest);
+    const ok = runChecker(['--root', tmpDir, '--all', '--full']);
+    assert.equal(ok.code, 0, ok.stderr + ok.stdout);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+// Name the Break: catches lingering personal imported-plugin residue in manifest, CSS, or deep-dive HTML
+test('rejects importedPlugins or personal plugin residue in manifest, styles.css, and deep-dive HTML', () => {
+  const tmpDir = makeTempDir('dd-imported-residue-');
+  try {
+    const baseManifest = seedFullTempWorkspace(tmpDir);
+    const writeManifest = (m) => writeFile(
+      tmpDir,
+      'docs/deep-dive-series-manifest.js',
+      `// Manifest\nwindow.FLOW_DEEP_DIVE_MANIFEST = ${JSON.stringify(m, null, 2)};\n`
+    );
+
+    // (a) importedPlugins key in manifest
+    const withImported = structuredClone(baseManifest);
+    withImported.importedPlugins = [];
+    writeManifest(withImported);
+    assert.notEqual(runChecker(['--root', tmpDir, '--all', '--full']).code, 0, 'importedPlugins key must fail');
+
+    // (b) .imported-strip residue in styles.css
+    writeManifest(baseManifest);
+    writeFile(tmpDir, 'docs/styles.css', '.imported-strip { display: grid; }\n');
+    assert.notEqual(runChecker(['--root', tmpDir, '--all', '--full']).code, 0, '.imported-strip in styles.css must fail');
+
+    // (c) Personal plugin name in deep-dive HTML
+    writeFile(tmpDir, 'docs/styles.css', ':root { --bg: #fff; }\n');
+    writeFile(tmpDir, 'docs/deep-dive.html', '<!DOCTYPE html><html><body>floorplan</body></html>\n');
+    assert.notEqual(runChecker(['--root', tmpDir, '--all', '--full']).code, 0, 'floorplan residue in deep-dive.html must fail');
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+// Name the Break: catches missing, >320-char, or HTML-injected plainEnglishWhy bridge text on Parts 0..10
+test('rejects missing, >320-char, or HTML-tag plainEnglishWhy in manifest.parts', () => {
+  const tmpDir = makeTempDir('dd-why-');
+  try {
+    const baseManifest = seedFullTempWorkspace(tmpDir);
+    const writeManifest = (m) => writeFile(
+      tmpDir,
+      'docs/deep-dive-series-manifest.js',
+      `// Manifest\nwindow.FLOW_DEEP_DIVE_MANIFEST = ${JSON.stringify(m, null, 2)};\n`
+    );
+
+    // (a) Missing plainEnglishWhy on Part 1
+    const missing = structuredClone(baseManifest);
+    delete missing.parts[1].plainEnglishWhy;
+    writeManifest(missing);
+    const resA = runChecker(['--root', tmpDir, '--all', '--full']);
+    assert.notEqual(resA.code, 0, 'Missing plainEnglishWhy must fail');
+    assert.match(resA.stderr + resA.stdout, /front-doors|plainEnglishWhy/i);
+
+    // (b) > 320 chars on Part 0
+    const tooLong = structuredClone(baseManifest);
+    tooLong.parts[0].plainEnglishWhy = 'W'.repeat(321);
+    writeManifest(tooLong);
+    const resB = runChecker(['--root', tmpDir, '--all', '--full']);
+    assert.notEqual(resB.code, 0, 'plainEnglishWhy > 320 chars must fail');
+    assert.match(resB.stderr + resB.stdout, /setup|plainEnglishWhy|320/i);
+
+    // (c) HTML tag in plainEnglishWhy on Part 3
+    const withHtml = structuredClone(baseManifest);
+    withHtml.parts[3].plainEnglishWhy = 'Keep this <b>plain</b> text only.';
+    writeManifest(withHtml);
+    const resC = runChecker(['--root', tmpDir, '--all', '--full']);
+    assert.notEqual(resC.code, 0, 'HTML tags in plainEnglishWhy must fail');
+    assert.match(resC.stderr + resC.stdout, /spec-check|plainEnglishWhy|html/i);
+
+    // (d) Valid plainEnglishWhy passes
+    writeManifest(baseManifest);
+    const ok = runChecker(['--root', tmpDir, '--all', '--full']);
+    assert.equal(ok.code, 0, ok.stderr + ok.stdout);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

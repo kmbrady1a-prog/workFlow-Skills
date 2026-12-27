@@ -116,6 +116,18 @@ const CORE_COUNT_ASSERTIONS = [
 ];
 
 const FORBIDDEN_SINK_REGEX = /\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval)\b|new\s+Function\s*\(/;
+const PERSONAL_PLUGIN_RESIDUE_REGEX = /\b(?:importedPlugins|deep-research|gemini-frontend-design|floorplan)\b|\.imported-strip\b/i;
+const CANONICAL_TRACK_IDS = ['understand-how', 'setup-and-audits', 'specs-and-shipping'];
+
+function scanPersonalPluginResidue(relPath) {
+  const full = path.resolve(ROOT, relPath);
+  if (!fs.existsSync(full)) return;
+  const raw = fs.readFileSync(full, 'utf8');
+  const m = raw.match(PERSONAL_PLUGIN_RESIDUE_REGEX);
+  if (m) {
+    fail('Personal imported-plugin residue detected', `${relPath} contains "${m[0]}"`);
+  }
+}
 
 const failures = [];
 function fail(breakName, detail) {
@@ -281,6 +293,7 @@ function loadManifest(required = true) {
     return null;
   }
 
+  const validSlugs = new Set();
   if (!Array.isArray(manifest.parts) || manifest.parts.length !== 11) {
     fail('Invalid manifest parts length', `Expected 11 parts (0..10); got ${manifest.parts ? manifest.parts.length : 0}`);
   } else {
@@ -297,12 +310,57 @@ function loadManifest(required = true) {
       if (typeof p.summary !== 'string' || p.summary.length === 0 || p.summary.length > 220) {
         fail('Invalid manifest summary length', `${p.slug} summary must be 1..220 chars`);
       }
+      if (typeof p.plainEnglishWhy !== 'string' || p.plainEnglishWhy.trim().length === 0 || p.plainEnglishWhy.length > 320) {
+        fail('Invalid manifest plainEnglishWhy', `${p.slug} plainEnglishWhy must be 1..320 chars`);
+      } else if (/<[^>]*>/.test(p.plainEnglishWhy)) {
+        fail('HTML tag in manifest plainEnglishWhy', `${p.slug} plainEnglishWhy must be plain text without HTML tags`);
+      }
+      if (typeof p.slug === 'string' && p.slug.length > 0) {
+        validSlugs.add(p.slug);
+      }
     });
   }
 
-  if (manifest.importedPlugins !== undefined && (!Array.isArray(manifest.importedPlugins) || manifest.importedPlugins.length !== 0)) {
-    fail('Invalid manifest importedPlugins', 'Expected empty or omitted importedPlugins after Slice 2 cleanup');
+  if ('importedPlugins' in manifest) {
+    fail('Forbidden manifest importedPlugins key', 'importedPlugins must be removed from docs/deep-dive-series-manifest.js');
   }
+
+  if (!Array.isArray(manifest.tracks) || manifest.tracks.length !== 3) {
+    fail('Invalid manifest tracks', `Expected 3 guided tracks in manifest.tracks; got ${manifest.tracks ? manifest.tracks.length : 0}`);
+  } else {
+    const seenTrackIds = new Set();
+    for (const track of manifest.tracks) {
+      if (!track || typeof track.id !== 'string' || !CANONICAL_TRACK_IDS.includes(track.id)) {
+        fail('Invalid manifest track id', `Track id "${track && track.id}" must be one of ${CANONICAL_TRACK_IDS.join(', ')}`);
+      } else if (seenTrackIds.has(track.id)) {
+        fail('Duplicate manifest track id', `Duplicate track id "${track.id}"`);
+      } else {
+        seenTrackIds.add(track.id);
+      }
+      if (typeof track.title !== 'string' || track.title.trim().length === 0) {
+        fail('Invalid manifest track title', `Track "${track && track.id}" title must be non-empty`);
+      }
+      if (typeof track.question !== 'string' || track.question.trim().length === 0 || track.question.length > 180) {
+        fail('Invalid manifest track question', `Track "${track && track.id}" question must be 1..180 chars`);
+      }
+      if (!Array.isArray(track.slugs) || track.slugs.length < 3 || track.slugs.length > 5) {
+        fail('Invalid manifest track slugs length', `Track "${track && track.id}" must contain 3..5 slugs`);
+      } else {
+        const seenSlugs = new Set();
+        for (const s of track.slugs) {
+          if (seenSlugs.has(s)) {
+            fail('Duplicate slug in manifest track', `Track "${track.id}" repeats slug "${s}"`);
+          }
+          seenSlugs.add(s);
+          if (validSlugs.size === 11 && !validSlugs.has(s)) {
+            fail('Unknown slug in manifest track', `Track "${track.id}" references unknown slug "${s}"`);
+          }
+        }
+      }
+    }
+  }
+
+  scanPersonalPluginResidue(manifestRel);
 
   if (!Array.isArray(manifest.legacyPart1Hashes) || !manifest.legacyPart1Hashes.includes('#stack-guards')) {
     fail('Invalid legacyPart1Hashes in manifest', 'Must include #stack-guards');
@@ -912,6 +970,15 @@ if (dossierOnly) {
 
   for (const sharedFile of ['docs/deep-dive-kit.js', 'docs/deep-dive.js']) {
     scanForbiddenSinks(sharedFile);
+  }
+  scanPersonalPluginResidue('docs/styles.css');
+  const docsDir = path.resolve(ROOT, 'docs');
+  if (fs.existsSync(docsDir)) {
+    for (const fileName of fs.readdirSync(docsDir)) {
+      if (/^deep-dive.*\.html$/i.test(fileName)) {
+        scanPersonalPluginResidue(`docs/${fileName}`);
+      }
+    }
   }
 
   if (runAll) {

@@ -773,6 +773,9 @@ Save guard BLOCKED: map freshness failed. Fix before saving.`,
   if (window.FlowDeepDiveKit) {
     window.FlowDeepDiveKit.renderSeriesBar(S.byId('series-bar-slot'), 'front-doors', 'series-jump-top');
     window.FlowDeepDiveKit.renderSeriesBar(S.byId('series-bar-bottom-slot'), 'front-doors', 'series-jump-bottom');
+    if (typeof window.FlowDeepDiveKit.renderPlainEnglishWhy === 'function') {
+      window.FlowDeepDiveKit.renderPlainEnglishWhy(S.byId('architecture-summary'), 'front-doors');
+    }
   }
   renderStackSwitcher();
   renderRuleEngine();

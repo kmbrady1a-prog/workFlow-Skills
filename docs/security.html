@@ -10,33 +10,47 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
 </head>
-<body>
-  <header class="site-header" id="site-header">
+<body class="has-subnav">
+  <header class="site-header site-header--subpage section-security" id="site-header">
     <div class="container header-inner">
-      <a class="brand" href="./index.html">WorkFlow-Skills</a>
-      <nav class="nav-links" aria-label="Security page navigation">
+      <div class="brand-stack">
+        <a class="brand" href="./index.html">WorkFlow-Skills</a>
+        <a class="brand-section" href="./security.html">Security</a>
+      </div>
+      <nav class="nav-links" aria-label="Site navigation">
         <a href="./index.html">Home</a>
         <a href="./deep-dive.html">Deep Dive</a>
         <a href="./security.html" aria-current="page">Security</a>
         <a href="./install.html">Install</a>
+      </nav>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-drawer">Menu</button>
+    </div>
+    <nav class="page-subnav" aria-label="On this page">
+      <div class="container page-subnav-inner">
         <a href="#why-audit">Why Audit</a>
         <a href="#lenses">Red-Team Lenses</a>
         <a href="#safeguards">Safeguards</a>
         <a href="#prove-it">Prove-It Tests</a>
         <a href="#prompts">Prompts</a>
-      </nav>
-      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-drawer">Menu</button>
-    </div>
+      </div>
+    </nav>
     <div class="mobile-drawer" id="mobile-drawer">
-      <a href="./index.html">Home</a>
-      <a href="./deep-dive.html">Deep Dive</a>
-      <a href="./security.html" aria-current="page">Security</a>
-      <a href="./install.html">Install</a>
-      <a href="#why-audit">Why Audit</a>
-      <a href="#lenses">Red-Team Lenses</a>
-      <a href="#safeguards">Safeguards</a>
-      <a href="#prove-it">Prove-It Tests</a>
-      <a href="#prompts">Prompts</a>
+      <div class="drawer-group">
+        <span class="drawer-label">Site Navigation</span>
+        <a href="./index.html">Home</a>
+        <a href="./deep-dive.html">Deep Dive</a>
+        <a href="./security.html" aria-current="page">Security</a>
+        <a href="./install.html">Install</a>
+      </div>
+      <div class="drawer-divider" aria-hidden="true"></div>
+      <div class="drawer-group">
+        <span class="drawer-label">On This Page</span>
+        <a href="#why-audit">Why Audit</a>
+        <a href="#lenses">Red-Team Lenses</a>
+        <a href="#safeguards">Safeguards</a>
+        <a href="#prove-it">Prove-It Tests</a>
+        <a href="#prompts">Prompts</a>
+      </div>
     </div>
   </header>
 

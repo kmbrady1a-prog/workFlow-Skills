@@ -23,6 +23,59 @@
     return part.slug === 'setup' ? 'Setup' : 'Front Doors';
   }
 
+  function getActiveTrack(manifest, currentSlug) {
+    if (!manifest || !Array.isArray(manifest.tracks)) return null;
+    var rawTrack = '';
+    try {
+      var params = new URLSearchParams(window.location.search || '');
+      rawTrack = params.get('track') || '';
+    } catch (_) {
+      return null;
+    }
+    if (!rawTrack) return null;
+
+    var matched = null;
+    for (var i = 0; i < manifest.tracks.length; i++) {
+      if (manifest.tracks[i].id === rawTrack) {
+        matched = manifest.tracks[i];
+        break;
+      }
+    }
+    if (!matched || !Array.isArray(matched.slugs)) return null;
+    var stepIndex = matched.slugs.indexOf(currentSlug);
+    if (stepIndex === -1) return null;
+    return { track: matched, stepIndex: stepIndex };
+  }
+
+  function appendTrackQuery(href, trackId) {
+    if (!href || !trackId || !S.isSafeHref(href)) return href;
+    return href + '?track=' + encodeURIComponent(trackId);
+  }
+
+  function renderPlainEnglishWhy(targetEl, slug) {
+    if (!targetEl || !window.FLOW_DEEP_DIVE_MANIFEST) return;
+    var parts = window.FLOW_DEEP_DIVE_MANIFEST.parts || [];
+    var current = findPart(parts, slug);
+    if (!current || typeof current.plainEnglishWhy !== 'string' || !current.plainEnglishWhy.trim()) return;
+
+    var existing = targetEl.querySelector('.why-this-matters');
+    if (existing && existing.parentNode) {
+      existing.parentNode.removeChild(existing);
+    }
+
+    var box = S.el('aside', 'why-this-matters');
+    box.setAttribute('aria-label', 'Why This Matters');
+    box.appendChild(S.el('h3', '', 'Why This Matters'));
+    box.appendChild(S.el('p', '', current.plainEnglishWhy));
+
+    var cardsGrid = targetEl.querySelector('.grid-3');
+    if (cardsGrid) {
+      targetEl.insertBefore(box, cardsGrid);
+    } else {
+      targetEl.appendChild(box);
+    }
+  }
+
   function renderSeriesBar(slotEl, currentSlug, selectId) {
     if (!slotEl || !window.FLOW_DEEP_DIVE_MANIFEST) return;
     var manifest = window.FLOW_DEEP_DIVE_MANIFEST;
@@ -30,25 +83,50 @@
     var current = findPart(parts, currentSlug);
     if (!current) return;
 
-    var prev = current.prevSlug ? findPart(parts, current.prevSlug) : null;
-    var next = current.nextSlug ? findPart(parts, current.nextSlug) : null;
+    var activeTrack = getActiveTrack(manifest, currentSlug);
+    var prev = null;
+    var next = null;
+    var trackId = null;
+
+    if (activeTrack) {
+      trackId = activeTrack.track.id;
+      var slugs = activeTrack.track.slugs;
+      prev = activeTrack.stepIndex > 0 ? findPart(parts, slugs[activeTrack.stepIndex - 1]) : null;
+      next = activeTrack.stepIndex < slugs.length - 1 ? findPart(parts, slugs[activeTrack.stepIndex + 1]) : null;
+    } else {
+      prev = current.prevSlug ? findPart(parts, current.prevSlug) : null;
+      next = current.nextSlug ? findPart(parts, current.nextSlug) : null;
+    }
 
     S.clearNode(slotEl);
-    var nav = S.el('nav', 'series-bar');
+    var nav = S.el('nav', activeTrack ? 'series-bar series-path-bar' : 'series-bar');
     nav.setAttribute('aria-label', 'Technical Deep Dive series navigation');
+
+    if (activeTrack) {
+      var pathHeader = S.el('div', 'series-path-info');
+      var stepText = 'Path: ' + activeTrack.track.title + ' \u00B7 Step ' + (activeTrack.stepIndex + 1) + ' of ' + activeTrack.track.slugs.length;
+      pathHeader.appendChild(S.el('span', 'series-path-badge', stepText));
+      if (S.isSafeHref(current.pageHref)) {
+        var exitLink = S.el('a', 'series-exit-link', 'Exit Path');
+        exitLink.href = current.pageHref;
+        pathHeader.appendChild(exitLink);
+      }
+      nav.appendChild(pathHeader);
+    }
+
+    var rowWrap = activeTrack ? S.el('div', 'series-bar-row') : nav;
 
     if (prev && prev.status === 'live' && S.isSafeHref(prev.pageHref)) {
       var prevLink = S.el('a', 'series-nav-btn', '\u2190 Part ' + prev.partNumber + ': ' + shortNavLabel(prev));
-      prevLink.href = prev.pageHref;
-      nav.appendChild(prevLink);
+      prevLink.href = activeTrack ? appendTrackQuery(prev.pageHref, trackId) : prev.pageHref;
+      rowWrap.appendChild(prevLink);
     } else {
-      var prevDisabled = S.el(
-        'span',
-        'series-nav-btn is-disabled',
-        prev ? '\u2190 Part ' + prev.partNumber + ' (Upcoming)' : '\u2190 Start of Series'
-      );
+      var prevLabel = activeTrack
+        ? '\u2190 Start of Path'
+        : (prev ? '\u2190 Part ' + prev.partNumber + ' (Upcoming)' : '\u2190 Start of Series');
+      var prevDisabled = S.el('span', 'series-nav-btn is-disabled', prevLabel);
       prevDisabled.setAttribute('aria-disabled', 'true');
-      nav.appendChild(prevDisabled);
+      rowWrap.appendChild(prevDisabled);
     }
 
     var center = S.el('div', 'series-bar-center');
@@ -65,7 +143,11 @@
     sel.id = selectId;
     parts.forEach(function (part) {
       var opt = document.createElement('option');
-      opt.value = S.isSafeHref(part.pageHref) ? part.pageHref : '#';
+      var inTrack = activeTrack && activeTrack.track.slugs.indexOf(part.slug) !== -1;
+      var targetHref = S.isSafeHref(part.pageHref)
+        ? (inTrack ? appendTrackQuery(part.pageHref, trackId) : part.pageHref)
+        : '#';
+      opt.value = targetHref;
       opt.textContent = 'Part ' + part.partNumber + ': ' + part.command + (part.status === 'live' ? '' : ' (Upcoming)');
       if (part.slug === currentSlug) {
         opt.selected = true;
@@ -91,22 +173,24 @@
     });
     center.appendChild(sel);
     center.appendChild(goBtn);
-    nav.appendChild(center);
+    rowWrap.appendChild(center);
 
     if (next && next.status === 'live' && S.isSafeHref(next.pageHref)) {
       var nextLink = S.el('a', 'series-nav-btn', 'Part ' + next.partNumber + ': ' + shortNavLabel(next) + ' \u2192');
-      nextLink.href = next.pageHref;
-      nav.appendChild(nextLink);
+      nextLink.href = activeTrack ? appendTrackQuery(next.pageHref, trackId) : next.pageHref;
+      rowWrap.appendChild(nextLink);
     } else {
-      var nextDisabled = S.el(
-        'span',
-        'series-nav-btn is-disabled',
-        next ? 'Part ' + next.partNumber + ' (Upcoming) \u2192' : 'End of Series \u2192'
-      );
+      var nextLabel = activeTrack
+        ? 'End of Path \u2192'
+        : (next ? 'Part ' + next.partNumber + ' (Upcoming) \u2192' : 'End of Series \u2192');
+      var nextDisabled = S.el('span', 'series-nav-btn is-disabled', nextLabel);
       nextDisabled.setAttribute('aria-disabled', 'true');
-      nav.appendChild(nextDisabled);
+      rowWrap.appendChild(nextDisabled);
     }
 
+    if (activeTrack) {
+      nav.appendChild(rowWrap);
+    }
     slotEl.appendChild(nav);
   }
 
@@ -159,6 +243,10 @@
         cardsEl.appendChild(art);
       });
     }
+    renderPlainEnglishWhy(
+      S.byId('architecture-summary') || S.byId('summary') || document.querySelector('.hero-problem-card'),
+      data.slug
+    );
 
     // 2. Interactive Mechanics Switcher & Callouts
     var sw = data.switcher || {};
@@ -475,6 +563,7 @@
 
   window.FlowDeepDiveKit = {
     renderSeriesBar: renderSeriesBar,
+    renderPlainEnglishWhy: renderPlainEnglishWhy,
     mountInstallment: mountInstallment
   };
 })();

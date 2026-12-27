@@ -10,33 +10,47 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
 </head>
-<body>
-  <header class="site-header" id="site-header">
+<body class="has-subnav">
+  <header class="site-header site-header--subpage section-deep-dive" id="site-header">
     <div class="container header-inner">
-      <a class="brand" href="./index.html">WorkFlow-Skills</a>
-      <nav class="nav-links" aria-label="Part 3 technical deep dive navigation">
+      <div class="brand-stack">
+        <a class="brand" href="./index.html">WorkFlow-Skills</a>
+        <a class="brand-section" href="./deep-dive.html">Deep Dive &middot; Part 3</a>
+      </div>
+      <nav class="nav-links" aria-label="Site navigation">
         <a href="./index.html">Home</a>
-        <a href="./deep-dive.html">Series Hub</a>
+        <a href="./deep-dive.html" aria-current="page">Deep Dive</a>
         <a href="./security.html">Security</a>
         <a href="./install.html">Install</a>
+      </nav>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-drawer">Menu</button>
+    </div>
+    <nav class="page-subnav" aria-label="On this page">
+      <div class="container page-subnav-inner">
         <a href="#mechanics">Mechanics</a>
         <a href="#enforcement">Enforcement</a>
         <a href="#traces">Traces</a>
         <a href="#evidence">Evidence</a>
         <a href="#credits">Credits</a>
-      </nav>
-      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-drawer">Menu</button>
-    </div>
+      </div>
+    </nav>
     <div class="mobile-drawer" id="mobile-drawer">
-      <a href="./index.html">Home</a>
-      <a href="./deep-dive.html">Series Hub</a>
-      <a href="./security.html">Security</a>
-      <a href="./install.html">Install</a>
-      <a href="#mechanics">Mechanics</a>
-      <a href="#enforcement">Enforcement</a>
-      <a href="#traces">Traces</a>
-      <a href="#evidence">Evidence</a>
-      <a href="#credits">Credits</a>
+      <div class="drawer-group">
+        <span class="drawer-label">Site Navigation</span>
+        <a href="./index.html">Home</a>
+        <a href="./deep-dive.html" aria-current="page">Deep Dive</a>
+        <a href="./security.html">Security</a>
+        <a href="./install.html">Install</a>
+      </div>
+      <div class="drawer-divider" aria-hidden="true"></div>
+      <div class="drawer-group">
+        <span class="drawer-label">On This Page</span>
+        <a href="#mechanics">Mechanics</a>
+        <a href="#enforcement">Enforcement</a>
+        <a href="#traces">Traces</a>
+        <a href="#evidence">Evidence</a>
+        <a href="#credits">Credits</a>
+      </div>
     </div>
   </header>
 

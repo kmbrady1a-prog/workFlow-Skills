@@ -10,27 +10,41 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
 </head>
-<body>
-  <header class="site-header" id="site-header">
+<body class="has-subnav">
+  <header class="site-header site-header--subpage section-deep-dive" id="site-header">
     <div class="container header-inner">
-      <a class="brand" href="./index.html">WorkFlow-Skills</a>
-      <nav class="nav-links" aria-label="Technical deep dive series navigation">
+      <div class="brand-stack">
+        <a class="brand" href="./index.html">WorkFlow-Skills</a>
+        <a class="brand-section" href="./deep-dive.html">Deep Dive</a>
+      </div>
+      <nav class="nav-links" aria-label="Site navigation">
         <a href="./index.html">Home</a>
-        <a href="./deep-dive.html" aria-current="page">Series Hub</a>
+        <a href="./deep-dive.html" aria-current="page">Deep Dive</a>
         <a href="./security.html">Security</a>
         <a href="./install.html">Install</a>
-        <a href="#catalog">All 11 Parts</a>
-        <a href="#reading-paths">Reading Paths</a>
       </nav>
       <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-drawer">Menu</button>
     </div>
+    <nav class="page-subnav" aria-label="On this page">
+      <div class="container page-subnav-inner">
+        <a href="#guided-paths">Guided Paths</a>
+        <a href="#catalog">All 11 Parts</a>
+      </div>
+    </nav>
     <div class="mobile-drawer" id="mobile-drawer">
-      <a href="./index.html">Home</a>
-      <a href="./deep-dive.html" aria-current="page">Series Hub</a>
-      <a href="./security.html">Security</a>
-      <a href="./install.html">Install</a>
-      <a href="#catalog">All 11 Parts</a>
-      <a href="#reading-paths">Reading Paths</a>
+      <div class="drawer-group">
+        <span class="drawer-label">Site Navigation</span>
+        <a href="./index.html">Home</a>
+        <a href="./deep-dive.html" aria-current="page">Deep Dive</a>
+        <a href="./security.html">Security</a>
+        <a href="./install.html">Install</a>
+      </div>
+      <div class="drawer-divider" aria-hidden="true"></div>
+      <div class="drawer-group">
+        <span class="drawer-label">On This Page</span>
+        <a href="#guided-paths">Guided Paths</a>
+        <a href="#catalog">All 11 Parts</a>
+      </div>
     </div>
   </header>
 
@@ -41,9 +55,29 @@
         <h1>Technical Deep Dive Series Hub (Parts 0–10)</h1>
         <p class="hero-lead">Under-the-hood mechanics, exact file-path invariants, adversarial bypass traces, and pro/con empirical research across Setup, Front Doors, and every <code>/flow-*</code> workflow skill.</p>
         <div class="playbook-actions hero-actions">
-          <a class="btn-primary" href="#catalog">Browse All 11 Parts</a>
-          <a class="btn-secondary" href="./deep-dive-front-doors.html">Read Part 1: Front Doors &amp; Rules</a>
+          <a class="btn-primary" href="#guided-paths">Start a Guided Path</a>
+          <a class="btn-secondary" href="#catalog">Browse All 11 Parts</a>
         </div>
+
+        <aside class="impact-strip" aria-label="Impact and rollback summary">
+          <div class="impact-strip-head">
+            <h2>Impact &amp; Rollback</h2>
+            <a class="small" href="./install.html#before-you-install">Full details &rarr;</a>
+          </div>
+          <div class="impact-strip-grid">
+            <p><strong>Zero edits to app code or team rules:</strong> Installing never touches your source files or existing <code>CLAUDE.md</code> / <code>AGENTS.md</code> / <code>.cursor/rules/</code>.</p>
+            <p><strong>Optional Skills-Only mode:</strong> Run <code>/flow-*</code> skills on demand without turning on always-on global rules.</p>
+            <p><strong>One-command clean uninstall:</strong> Remove everything cleanly with <code>scripts/sync-plugins.ps1 -Uninstall</code> or <code>UNINSTALL_PROMPT</code>.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="guided-paths">
+      <div class="container">
+        <h2>Guided Paths</h2>
+        <p class="section-intro">Pick the question you are answering today to follow a focused 4-part sequence with sticky Previous / Next path navigation.</p>
+        <div class="grid-3" id="guided-paths-grid"></div>
       </div>
     </section>
 
@@ -58,28 +92,6 @@
         </div>
 
         <div class="hub-grid" id="hub-cards-grid"></div>
-      </div>
-    </section>
-
-    <section class="section" id="reading-paths">
-      <div class="container">
-        <h2>Recommended Reading Tracks</h2>
-        <p class="section-intro">Start with the track matching what you are evaluating today—every installment stands alone with its own enforcement matrix, traces, and external citations.</p>
-
-        <div class="grid-3">
-          <article class="flat-item">
-            <h3>1. First-Time Harness Evaluator</h3>
-            <p>Start with <strong>Part 0</strong> (Setup, Sync &amp; Prefix Hygiene) &rarr; <strong>Part 1</strong> (Front Doors &amp; 4-Layer Enforcement) &rarr; <strong>Part 4</strong> (<code>/flow-project-map</code>) &rarr; <strong>Part 5</strong> (<code>/flow-plan</code>).</p>
-          </article>
-          <article class="flat-item">
-            <h3>2. Spec &amp; Test Rigor</h3>
-            <p>Read <strong>Part 2</strong> (<code>/flow-discuss-design</code>) &rarr; <strong>Part 3</strong> (<code>/flow-spec-check</code> Goldfish &amp; Floor Guard) &rarr; <strong>Part 7</strong> (<code>/flow-debug</code> bounded triage).</p>
-          </article>
-          <article class="flat-item">
-            <h3>3. Pre-Launch Hardening</h3>
-            <p>Dive into <strong>Part 8</strong> (<code>/flow-refactor-audit</code> 17 lenses) &rarr; <strong>Part 9</strong> (<code>/flow-security-audit</code> Red-Team) &rarr; <strong>Part 10</strong> (<code>/flow-qa</code> release gates).</p>
-          </article>
-        </div>
       </div>
     </section>
   </main>
