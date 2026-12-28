@@ -1,117 +1,15 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WorkFlow-Skills | Technical Deep Dive Series Hub (Parts 0–10)</title>
-  <meta name="description" content="11-part Technical Deep Dive Series covering WorkFlow-Skills Setup &amp; Harness Bootstrap (Part 0), Shared Front Doors &amp; Enforcement (Part 1), and all 9 /flow-* skills (Parts 2–10).">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css">
+  <meta charset="utf-8">
+  <title>Moved to JigCrafted — WorkFlow-Skills</title>
+  <link rel="canonical" href="https://jigcrafted.github.io/workflow-skills/deep-dive.html">
+  <meta http-equiv="refresh" content="0; url=https://jigcrafted.github.io/workflow-skills/deep-dive.html">
+  <script>
+    window.location.replace('https://jigcrafted.github.io/workflow-skills/deep-dive.html' + window.location.search + window.location.hash);
+  </script>
 </head>
-<body class="has-subnav">
-  <a class="skip-link" href="#top">Skip to main content</a>
-  <header class="site-header site-header--subpage section-deep-dive" id="site-header">
-    <div class="container header-inner">
-      <div class="brand-stack">
-        <a class="brand" href="./index.html">WorkFlow-Skills</a>
-        <a class="brand-section" href="./deep-dive.html">Deep Dive</a>
-      </div>
-      <nav class="nav-links" aria-label="Site navigation">
-        <a href="./index.html">Home</a>
-        <a href="./deep-dive.html" aria-current="page">Deep Dive</a>
-        <a href="./security.html">Security</a>
-        <a href="./install.html">Install</a>
-      </nav>
-      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-drawer">Menu</button>
-    </div>
-    <nav class="page-subnav" aria-label="On this page">
-      <div class="container page-subnav-inner">
-        <a href="#guided-paths">Guided Paths</a>
-        <a href="#catalog">All 11 Parts</a>
-      </div>
-    </nav>
-    <nav class="mobile-drawer" id="mobile-drawer" aria-label="Mobile navigation">
-      <div class="drawer-group">
-        <span class="drawer-label">Site Navigation</span>
-        <a href="./index.html">Home</a>
-        <a href="./deep-dive.html" aria-current="page">Deep Dive</a>
-        <a href="./security.html">Security</a>
-        <a href="./install.html">Install</a>
-      </div>
-      <div class="drawer-divider" aria-hidden="true"></div>
-      <div class="drawer-group">
-        <span class="drawer-label">On This Page</span>
-        <a href="#guided-paths">Guided Paths</a>
-        <a href="#catalog">All 11 Parts</a>
-      </div>
-    </nav>
-  </header>
-
-  <main id="top">
-    <section class="hero">
-      <div class="container hero-inner">
-        <span class="hero-eyebrow">11-Part Engineering Architecture Series</span>
-        <h1>Technical Deep Dive Series Hub (Parts 0–10)</h1>
-        <p class="hero-lead">Under-the-hood mechanics, exact file-path invariants, adversarial bypass traces, and pro/con empirical research across Setup, Front Doors, and every <code>/flow-*</code> workflow skill.</p>
-        <div class="playbook-actions hero-actions">
-          <a class="btn-primary" href="#guided-paths">Start a Guided Path</a>
-          <a class="btn-secondary" href="#catalog">Browse All 11 Parts</a>
-        </div>
-
-        <aside class="impact-strip" aria-label="Impact and rollback summary">
-          <div class="impact-strip-head">
-            <h2>Impact &amp; Rollback</h2>
-            <a class="small" href="./install.html#before-you-install">Full details &rarr;</a>
-          </div>
-          <div class="impact-strip-grid">
-            <p><strong>Zero edits to app code or team rules:</strong> Installing never touches your source files or existing <code>CLAUDE.md</code> / <code>AGENTS.md</code> / <code>.cursor/rules/</code>.</p>
-            <p><strong>Optional Skills-Only mode:</strong> Run <code>/flow-*</code> skills on demand without turning on always-on global rules.</p>
-            <p><strong>One-command clean uninstall:</strong> Remove everything cleanly with <code>scripts/sync-plugins.ps1 -Uninstall</code> or <code>UNINSTALL_PROMPT</code>.</p>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <section class="section" id="guided-paths">
-      <div class="container">
-        <h2>Guided Paths</h2>
-        <p class="section-intro">Pick the question you are answering today to follow a focused 4-part sequence with sticky Previous / Next path navigation.</p>
-        <div class="grid-3" id="guided-paths-grid"></div>
-      </div>
-    </section>
-
-    <section class="section section-alt" id="catalog">
-      <div class="container">
-        <h2>Series Catalog (Part 0 &ndash; Part 10)</h2>
-        <p class="section-intro">Filter installments by engineering lifecycle stage. Every part links to both its interactive browser edition and its raw canonical Markdown paper.</p>
-
-        <div class="filter-toolbar">
-          <div class="segmented" id="hub-stage-tabs" role="tablist" aria-label="Filter deep dive series by stage"></div>
-          <p class="filter-status small muted" id="hub-catalog-status" aria-live="polite"></p>
-        </div>
-
-        <div class="hub-grid" id="hub-cards-grid" role="tabpanel"></div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <p class="small muted" style="margin: 0;">WorkFlow-Skills Technical Deep Dive Series Hub</p>
-      <div class="footer-links">
-        <a href="./index.html">Home</a>
-        <a href="./deep-dive-front-doors.html">Part 1: Front Doors</a>
-        <a href="./security.html">Security Audit</a>
-        <a href="./install.html">Install</a>
-        <a href="#top">Back to top</a>
-      </div>
-    </div>
-  </footer>
-
-  <script src="./showcase-shared.js"></script>
-  <script src="./deep-dive-series-manifest.js"></script>
-  <script src="./deep-dive.js"></script>
+<body>
+  <p>WorkFlow-Skills has moved to <a href="https://jigcrafted.github.io/workflow-skills/deep-dive.html">https://jigcrafted.github.io/workflow-skills/deep-dive.html</a>.</p>
 </body>
 </html>
