@@ -21,15 +21,15 @@ Compute live status **in memory** in strict precedence order (`NotApplicable` > 
 
 ## 2. Auto-Detected, Editable `ProjectProfile` & Capability Re-Activation (`RDY-REQ-02`)
 
-Re-check `ProjectProfile` at `/flow-project-map` Mode 3, `/flow-plan` milestone close-out, and `/flow-qa` Mode 4 using existing suite detection:
-1. **`hasUI`**: Reuse `/flow-project-map` UI detection (frontend/mobile frameworks in `package.json`, `pubspec.yaml`, `android/`, `ios/`, `SCR-xxx` routes/screens, or HTML entrypoints like `index.html`). **Pure CLI tools or backend APIs** (`package.json` with CLI/server deps only and no UI/HTML/screen modules) set `hasUI = false` (`QA = NotApplicable`), while **static HTML/CSS sites** set `hasUI = true`.
-2. **`hasRiskSurface`**: Reuse `/flow-security-audit` manifest & risk detection (`firebase.json`, `firestore.rules`, `storage.rules`, auth/login/sessions, DB/Supabase/Prisma/SQL/DataConnect, backend APIs/functions, payments/Stripe, user data, or secrets/deploy config). Static HTML/CSS sites with none of these set `hasRiskSurface = false` (`SEC = NotApplicable`).
+Re-check `ProjectProfile` at `/flow-project-map` Mode 3, `/flow-plan` milestone close-out, and `/flow-qa` Mode 4:
+1. **`hasUI`**: Frontend/mobile frameworks (`package.json`, `pubspec.yaml`, `android/`, `ios/`, `SCR-xxx`, or HTML entrypoints like `index.html`). Pure CLI/backend repos set `hasUI = false` (`QA = NotApplicable`); static HTML/CSS sites set `hasUI = true`.
+2. **`hasRiskSurface`**: `/flow-security-audit` manifest & risk detection (`firebase.json`, `firestore.rules`, `storage.rules`, auth/sessions, DB/SQL/Prisma/Supabase/DataConnect, backend APIs, payments/Stripe, user data, secrets/deploy config). Static sites without these set `hasRiskSurface = false` (`SEC = NotApplicable`).
 3. **`hasSpecs`**: `true` when any `docs/specs/*-requirements.md` exists, else `false`.
 4. **`hasGit`**: `true` when `.git` / Git worktree exists, else `false`.
-5. **User Overrides & Capability Re-Activation Rules**:
-   - **Preserve Unchanged Overrides**: If `## Project Profile` -> `### User Overrides` (e.g., `hasSpecs = false` *"No spec docs intended"*) or a `permanent-na` row exists and its underlying capability did **not** newly appear in the repo, keep the override and rationale intact.
-   - **Capability Added -> Auto-Reopen (`permanent-na` Overridden)**: If risk-zone capability (`firebase.json`, `firestore.rules`, auth, payments, DB), UI capability, or living specs newly appear in the repo while that flag was `false` or gated with `permanent-na`, flip the capability flag to `true`, promote the gate from `NotApplicable` -> `NeverRun` (superseding the old override tied to the prior static/CLI/no-spec state), and note the auto-reactivation in `## History / Notes`. If a major new risk capability (e.g., auth or payments) is added **after** an earlier `live-*` tag, reset `hasFullSecurityPass = false` so **Mode 3** is required again before the next `ready-*` tag.
-   - **Capability Removed**: If a previously auto-detected capability disappears cleanly (with no override holding it `true`), flip its flag to `false` and gate to `NotApplicable`.
+5. **User Overrides & Capability Re-Activation**:
+   - **Preserve Unchanged Overrides**: Keep `### User Overrides` and `permanent-na` rows intact when the underlying capability has not newly appeared.
+   - **Capability Added -> Auto-Reopen**: If risk-zone, UI, or spec capability newly appears while `false` or `permanent-na`, flip to `true`, promote `NotApplicable -> NeverRun`, and note it in `## History / Notes`. If a major risk capability (auth/payments) is added after an earlier `live-*` tag, reset `hasFullSecurityPass = false` so Mode 3 is required again.
+   - **Capability Removed**: If an auto-detected capability disappears cleanly (no override holding it `true`), flip to `false` and `NotApplicable`.
 
 ---
 
@@ -49,7 +49,7 @@ During inspection (*"what's left before release?"*, Mode 3 preview, `BACKLOG.md`
    - **`MAP`**: Stale if structural source/spec/plugin files were added/moved/deleted without syncing `docs/PROJECT_MAP.md`, mechanical map check fails, or local save guard (`scripts/save-guard.sh` + `# >>> flow save-guard >>>`) is missing/failing.
    - **`REF`**: Evaluates **`Needs re-check` (`Stale`)** ONLY when codebase has `>= 1` source/app module AND `slicesSincePass >= 4` (stays `0` on pure spec-only Day-0 repos).
    - **`SPEC`**: Evaluates **`Needs re-check` (`Stale`)** ONLY if any `docs/specs/*-requirements.md` was modified OR a new spec slice was checked `[x]` since `Pass Commit` (**exempts** routine application bugfix/code edits so bugfix releases are never deadlocked).
-5. **Full-Scope Mode 2 / QA Coverage**: When `SEC` (Mode 2) or `QA` (Mode 1/2) completes cleanly on a **subset** of changed scoped files (e.g., audited `src/auth.ts` while `src/payments.ts` and `firestore.rules` also changed since `Pass Commit`), record `Audited Scope` accurately (`src/auth.ts`), **keep `SEC`/`QA` live status as `Needs re-check` (`Stale`) listing the remaining uncovered changed paths**, and only treat the gate as `Ready` (`Fresh`) once all changed scoped paths have been audited cleanly.
+5. **Full-Scope Mode 2 / QA Coverage**: When `SEC` (M2) or `QA` (M1/M2) passes on only a **subset** of changed scoped files, record `Audited Scope` accurately and keep live status as **`Needs re-check` (`Stale`)** listing uncovered paths until all changed scoped paths pass cleanly.
 
 ---
 
@@ -63,7 +63,7 @@ Canonical stamping rules (`openBlockers` per gate, clean-scope check, atomic pas
 
 - **Conservative Seeding (When `docs/FLOW_STATUS.md` Is Missing)**:
   1. Detect `ProjectProfile` (§2).
-  2. Inspect `docs/security-history.md` and `docs/audit-history.md` for restore tags (`pre-security-*`, `pre-refactor-*`) or nearest Git commit on/before recorded audit dates:
+  2. Inspect `docs/security-history.md` and `docs/audit-history.md` (plus `docs/audit-history-archive.md` if needed for historical `pre-refactor-*` restore tags) for restore tags (`pre-security-*`, `pre-refactor-*`) or nearest Git commit on/before recorded audit dates (when Mode 3 archives stale `docs/audit-history.md` entries to `docs/audit-history-archive.md`, preserve latest `pre-refactor-*` restore-tag visibility):
      - Default `SEC` / `REF` to **`Needs re-check` (`Stale`)** if only a date exists (no verified commit/tag) OR if scoped files changed since that commit/tag.
      - Set `openBlockers > 0` (`Blocked`) if unresolved Critical/High/`P0`/`P1` deferrals remain open in those logs.
      - Mark commit-verified untouched (`Fresh`) **ONLY** when exact restore tag/commit resolves cleanly in Git, `0` open severe findings exist, and zero scoped committed/dirty/untracked changes occurred since.
@@ -83,6 +83,8 @@ Canonical stamping rules (`openBlockers` per gate, clean-scope check, atomic pas
      - **`Blocked` (`Failed`)** if `openBlockers > 0` *(never mask open blockers as `Stale`)*;
      - **`Never run` (`NeverRun`)** if `Pass Commit` is `—` / `null`;
      - **`Needs re-check` (`Stale`)** if `openBlockers == 0` and previously passed.
+
+3. **`upgrade-skip`** *(Brownfield Mid-Flight Upgrade Snooze)*: Recorded in `## Waivers & Milestone Snooze` with `Gate / Trigger = brownfield-tier-1 | brownfield-tier-2 | brownfield-tier-3`, `Kind = upgrade-skip`, concise `Reason` (`<= 200` chars), and `Snoozed Until = manual` so Mode 2/3 Gap Scans suppress skipped tiers until the user explicitly requests a re-run or removes the row ([brownfield-upgrade.md](brownfield-upgrade.md)).
 
 ---
 

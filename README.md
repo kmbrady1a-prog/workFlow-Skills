@@ -75,6 +75,8 @@ All skills in this repository follow the **`/flow-*` prefix standard** so typing
 
 > **On-Demand Readiness Tracking (`9` Plugins, Zero Always-On Bloat)**: Qualifying sweeps (`/flow-security-audit` M2–3, `/flow-qa` M1–2, `/flow-refactor-audit` M2–3, `/flow-spec-check` M2, `/flow-project-map` M3) record pass facts in on-demand **`docs/FLOW_STATUS.md`** (`plugins/flow-project-map/skills/flow-project-map/references/readiness-ledger.md`), leaving live staleness evaluated read-only in memory via `/flow-project-map` Mode 3, `docs/BACKLOG.md`, `/flow-qa` Mode 4, or asking *"what's left before release?"*—with **no 10th `/flow-*` plugin** (`docs/specs/flow-readiness-tracking-requirements.md`).
 
+> **Repo-Local Engineering Truth vs. Personal Memory Tools**: `WorkFlow-Skills` owns committed, repo-local engineering truth (`GEMINI.md`, `docs/PROJECT_MAP.md`, living specs, `docs/lessons.md`, and `docs/FLOW_STATUS.md`) plus an opt-in, sanitized cross-project lessons file (`~/.gemini/flow-lessons.md`) with zero background daemons or database runtimes. External personal memory tools (such as `agent-memory`) can complement this suite if you also want cross-tool conversational memory across separate AI harnesses.
+
 ---
 
 ## How the 9 Skills Fit Together

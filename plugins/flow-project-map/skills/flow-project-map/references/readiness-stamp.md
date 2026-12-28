@@ -27,7 +27,7 @@
 ## History / Notes
 - `YYYY-MM-DD`: <concise note>
 ```
-- Caps: `Summary <= 160` chars, `Reason <= 200` chars. On first creation, register `docs/FLOW_STATUS.md` in `docs/PROJECT_MAP.md` §3 (`"Read ONLY When: checking release readiness, running Health Check, or stamping a completed sweep"`).
+- Caps: `Summary <= 160` chars, `Reason <= 200` chars. `## Waivers & Milestone Snooze` also accepts `Kind = upgrade-skip` with `Gate / Trigger = brownfield-tier-1 | brownfield-tier-2 | brownfield-tier-3` (`Snoozed Until = manual`) for explicitly skipped brownfield upgrade tiers ([brownfield-upgrade.md](brownfield-upgrade.md)). On first creation, register `docs/FLOW_STATUS.md` in `docs/PROJECT_MAP.md` §3 (`"Read ONLY When: checking release readiness, running Health Check, or stamping a completed sweep"`).
 
 ## Atomic Stamping Rules
 - **`openBlockers`**:

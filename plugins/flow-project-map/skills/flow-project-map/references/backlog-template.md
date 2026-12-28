@@ -9,10 +9,10 @@
 1. **Collect open items** across these sources:
    - Live readiness evaluation of `docs/FLOW_STATUS.md` (via [readiness-ledger.md](readiness-ledger.md): committed + dirty + untracked + rebased diffs + `ProjectProfile`)
    - Unchecked slices (`[ ]`) in `docs/specs/*-requirements.md`
-   - Open `REF-` deferrals in `docs/audit-history.md`
+   - Open `REF-` deferrals in active `docs/audit-history.md` *(ignore sibling cold archive `docs/audit-history-archive.md`)*
    - Open `SEC-` deferrals (with optional `reviewDate`) in `docs/security-history.md`
    - Open **Prototype Shortcut** cleanup triggers (`Rule bent | Why | Cleanup trigger`)
-   - Repeated lesson groups in `docs/lessons.md` (`2+` saved lessons sharing the same `category` **and** `escapedPast`, with no matching rule added yet)
+   - Repeated lesson groups in active `docs/lessons.md` (`2+` saved lessons sharing the same `category` **and** `escapedPast`, with no matching rule added yet; *ignore sibling cold archive `docs/lessons-archive.md`*)
    - Unconfirmed **ready version** (`ready-*` local tag with no `live-*` tag on its commit per `plugins/flow-spec-check/rules/reliability-loop.md` § Release tags; newer `ready-*` supersedes older ones in reminders)
 2. **One line per open item**, linking to its source ID and file path: `- [<sourceId>](<sourceFile>) — <plain-language summary> *(optional: review by YYYY-MM-DD)*`.
 3. **Strict fixed order** (`## Readiness Summary` at top whenever any `ReleaseBlocker` is unready or any `MilestoneTracked` gate is `Failed`/overdue, followed by `①` through `⑥`—keeping `② Unfinished Slice` strictly for `[ ]` spec slices)—omit empty buckets only if desired, or write `*(None)*`:

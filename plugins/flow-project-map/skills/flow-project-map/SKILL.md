@@ -59,14 +59,12 @@ Pay the discovery token cost **once** so future independent task conversations d
    - Identify **Shared "Front-Door" Modules** (auth, database/API clients, navigation/router, theme/design system, shared utilities).
    - Catalog key docs and `docs/specs/*.md` with 1-line summaries and `"Read ONLY When..."` triggers (**Living Spec Policy — `MAP-REQ-08`**: evolve one living spec per area with immutable IDs + Revision History; use Smart Doc Index instead of per-tweak specs).
 3. **Standardize Screen IDs (`SCR-001`+)**:
-   - Assign sequential hyphenated IDs (`SCR-001`, `SCR-002`, …) to top-level screens (normalizing ad-hoc legacy numbering unless the user explicitly asks to keep specific live debug codes, in which case record both cleanly).
-   - List screen-owned cards/popups under their parent's `Sub-Views` column (e.g., `Rest Card (lib/.../rest_card.dart)`); use child IDs (`SCR-006.1`) only for complex standalone modals.
-   - List shared dialogs/cards used on multiple screens **once** under Section 2 (**Shared "Front-Door" Modules & Components**).
-4. **Verify every file path**: Confirm that every file path written into `docs/PROJECT_MAP.md` exists case-exactly on disk. If the map exceeds `~200` lines on large repos, segment domain tables into `docs/maps/<domain>.md` sub-maps (`<= 200` lines each) linked from `docs/PROJECT_MAP.md`.
-5. **Write / Non-Destructively Merge**:
-   - **`GEMINI.md`**: If `GEMINI.md` already exists, **never overwrite or delete existing user rules**—merge/append only the `Low-Token Search Discipline & Project Map` block (and Screen ID note if UI) while keeping total file size concise (~100–120 lines target). If none exists, generate from the full starter template.
-   - **`docs/PROJECT_MAP.md`**: Write using 1-line table rows, keeping total length <= ~200 lines.
-6. **Confirm & Offer Non-Destructive Guardrails**: Summarize mapped items (screens, shared modules, specs, any `GEMINI.md` merge) with clickable links; offer Map Freshness + brownfield **Scoped Ratchet** boundary checks from [mechanical-checks.md](references/mechanical-checks.md) without overwriting linter/CI configs (per `plugins/flow-research-resolve/rules/AGENTS.md` before editing configs/tests), then end with `Next Steps` & Session Hygiene below.
+   - Assign sequential `SCR-001`+ IDs to top-level screens (preserving user-requested legacy debug codes alongside if needed); list screen-owned sub-views under their parent (`Sub-Views`), child IDs (`SCR-006.1`) only for complex standalone modals, and shared multi-screen components once in Section 2.
+4. **Verify Paths & Segment**: Confirm every path exists case-exactly on disk; segment maps > `~200` lines into `docs/maps/<domain>.md` sub-maps (`<= 200` lines each).
+5. **Write / Merge**:
+   - **`GEMINI.md`**: Preserve existing user rules—append only the `Low-Token Search Discipline & Project Map` block (~100–120 lines target), or generate from starter template if absent.
+   - **`docs/PROJECT_MAP.md`**: Write 1-line table rows, <= ~200 lines total.
+6. **Confirm, Gap Scan & Guided Upgrade**: Summarize mapped items (screens, shared modules, specs, any `GEMINI.md` merge) with clickable links; check on-demand `~/.gemini/flow-lessons.md` by detected stack if present. Run a read-only Gap Scan across Suite, Safety, Verification, and Tracking (suppressing `upgrade-skip` tiers in `docs/FLOW_STATUS.md`); **only** when `gaps > 0`, load [brownfield-upgrade.md](references/brownfield-upgrade.md) for the interactive 3-tier upgrade (zero unapproved config edits), then end with `Next Steps` & Session Hygiene below.
 
 ---
 
@@ -81,13 +79,12 @@ Keep existing maps accurate, lean, and ghost-free without touching source code o
 3. **Drift, Gap, Barrel & Spec-Graveyard Detection (`MAP-REQ-08`)**:
    - Scan broad source roots (`src/`, `lib/`, `app/`), shared service folders, and `docs/` (`docs/specs/*.md`) for newly added structural files missing from `docs/PROJECT_MAP.md` (plus orphaned sub-maps in `docs/maps/`), and spot-check ignored `index.*`/`types.*` files to ensure business logic isn't hiding behind barrel exemptions.
    - Ensure UI screens follow the `SCR-001` standard and parent-owned sub-views are grouped cleanly under their parent screen.
-   - Check `docs/specs/` for retired, superseded, or duplicate per-tweak spec files; recommend moving retired/superseded specs to `docs/specs/archive/` and prune or update stale Smart Doc Index rows cleanly.
-   - Regenerate `docs/BACKLOG.md` using [backlog-template.md](references/backlog-template.md) (including top `## Readiness Summary` above `①`–`⑥` and `SEC` Failed/stale in `①`; omitting done items), and evaluate readiness per [readiness-ledger.md](references/readiness-ledger.md): conservatively seed/heal `docs/FLOW_STATUS.md` if missing/malformed, register it on-demand in `docs/PROJECT_MAP.md`, and stamp `MAP` Mode 3 clean (`openBlockers = 0` when map + save guard pass; else `Failed`).
+   - Check `docs/specs/` for retired/superseded specs (recommend moving to `docs/specs/archive/`) and check active `docs/lessons.md`, `docs/audit-history.md`, and `~/.gemini/flow-lessons.md` for stale candidates (`fixRef` removed, superseded decision, resolved `REF-`, or `> 20` active entries); move user-confirmed items via append-first sibling archival (`*-archive.md`) per `plugins/flow-spec-check/skills/flow-spec-check/references/release-and-recovery.md` § Lesson card.
+   - Regenerate `docs/BACKLOG.md` ([backlog-template.md](references/backlog-template.md)) and evaluate readiness ([readiness-ledger.md](references/readiness-ledger.md)): seed/heal `docs/FLOW_STATUS.md`, register it in `docs/PROJECT_MAP.md`, and stamp `MAP` Mode 3 clean (`openBlockers = 0` when map + save guard pass; else `Failed`). Run the read-only Gap Scan; **only** when unsnoozed `gaps > 0`, load [brownfield-upgrade.md](references/brownfield-upgrade.md) for the 3-tier upgrade.
 4. **Size Budget & Always-On Audit**:
-   - Check line and byte counts: `GEMINI.md` <= ~120 lines (flag oversized `GEMINI.md` > ~120 lines or > ~6 KB carrying screen/module tables that belong on-demand in `docs/PROJECT_MAP.md`); `docs/PROJECT_MAP.md` (and each linked sub-map) <= ~200 lines.
-   - Collapse verbose descriptions into crisp 1-line rows, remove duplicate entries, and strip any appended changelog/history prose.
-   - Remind user to run `/context` and `/usage` (CLI) to audit always-on rules and idle raw MCP tool schemas (toggle unused MCPs off between chats).
-   - Verify the 4 always-on suite rules (*Project Map*, *Plan Gate*, *Floor Guard*, *Front Doors*) and 7 conditional topic rules are active in the user's harness; flag any missing rules as a partial `SKILL.md`-only install with a pointer to `docs/install.html` / `docs/install.js`.
+   - Keep `GEMINI.md <= ~120` lines (<= ~6 KB; move tables to `docs/PROJECT_MAP.md`), `docs/PROJECT_MAP.md` and each sub-map `<= ~200` lines, 1-line rows, current truth only.
+   - Remind user to run `/context` and `/usage` to audit always-on rules and idle MCP tool schemas.
+   - Verify the 4 always-on rules (*Project Map*, *Plan Gate*, *Floor Guard*, *Front Doors*) and 7 conditional topic rules are active; flag missing rules with a pointer to `docs/install.html` / `docs/install.js`.
 5. **Report Summary**: Quote the map-check output and summarize fixed paths, newly mapped items, trimmed lines, save-guard status, `docs/BACKLOG.md` refresh, plain-language readiness table (`Ready` / `Needs re-check` / `Never run` / `Blocked`), and clickable links, then close below.
 
 ---

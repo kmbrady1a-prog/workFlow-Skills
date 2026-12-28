@@ -31,9 +31,9 @@ Investigate how an existing feature, bug, or workflow actually works in code rig
 ## Interactive Clickable Questioning Protocol (`ask_question`)
 
 Use `ask_question` across Steps 0, 2, 3, and 4:
-1. **Chat Explanation + Mirrored Summary**: Present full plain-language context ("As-Is" mechanics, trade-offs, blast radius) and a concise mirrored question summary in chat above the cards.
-2. **Adaptive Batching**: Send **1–4** questions in one `ask_question` call (drop to **1** when a foundational choice gates downstream questions or needs a trace first).
-3. **Option Hygiene**: Crisp unnumbered labels; never add `"Other"`. Prefix `(Recommended)` first only on clear engineering winners (neutral on UX/product choices). Use `is_multi_select: true` where multiple apply; plain text *only* when open-ended.
+1. **Chat Explanation + Mirrored Summary**: Present plain-language "As-Is" mechanics, trade-offs, and a concise mirrored question summary in chat above the cards.
+2. **Adaptive Batching**: Send **1–4** questions per call (drop to **1** when a choice gates downstream questions or needs a trace first).
+3. **Option Hygiene**: Crisp unnumbered labels (UI adds `"Other"`). Prefix `(Recommended)` first on clear engineering winners; keep product/UX choices neutral. Use `is_multi_select: true` where multiple apply; plain text only when open-ended.
 
 ---
 
@@ -73,32 +73,27 @@ Before your first substantive explanation, trace the execution path end-to-end r
 
 ## Step 3: Interactive Discussion Loop & Seamless Follow-Up Tracing
 
-Conduct a focused back-and-forth discussion using the **Interactive Clickable Questioning Protocol** (1–4 adaptive `ask_question` cards per turn, mirrored in chat) to refine and lock in the solution:
+Conduct a focused discussion using the Questioning Protocol (1–4 adaptive `ask_question` cards per turn, mirrored in chat):
 
-1. **Auto-Trace Follow-Up Local Code & External Technical Docs**:
-   - Whenever a question arises during discussion (*"What else calls that method?"*, *"Does the backup restore or Wear OS companion touch this state?"*, *"Does the SDK support X?"*), **automatically run a targeted read-only code trace or `search_web` technical documentation lookup** right away.
-   - Patch `research-resolution-board.md` with targeted `edit_file` edits (never full `write_file(Overwrite: true)` rewrites after initial creation) with newly verified `file:line` citations (or note inline if Plan Mode blocks `write_file`).
-2. **Steward the 4-Point Foundation & Reuse Check**:
-   - As the user converges on a preferred option, populate the **4-Point Foundation & Reuse Check** on the Board per `plugins/flow-research-resolve/rules/AGENTS.md` (and legacy `DEBUG_SCREEN_ID_MAP.csv` only if present).
-   - Use `is_multi_select: true` on `ask_question` cards whenever multiple edge cases, states, or behaviors apply together; fall back to plain text *only* for open-ended prompts with no sensible preset options.
-3. **Proactive Readiness Check**:
-   - As soon as the "As-Is" mechanics are clear and the user has selected (or converged on) a solution approach (or feasibility question), include a clickable readiness card via `ask_question` offering **`Save resolution spec`** (Choice A), **`Generate implementation_plan.md`** (Choice B), **`Try it safely first`** (Choice C — 3-attempt in-place experiment backed by `refs/flow/experiment/<id>`, never merged directly), or **`More to discuss`** (follow the `"More to discuss"` pause in `plugins/flow-research-resolve/rules/AGENTS.md`, then return cleanly when ready).
+1. **Auto-Trace Follow-Ups**: Whenever a question arises (*"What else calls that?"*, *"Does the SDK support X?"*), immediately run a targeted read-only code trace or `search_web` lookup and patch `research-resolution-board.md` via targeted `edit_file` edits with verified `file:line` citations.
+2. **4-Point Foundation & Reuse Check**: Populate the 4-Point Check on the Board per `plugins/flow-research-resolve/rules/AGENTS.md` (and legacy `DEBUG_SCREEN_ID_MAP.csv` if present).
+3. **Proactive Readiness Check**: Once "As-Is" mechanics are clear and a solution converges, offer `ask_question`: **`Save resolution spec`** (Choice A), **`Generate implementation_plan.md`** (Choice B), **`Try it safely first`** (Choice C — 3-attempt experiment backed by `refs/flow/experiment/<id>`), or **`More to discuss`**.
 
 ---
 
 ## Step 4: Dual Wrap-Up Hand-Off (Workspace Resolution Spec vs. Direct `implementation_plan.md`)
 
-When the user confirms the chosen solution, present the **Choice A** vs. **Choice B** wrap-up fork via clickable `ask_question` (if not already selected in Step 3), then execute their chosen deliverable:
+When the user confirms the chosen solution, present the **Choice A** vs. **Choice B** wrap-up fork via `ask_question` (if not already selected in Step 3), then deliver their choice. If a qualifying signal occurred (rejected alternative, failed tool workaround, or env/API quirk), add a quiet 1-line `"say *save lesson*"` tip per `plugins/flow-spec-check/skills/flow-spec-check/references/release-and-recovery.md` § Lesson card (**0** prompts on routine runs).
 
 ### Choice A: Save Workspace Resolution Spec (`docs/specs/<slug>-resolution.md`)
 Read [resolution-template.md](references/resolution-template.md) and write `<workspace>/docs/specs/<slug>-resolution.md` preserving verified `file:line` citations, Mermaid diagram, locked option, file touchpoints, 4-point check, verification cases, and open questions. Link the file and end with:
 - **Next Steps**: Run **`/flow-plan`** referencing `@docs/specs/<slug>-resolution.md`.
-- **Session Hygiene**: *`/compact keep resolution path & touchpoints` or start `/flow-plan` in a fresh chat (`@docs/specs/<slug>-resolution.md`). Evaluate the locked resolution's touchpoints/Risk Zones via `plugins/flow-plan/skills/flow-plan/references/model-routing.md` and emit **one** concrete next-chat model + thinking-level pick with a 1-line reason (never switch models mid-chat).*
+- **Session Hygiene**: *`/compact keep resolution path & touchpoints` or start `/flow-plan` in a fresh chat (`@docs/specs/<slug>-resolution.md`). Evaluate the locked resolution's touchpoints/Risk Zones via `plugins/flow-plan/skills/flow-plan/references/model-routing.md` and emit **one** concrete next-chat model + thinking-level pick with a 1-line reason.*
 
 ### Choice B: Generate `implementation_plan.md` Directly
 Read [resolution-template.md](references/resolution-template.md) §2 and follow `plugins/flow-research-resolve/rules/AGENTS.md` §3 (`implementation_plan.md`, 4-Point Check, `shared_core -> app`, `firestore-rules-author`, `Approve` / `More to discuss` gate). After post-`Approve` execution & verification, close with:
 - **Next Steps**: Run **`/flow-qa`**, **`/flow-spec-check`** Mode 2, or **`/flow-plan`** next slice.
-- **Session Hygiene**: *Stay warm on the current model for same-file tweaks, or `/compact` / fresh chat: evaluate the next step via `plugins/flow-plan/skills/flow-plan/references/model-routing.md` and emit **one** concrete next-chat model + thinking-level pick with a 1-line reason (never switch models mid-chat).*
+- **Session Hygiene**: *Stay warm on the current model for same-file tweaks, or `/compact` / fresh chat: evaluate the next step via `plugins/flow-plan/skills/flow-plan/references/model-routing.md` and emit **one** concrete next-chat model + thinking-level pick with a 1-line reason.*
 
 ### Choice C: Safe Experiment (`Try it safely first` -> `Save findings & undo experiment`)
 - Follow [resolution-template.md](references/resolution-template.md) (§3) and `reliability-loop.md` § Checkpoint recipe / § Revert: take `refs/flow/experiment/<id>` first (no branch), allow **at most 3 attempts in place** (stop and write findings at 3 failures), and on **`Save findings & undo experiment`** write findings to `docs/specs/<slug>-resolution.md`, preview and undo all experiment edits via `§ Revert` (keeping untouched paths unchanged), and delete `refs/flow/experiment/<id>`. **Never** merge experiment code directly—rebuild any winning approach cleanly via `/flow-plan` with tests first.

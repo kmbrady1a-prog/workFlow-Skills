@@ -11,12 +11,27 @@
     When set, validates an assembled unified WorkFlow Skills Marketplace plugin
     bundle directory (manifest, layout, merged AGENTS.md, intra-plugin links,
     privacy, portability, SVG, README, LICENSE) instead of repo-layout mode.
+
+.PARAMETER Doctor
+    When set, runs read-only diagnostics covering suite install, CLI prerequisites
+    (git, node), and core workspace structure (Context Kit, .gitignore, save-guard
+    hooks, docs/FLOW_STATUS.md). Exits 0 (clean), 1 (gaps found), or 2 (invalid path/fatal).
+
+.PARAMETER WorkspacePath
+    Optional target workspace directory for -Doctor (defaults to current repo root).
+
+.PARAMETER GlobalPluginsPath
+    Optional override for the global plugins directory (defaults to
+    $env:USERPROFILE\.gemini\config\plugins).
 #>
 [CmdletBinding()]
 param(
     [switch]$CheckGlobalParity,
     [string]$RootPath,
-    [string]$MarketplaceBundlePath
+    [string]$MarketplaceBundlePath,
+    [switch]$Doctor,
+    [string]$WorkspacePath,
+    [string]$GlobalPluginsPath
 )
 
 $ErrorActionPreference = 'Stop'
@@ -494,6 +509,263 @@ if (-not [string]::IsNullOrWhiteSpace($MarketplaceBundlePath)) {
     }
     Write-Host "`nMarketplace bundle validation PASSED (0 issues)." -ForegroundColor Cyan
     exit 0
+}
+
+function Invoke-DoctorDiagnostics {
+    param(
+        [string]$SuiteRoot,
+        [string]$TargetWorkspace,
+        [string]$GlobalDir
+    )
+
+    if ([string]::IsNullOrWhiteSpace($TargetWorkspace)) {
+        $TargetWorkspace = $SuiteRoot
+    }
+    if (-not (Test-Path $TargetWorkspace -PathType Container)) {
+        [Console]::Error.WriteLine("[ERROR] Invalid -WorkspacePath (directory not found): $TargetWorkspace")
+        exit 2
+    }
+    $wsRoot = (Resolve-Path $TargetWorkspace).Path
+    $results = New-Object System.Collections.Generic.List[object]
+
+    function Add-DoctorRow {
+        param(
+            [string]$Layer,
+            [string]$Check,
+            [string]$Status,
+            [string]$Tier,
+            [string]$FixHint
+        )
+        $results.Add([PSCustomObject]@{
+            Layer   = $Layer
+            Check   = $Check
+            Status  = $Status
+            Tier    = $Tier
+            FixHint = $FixHint
+        })
+    }
+
+    # 1. Suite: dynamic repo manifests, 4 AGENTS.md, 7 model_decision topic rules
+    $pluginsRoot = Join-Path $SuiteRoot 'plugins'
+    $repoFlowDirs = @()
+    if (Test-Path $pluginsRoot -PathType Container) {
+        $repoFlowDirs = @(Get-ChildItem -Path $pluginsRoot -Directory | Where-Object { $_.Name -like 'flow-*' } | Sort-Object Name)
+    }
+    $agentsCount = 0
+    $topicCount = 0
+    $suiteIssues = New-Object System.Collections.Generic.List[string]
+    foreach ($pDir in $repoFlowDirs) {
+        $mPath = Join-Path $pDir.FullName 'plugin.json'
+        if (-not (Test-Path $mPath -PathType Leaf)) {
+            $suiteIssues.Add("missing $($pDir.Name)/plugin.json")
+        }
+        $rDir = Join-Path $pDir.FullName 'rules'
+        if (Test-Path $rDir -PathType Container) {
+            foreach ($rf in (Get-ChildItem -Path $rDir -Filter '*.md' -File)) {
+                if ($rf.Name -eq 'AGENTS.md') {
+                    $agentsCount++
+                    $firstLine = (Get-Content -Path $rf.FullName -TotalCount 1 -Encoding UTF8)
+                    if ($firstLine -and $firstLine.Trim() -eq '---') {
+                        $suiteIssues.Add("$($pDir.Name)/rules/AGENTS.md has YAML frontmatter")
+                    }
+                }
+                else {
+                    $raw = [System.IO.File]::ReadAllText($rf.FullName, [System.Text.Encoding]::UTF8)
+                    $trig = Get-YamlFrontmatterField -RawContent $raw -FieldName 'trigger'
+                    if ($trig -eq 'model_decision') {
+                        $topicCount++
+                    }
+                    else {
+                        $suiteIssues.Add("$($pDir.Name)/rules/$($rf.Name) invalid trigger")
+                    }
+                }
+            }
+        }
+    }
+    if ($repoFlowDirs.Count -eq 0) {
+        Add-DoctorRow 'Suite' 'Suite Manifests & Rules' 'Missing' 'Suite' 'Run from WorkFlow-Skills repo or pass -RootPath'
+    }
+    elseif ($suiteIssues.Count -gt 0) {
+        Add-DoctorRow 'Suite' "Suite Manifests & Rules ($($repoFlowDirs.Count) plugins, $agentsCount AGENTS, $topicCount topics)" 'Drifted' 'Suite' ($suiteIssues -join '; ')
+    }
+    else {
+        Add-DoctorRow 'Suite' "Suite Manifests & Rules ($($repoFlowDirs.Count) plugins, $agentsCount AGENTS, $topicCount topics)" 'Ready' 'Suite' 'None'
+    }
+
+    # 2. Suite: Global Plugin Install & Parity
+    $missingGlobal = 0
+    $driftedGlobal = 0
+    if (-not (Test-Path $GlobalDir -PathType Container)) {
+        $missingGlobal = $repoFlowDirs.Count
+    }
+    else {
+        foreach ($pDir in $repoFlowDirs) {
+            $gDir = Join-Path $GlobalDir $pDir.Name
+            if (-not (Test-Path $gDir -PathType Container)) {
+                $missingGlobal++
+                continue
+            }
+            $srcFiles = @(Get-ChildItem -Path $pDir.FullName -Recurse -File | Sort-Object FullName)
+            $dstFiles = @(Get-ChildItem -Path $gDir -Recurse -File | Sort-Object FullName)
+            $srcRel = @($srcFiles | ForEach-Object { $_.FullName.Substring($pDir.FullName.Length + 1) })
+            $dstRel = @($dstFiles | ForEach-Object { $_.FullName.Substring($gDir.Length + 1) })
+            if (Compare-Object -ReferenceObject $srcRel -DifferenceObject $dstRel) {
+                $driftedGlobal++
+                continue
+            }
+            foreach ($rel in $srcRel) {
+                $h1 = (Get-FileHash -Path (Join-Path $pDir.FullName $rel) -Algorithm SHA256).Hash
+                $h2 = (Get-FileHash -Path (Join-Path $gDir $rel) -Algorithm SHA256).Hash
+                if ($h1 -ne $h2) {
+                    $driftedGlobal++
+                    break
+                }
+            }
+        }
+    }
+    if ($missingGlobal -gt 0 -and $missingGlobal -eq $repoFlowDirs.Count) {
+        Add-DoctorRow 'Suite' 'Global Plugin Install' 'Missing' 'Suite' 'Run sync-plugins.ps1 -Direction PushToGlobal'
+    }
+    elseif ($missingGlobal -gt 0 -or $driftedGlobal -gt 0) {
+        Add-DoctorRow 'Suite' "Global Plugin Install ($missingGlobal missing, $driftedGlobal drifted)" 'Drifted' 'Suite' 'Run sync-plugins.ps1 -Direction PushToGlobal'
+    }
+    else {
+        Add-DoctorRow 'Suite' 'Global Plugin Install' 'Ready' 'Suite' 'None'
+    }
+
+    # 3. Suite: Local CLI Prerequisites (git, node)
+    foreach ($tool in @('git', 'node')) {
+        $cmd = Get-Command $tool -ErrorAction SilentlyContinue
+        if ($cmd) {
+            Add-DoctorRow 'Suite' "CLI Prerequisite: $tool" 'Ready' 'Suite' 'None'
+        }
+        else {
+            Add-DoctorRow 'Suite' "CLI Prerequisite: $tool" 'Missing' 'Suite' "Install $tool and ensure it is on PATH"
+        }
+    }
+
+    # 4. Safety: Git Repository, .gitignore, Save Guard Scripts, Pre-Commit Hook
+    $hasGit = Test-Path (Join-Path $wsRoot '.git')
+    if ($hasGit) {
+        Add-DoctorRow 'Safety' 'Git Repository' 'Ready' '1' 'None'
+    }
+    else {
+        Add-DoctorRow 'Safety' 'Git Repository' 'Missing' '1' 'Initialize Git (git init) for snapshots & hooks'
+    }
+
+    if (Test-Path (Join-Path $wsRoot '.gitignore') -PathType Leaf) {
+        Add-DoctorRow 'Safety' '.gitignore' 'Ready' '1' 'None'
+    }
+    else {
+        Add-DoctorRow 'Safety' '.gitignore' 'Missing' '1' 'Add .gitignore via /flow-project-map Tier 1'
+    }
+
+    $hasSaveGuard = Test-Path (Join-Path $wsRoot 'scripts\save-guard.sh') -PathType Leaf
+    $hasCheatScan = Test-Path (Join-Path $wsRoot 'scripts\check-cheat.sh') -PathType Leaf
+    if ($hasSaveGuard -and $hasCheatScan) {
+        Add-DoctorRow 'Safety' 'Save Guard Scripts' 'Ready' '1' 'None'
+    }
+    elseif ($hasSaveGuard -or $hasCheatScan) {
+        Add-DoctorRow 'Safety' 'Save Guard Scripts' 'Drifted' '1' 'Install missing save-guard.sh / check-cheat.sh via /flow-project-map Tier 1'
+    }
+    else {
+        Add-DoctorRow 'Safety' 'Save Guard Scripts' 'Missing' '1' 'Add scripts/save-guard.sh & scripts/check-cheat.sh via /flow-project-map Tier 1'
+    }
+
+    if (-not $hasGit) {
+        Add-DoctorRow 'Safety' 'Pre-Commit Hook' 'N/A' '1' 'Non-Git workspace (initialize Git to enable hooks)'
+    }
+    else {
+        $hookCandidates = New-Object System.Collections.Generic.List[string]
+        $gitCmd = Get-Command git -ErrorAction SilentlyContinue
+        if ($gitCmd) {
+            $customHooksPath = (& git -C $wsRoot config --get core.hooksPath 2>$null)
+            if (-not [string]::IsNullOrWhiteSpace($customHooksPath)) {
+                $resolvedHookDir = if ([System.IO.Path]::IsPathRooted($customHooksPath.Trim())) {
+                    $customHooksPath.Trim()
+                }
+                else {
+                    Join-Path $wsRoot $customHooksPath.Trim()
+                }
+                $hookCandidates.Add((Join-Path $resolvedHookDir 'pre-commit'))
+            }
+        }
+        $hookCandidates.Add((Join-Path $wsRoot '.husky\pre-commit'))
+        $hookCandidates.Add((Join-Path $wsRoot '.git\hooks\pre-commit'))
+        $hookCandidates.Add((Join-Path $wsRoot 'lefthook.yml'))
+
+        $foundHook = $null
+        foreach ($cand in $hookCandidates) {
+            if (Test-Path $cand -PathType Leaf) {
+                $foundHook = $cand
+                break
+            }
+        }
+        if (-not $foundHook) {
+            Add-DoctorRow 'Safety' 'Pre-Commit Hook' 'Missing' '1' 'Append # >>> flow save-guard >>> block via /flow-project-map Tier 1'
+        }
+        else {
+            $hookRaw = [System.IO.File]::ReadAllText($foundHook, [System.Text.Encoding]::UTF8)
+            if ($hookRaw -match '# >>> flow save-guard >>>' -and $hookRaw -match '# <<< flow save-guard <<<') {
+                Add-DoctorRow 'Safety' 'Pre-Commit Hook' 'Ready' '1' 'None'
+            }
+            else {
+                Add-DoctorRow 'Safety' 'Pre-Commit Hook' 'Drifted' '1' 'Hook lacks # >>> flow save-guard >>> markers; append via /flow-project-map Tier 1'
+            }
+        }
+    }
+
+    # 5. Verification: Context Kit (GEMINI.md + docs/PROJECT_MAP.md)
+    $hasGemini = Test-Path (Join-Path $wsRoot 'GEMINI.md') -PathType Leaf
+    $hasMap = Test-Path (Join-Path $wsRoot 'docs\PROJECT_MAP.md') -PathType Leaf
+    if ($hasGemini -and $hasMap) {
+        Add-DoctorRow 'Verification' 'Context Kit (GEMINI.md + docs/PROJECT_MAP.md)' 'Ready' '1' 'None'
+    }
+    elseif ($hasGemini -or $hasMap) {
+        Add-DoctorRow 'Verification' 'Context Kit (GEMINI.md + docs/PROJECT_MAP.md)' 'Drifted' '1' 'Complete missing Context Kit file via /flow-project-map'
+    }
+    else {
+        Add-DoctorRow 'Verification' 'Context Kit (GEMINI.md + docs/PROJECT_MAP.md)' 'Missing' '1' 'Run /flow-project-map to create Context Kit'
+    }
+
+    # 6. Tracking: Readiness Ledger (docs/FLOW_STATUS.md)
+    if (Test-Path (Join-Path $wsRoot 'docs\FLOW_STATUS.md') -PathType Leaf) {
+        Add-DoctorRow 'Tracking' 'Readiness Ledger (docs/FLOW_STATUS.md)' 'Ready' '1' 'None'
+    }
+    else {
+        Add-DoctorRow 'Tracking' 'Readiness Ledger (docs/FLOW_STATUS.md)' 'Missing' '1' 'Run /flow-project-map Mode 3 to seed docs/FLOW_STATUS.md'
+    }
+
+    Write-Host "WorkFlow-Skills Doctor (Read-Only) — Workspace: $wsRoot" -ForegroundColor Cyan
+    Write-Host "| Layer | Check | Status | Tier | Fix Hint |"
+    Write-Host "| :--- | :--- | :--- | :--- | :--- |"
+    foreach ($r in $results) {
+        Write-Host "| $($r.Layer) | $($r.Check) | $($r.Status) | $($r.Tier) | $($r.FixHint) |"
+    }
+
+    $gapCount = @($results | Where-Object { $_.Status -in @('Missing', 'Drifted') }).Count
+    if ($gapCount -gt 0) {
+        Write-Host "`nDoctor summary: $gapCount gap(s) found (read-only; zero files modified)." -ForegroundColor Yellow
+        exit 1
+    }
+    Write-Host "`nDoctor summary: All checks Ready/N/A (0 gaps; read-only)." -ForegroundColor Green
+    exit 0
+}
+
+if ($Doctor) {
+    try {
+        $effectiveGlobal = if (-not [string]::IsNullOrWhiteSpace($GlobalPluginsPath)) {
+            $GlobalPluginsPath
+        }
+        else {
+            Join-Path $env:USERPROFILE '.gemini\config\plugins'
+        }
+        Invoke-DoctorDiagnostics -SuiteRoot $RepoRoot -TargetWorkspace $WorkspacePath -GlobalDir $effectiveGlobal
+    }
+    catch {
+        [Console]::Error.WriteLine("[ERROR] Doctor fatal error: $($_.Exception.Message)")
+        exit 2
+    }
 }
 
 # 1. PowerShell AST syntax check on scripts/*.ps1
