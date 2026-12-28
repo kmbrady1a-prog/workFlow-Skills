@@ -58,6 +58,14 @@ Write finalized specifications to `docs/specs/<slug>-requirements.md` inside the
 - **Stack / Integration Context**: <Recommended best-practice stack (for greenfield) or summary of existing repo architecture and integration touchpoints>
 - **Languages & Regions**: <Yes (see NFR-XX) | No — asked once per project>
 
+### Greenfield Structure Blueprint *(Optional — Deep Spec / Multi-Module Greenfield only; omit in Quick Outline or trivial single-slice apps)*
+| Module | Owns | Planned Front Door | Talks To |
+| :--- | :--- | :--- | :--- |
+| `<Module>` | `<Core responsibility>` | `<Planned service/repo/gateway>` | `<Adjacent module or external boundary>` |
+
+- **State & Trust Topology**: Source of truth: `<DB/local store>`; Offline/Sync: `<none | queue/cache>`; Auth boundary: `<client/server/rules>`.
+- **Top-Level Folder Skeleton** *(conceptual 5–8 dirs, never a file-by-file coding plan)*: `src/ui/`, `src/domain/`, `src/data/`, `src/services/`, `src/shared/`, `tests/`.
+
 ### System / Workflow Diagrams *(Include when applicable)*
 ```mermaid
 flowchart TD

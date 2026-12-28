@@ -38,7 +38,7 @@ Check `<user_information>` for an active project workspace folder:
 Before asking domain questions, quietly inspect the active workspace using read-only file/search tools (checking `docs/PROJECT_MAP.md` first when present before scanning directories or opening `docs/specs/`):
 
 1. **Check project contents**:
-- **Empty folder**: Route to **Greenfield App Mode**.
+   - **Empty folder** *(or explicit standalone app pitch)*: Route to **Greenfield App Mode** and read [greenfield-guide.md](references/greenfield-guide.md) (open-first discovery, Play It Back, Approaches gate, My-Call attribution, optional Structure Blueprint; never read on brownfield/spec revisions).
    - **Existing codebase**: Read-only scan (stack, data models, auth, `GEMINI.md`; offline `research` subagent allowed for large local repos only).
 2. **Scan for existing specs & docs**:
    - Check `docs/specs/*-requirements.md` as well as common Markdown docs (`SPEC.md`, `DESIGN.md`, `REQUIREMENTS.md`, `docs/*.md`, or any file the user mentions).
