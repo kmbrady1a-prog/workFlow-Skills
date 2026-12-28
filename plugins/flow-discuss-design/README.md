@@ -7,6 +7,7 @@ An Antigravity plugin for **collaborative software design and requirements disco
 ## Key Capabilities
 
 - **Automatic Context & Doc Discovery**: Detects greenfield folders, scans existing codebases for architectural alignment, maintains consistency across `docs/specs/`, and can import/upgrade legacy unstructured `.md` notes into numbered specs.
+- **Lazy-Loaded Greenfield Design & Structure Guide (`references/greenfield-guide.md`)**: Loads **only** on empty workspaces or explicit brand-new standalone app pitches (`0` extra tokens on brownfield/spec-revision runs). Adds open-first plain-text Socratic discovery (one gentle check-in after 3–4 turns, zero nagging), short mid-session *Play It Back* summaries (~150–200 words per settled bucket), a dedicated 1-turn *Approaches* gate (2–3 concrete options with trade-offs), explicit ***My Call*** attribution + Red Flags table, and an optional Deep Spec Section 2 **Greenfield Structure Blueprint** (Module/Front-Door table, State & Trust topology, 5–8 dir folder skeleton).
 - **Plain-Language Facilitator + Technical Steward**: Asks ~2–4 clear, jargon-free questions per turn (with a context-gated pre-build sanity & error blast-radius check) while remaining neutral on product choices—and proactively supplies modern software engineering best practices and tech-stack recommendations under the hood.
 - **Live Requirements Board**: Maintains a visible whiteboard artifact tracking Locked Requirements, Decisions, Parking Lot / Non-Goals, **Anti-Goals**, testable **Hard Boundaries & Confirmation Gates**, 3-line User Profile, Unconfirmed Assumptions (**Zero Silent Product Additions**), Open Questions, and Pending Research (with Mermaid diagrams and optional just-in-time visual mockups via `generative_ui` or Mermaid/ASCII fallbacks—zero `scratch/` code spikes).
 - **User-Controlled Outside-World Research**: Flags when domain rules, calculations, external datasets/APIs, pricing, or licensing need research—letting you choose **Research Now** or **Come Back Later**.
@@ -33,5 +34,6 @@ flow-discuss-design/
         ├── SKILL.md                                # Core workflow instructions & guardrails
         └── references/
             ├── board-template.md                   # Live Requirements Board template
+            ├── greenfield-guide.md                 # Lazy-loaded Greenfield App Mode & Structure Blueprint guide
             └── spec-template.md                    # Exported specification template & ID rules
 ```

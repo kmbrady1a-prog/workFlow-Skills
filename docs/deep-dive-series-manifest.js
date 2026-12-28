@@ -137,8 +137,8 @@ window.FLOW_DEEP_DIVE_MANIFEST = {
       "bundleHref": "./deep-dive-discuss-design-md.js",
       "bundleGlobal": "FLOW_DEEP_DIVE_DISCUSS_DESIGN_MD",
       "dossierPath": "docs/research/deep-dive-discuss-design-dossier.md",
-      "summary": "Turns rough ideas into immutable-ID Now/Next/Later specs, Hard Boundaries, and Key Entities constraints pre-code to stop scope creep.",
-      "plainEnglishWhy": "Helps turn rough app ideas into clear specs, boundaries, and small slices before coding starts—cutting rework, guesswork, and surprise scope creep.",
+      "summary": "Turns rough ideas into immutable-ID Now/Next/Later specs, Hard Boundaries, Key Entities, and lazy-loaded Greenfield App Mode blueprints pre-code.",
+      "plainEnglishWhy": "Helps turn rough app ideas into clear specs, boundaries, and small slices—with open-first greenfield brainstorming, an Approaches gate, and optional Day-0 structure blueprints—before coding starts.",
       "prevSlug": "front-doors",
       "nextSlug": "spec-check",
       "credits": [

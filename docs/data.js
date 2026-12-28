@@ -13,7 +13,7 @@
         summary: 'Answer the 4 Foundation Questions, stress-test the spec with zero-history reviewers, and lay a clean Golden Skeleton before Feature #1.',
         steps: [
           'Initialize GEMINI.md, docs/PROJECT_MAP.md, and Slice #0 foundations with /flow-project-map Mode 1.',
-          'Capture Now / Next / Later slices and Key Entities & Rules with /flow-discuss-design.',
+          'Capture your app idea with /flow-discuss-design (lazy Greenfield App Mode: open-first discovery, 1-turn Approaches gate, Now/Next/Later slices, Key Entities & Rules, and optional Deep Spec Structure Blueprint).',
           'Stress-test the spec with /flow-spec-check Mode 1 and threat-model auth/API risks with /flow-security-audit Mode 1.',
           'Run /flow-plan Cycle 1 to bundle missing Slice #0 foundations, pass linter and map checks, and ship your first anchor screen.'
         ]
@@ -288,7 +288,7 @@ sh scripts/save-guard.sh // map freshness -> lint -> typecheck -> tests
     ],
 
     TOKEN_LAYERS: [
-      { title: '1. Lean Always-On Prefix', detail: '5 of 9 /flow-* plugins ship zero always-on rules. The 4 active AGENTS.md files stay <= 40 lines; topic rules load on demand.' },
+      { title: '1. Lean Always-On Prefix & Lazy Guides', detail: '5 of 9 /flow-* plugins ship zero always-on rules. The 4 active AGENTS.md files stay <= 40 lines; topic rules and mode guides like references/greenfield-guide.md load only when triggered (0 tokens on brownfield runs).' },
       { title: '2. 1-Hop Routing & Read Caps', detail: 'GEMINI.md (<= 120 lines), docs/PROJECT_MAP.md (<= 200 lines), and trigger-based doc routing stop blind directory scans. /flow-debug caps Turn 1 to <= 4 targeted reads.' },
       { title: '3. Prompt-Cache Hygiene', detail: 'Toggle heavy stack plugins and MCP servers only between chats and pick your model upfront to keep the prefix cached.' },
       { title: '4. Session Hygiene Footers', detail: 'Every /flow-* skill ends with a Next Steps block reminding you when to stay warm, run /compact, or open a fresh chat.' },
@@ -307,7 +307,7 @@ sh scripts/save-guard.sh // map freshness -> lint -> typecheck -> tests
 
     SKILLS_CATALOG: [
       { command: '/flow-project-map', role: 'Low-Token Context Kit, Backlog & Save-Guard Kit', modes: 'M1 Scaffold, M2 Scan (+ Guardrail Offers), M3 Health Check (Map + Save Guard + docs/BACKLOG.md)', rules: 'Always-on AGENTS.md (<= 40 lines, incl. experiment notice)', spec: 'docs/specs/flow-project-map-requirements.md' },
-      { command: '/flow-discuss-design', role: 'Adaptive Feature & Product Discovery', modes: 'Quick Outline or Deep Spec (Languages/Regions NFR, Anti-Goals, Hard Boundaries, Now/Next/Later & Key Entities)', rules: 'Zero always-on rules', spec: 'docs/specs/flow-discuss-design-requirements.md' },
+      { command: '/flow-discuss-design', role: 'Adaptive Feature & Greenfield Discovery', modes: 'Quick Outline or Deep Spec + Lazy Greenfield App Mode (Open-First, Play It Back, Approaches Gate, My-Call Attribution, Optional Structure Blueprint) + Skip-Spec Light Cycle Off-Ramp', rules: 'Zero always-on rules', spec: 'docs/specs/flow-discuss-design-requirements.md' },
       { command: '/flow-spec-check', role: 'Spec Stress-Test, Drift, Cheat Scan & Doubt Diff', modes: 'M1 Goldfish, M2 Drift + File-Tree Map & Cheat Scan, M3 Doubt Diff + Embedded Risk-Zone Mode 3', rules: 'Always-on AGENTS.md (<= 10 lines) + 3 model_decision rules', spec: 'docs/specs/flow-spec-check-requirements.md' },
       { command: '/flow-plan', role: 'Iterative Plan & Build Cycle', modes: 'M1 Auto Phase 0 (day-0-greenfield + Save Guard), M2 Living Spec (BeforeSnapshot, tests-red, Change Table, Working Checkpoint), M3 Zero-Spec', rules: 'Zero always-on rules', spec: 'docs/specs/flow-plan-requirements.md' },
       { command: '/flow-debug', role: 'Fast-Start Bug Triage, Revert & Live Hotfix', modes: 'Path A Anchor, Path B Probe, Path C Guard (BeforeSnapshot, Scoped Revert & stop, docs/lessons.md, hotfix/*)', rules: 'Zero always-on rules', spec: 'docs/specs/flow-debug-requirements.md' },
@@ -500,7 +500,7 @@ Give me the full plain-English report grouped by P0-P3 priority so I can choose 
         url: 'https://github.com/obra/superpowers',
         license: 'MIT',
         category: 'Adapted Patterns',
-        contribution: 'Inspired trigger-only SKILL.md descriptions, "Name the Break" test-quality guardrails, anti-sycophancy and clarify-all code-review rigor, Review Focus edge cases with compaction-proof checkboxes, Anti-Goals, just-in-time visual mockups, and repo-local Skill TDD pressure testing.'
+        contribution: 'Inspired trigger-only SKILL.md descriptions, "Name the Break" test-quality guardrails, anti-sycophancy and clarify-all code-review rigor, Review Focus edge cases with compaction-proof checkboxes, Anti-Goals, just-in-time visual mockups, lazy-loaded greenfield brainstorming mechanics (open-first discovery, Play It Back, Approaches gate, My-Call attribution), and repo-local Skill TDD pressure testing.'
       },
       {
         name: 'AI with Surya',

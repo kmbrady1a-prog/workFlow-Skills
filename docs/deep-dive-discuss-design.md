@@ -11,7 +11,7 @@ Its core engineering thesis: jumping straight into `/flow-plan` or coding turns 
 `plugins/flow-discuss-design/` is one of the **`5` zero-rule `/flow-*` skills**: it ships **zero** files under `rules/`, adding **`0` bytes** and **`0` tokens** to the always-on system prompt when idle.
 
 - **Plugin Manifest (`plugins/flow-discuss-design/plugin.json`, `v0.3.0`)**: Declares display name `Flow Discuss Design`, `assets/logo.svg`, and `3` starter prompts (*"Design a brand-new application from scratch"*, *"Design a new feature for this project"*, *"Work through a design problem or revise existing requirements"*).
-- **Progressive Context Disclosure (`NFR-03`)**: `plugins/flow-discuss-design/skills/flow-discuss-design/SKILL.md` is `121` lines with a trigger-only YAML `description`. Heavy Markdown schemas live in `references/board-template.md` (`102` lines, loaded in Step 2) and `references/spec-template.md` (`135` lines, loaded only at Step 5 export).
+- **Progressive Context Disclosure (`NFR-03`)**: `plugins/flow-discuss-design/skills/flow-discuss-design/SKILL.md` is `111` lines with a trigger-only YAML `description`. Heavy Markdown schemas and mode guides load lazily from `references/`: `board-template.md` (`113` lines, Step 2), `greenfield-guide.md` (`49` lines, Step 1 **only** on empty workspaces or explicit standalone app pitches — `0` extra tokens on brownfield/spec-revision runs), and `spec-template.md` (`144` lines, Step 5 export only).
 - **Setup Prerequisites**:
   1. **Plugin Sync**: Install/sync `plugins/flow-discuss-design/` to `~/.gemini/config/plugins/flow-discuss-design/` via `powershell -ExecutionPolicy Bypass -File .\scripts\sync-plugins.ps1 -Direction PushToGlobal`.
   2. **Active Project Workspace (`Step 0` / `REQ-02`)**: Antigravity must have an active project folder open in `<user_information>` (an empty folder is valid for Greenfield Mode). `/flow-discuss-design` halts immediately if no workspace is open and refuses to fall back to temporary or scratch directories.
@@ -34,7 +34,7 @@ Under `SKILL.md` (`Hard Guardrail: Design-Only Boundary` / `NFR-01`), the agent 
 
 ---
 
-## 3. Six-Step Discovery-to-Export Mechanics (`REQ-01`–`REQ-21`)
+## 3. Six-Step Discovery-to-Export Mechanics (`REQ-01`–`REQ-24`)
 
 ```mermaid
 flowchart TD
@@ -51,8 +51,15 @@ flowchart TD
     S4 -->|Export spec now| S5["Step 5: Export docs/specs/<slug>-requirements.md (Immutable IDs)"]
 ```
 
-### Step 1: Automatic Project & Doc Discovery (`REQ-03`, `REQ-04`)
-Before asking any domain question, the agent checks `docs/PROJECT_MAP.md` first (when present) before scanning directories, `docs/specs/*-requirements.md`, or common legacy docs (`SPEC.md`, `DESIGN.md`, `REQUIREMENTS.md`, `docs/*.md`). Populated repositories get a concise read-only architectural scan so questions match existing auth, models, and conventions. Unstructured legacy `.md` files trigger an `ask_question` choice between **Reference Only** and **One-Time Import, Audit & Rebuild** (cross-checking claims against live code and isolating contradictions in `Open Questions`).
+### Step 1: Automatic Project, Doc Discovery & Lazy Greenfield App Mode (`REQ-03`, `REQ-04`, `REQ-22`, `REQ-24`)
+Before asking any domain question, the agent checks `docs/PROJECT_MAP.md` first (when present) before scanning directories, `docs/specs/*-requirements.md`, or common legacy docs (`SPEC.md`, `DESIGN.md`, `REQUIREMENTS.md`, `docs/*.md`). Populated repositories get a concise read-only architectural scan so questions match existing auth, models, and conventions, and **Smart Spec-Target Default (`REQ-22`)** automatically targets unambiguously mapped specs without asking where to store them. Unstructured legacy `.md` files trigger an `ask_question` choice between **Reference Only** and **One-Time Import, Audit & Rebuild** (cross-checking claims against live code and isolating contradictions in `Open Questions`).
+
+When Step 1 detects an empty workspace (**Greenfield App Mode**) or the user explicitly pitches a brand-new standalone app, it lazy-loads **`references/greenfield-guide.md`** (`REQ-24`, `49` lines; never read on brownfield or spec-revision sessions so they pay `0` extra tokens) with five greenfield mechanics:
+1. **Open-First Discovery (Single Gentle Check-In, No Nagging)**: Starts with open-ended, plain-text Socratic questions (zero `ask_question` menus, no automatic Turn-2 cutoff) until the *why* and core shape are clear, asking **once** after 3–4 open turns whether to move to structured cards and never nagging again if the user stays open-ended.
+2. **Short Mid-Session "Play It Back"**: ~150–200 word playback of each newly settled bucket separating **Your Decisions** from agent ***My Call*** proposals (never re-dumping earlier buckets or the full Board; single compact playback in Quick Outline).
+3. **Dedicated 1-Turn "Approaches" Gate**: Compares 2–3 concrete architectural or product approaches with plain-English trade-offs and a recommendation before locking the spec.
+4. **Explicit *My Call* Attribution + Red Flags Table**: Tags agent defaults clearly as ***My Call*** (never blended into user-agreed `REQ-*`) plus a 5-row anti-shortcut table.
+5. **Compact Greenfield Structure Blueprint (Spec Section 2 — Deep Spec / Multi-Module Only)**: Optional ~15-line conceptual Day-0 handoff (Module/Front-Door boundary table, State & Trust topology, and 5–8 dir top-level folder skeleton—never a file-by-file coding plan; omitted in Quick Outline and trivial single-slice utilities).
 
 ### Step 2: Live Requirements Board & Adaptive 2-Pace Discovery (`REQ-09`, `REQ-10`, `REQ-16`, `REQ-17`)
 The agent initializes `requirements-board.md` (`UserFacing: true`, `RequestFeedback: false` during active turns) with seven explicit sections in `references/board-template.md`:
@@ -90,10 +97,11 @@ Requirements are organized into **`Now (Slice 1 — MVP)`**, **`Next (Slice 2)`*
   - *Intentional Exemptions*: Explicitly recorded project overrides (e.g., skipping debug markers on public marketing pages, or Settings opt-in for beta builds), synced into Workspace `GEMINI.md` (Layer 3) upon export.
 - **3C User-Controlled Outside-World Research Gate (`REQ-08`)**: Announces in chat before external domain, math/formula, API, pricing, rate-limit, or licensing lookups and gates `search_web` (directly or via a web-capable `self` subagent—never the offline `research` subagent) via `ask_question`: **Research Now** vs. **Come Back Later** (logged under `Pending Research`).
 
-### Step 4 & Step 5: 10-Category Scan, Pause & Traceable Export (`REQ-11`–`REQ-14`, `REQ-18`, `NFR-02`)
+### Step 4 & Step 5: 10-Category Scan, Slice Sizing, Light-Cycle Off-Ramp & Traceable Export (`REQ-11`–`REQ-14`, `REQ-18`, `REQ-22`, `REQ-23`, `NFR-02`)
 Before proposing readiness, the agent runs the **Active-Slice 10-Category Ambiguity Readiness Scan** strictly on `Now` while leaving `Next` and `Later` intentionally lightweight until reached:
 - **What the Scan Audits on `Now`**: (1) *Scope* boundaries, (2) *Data Model* nullability & types, (3) *UX States* (empty/loading/error), (4) *NFRs* (auth/perf/a11y), (5) *Integrations* & limits, (6) *Edge Cases*, (7) *Constraints* (`Never` / `Never without my yes`), (8) *Terminology* consistency across specs, (9) *Completion Signals* (`Given / When / Then`), and (10) *Vague Adjectives* ("fast", "clean", "easy") converted into measurable criteria.
-- **Readiness Gate & Quiet Pause (`REQ-11`)**: Surfaces only high-impact gaps blocking `Now`, explicitly calls out remaining open, unconfirmed, and pending items in chat, and presents `ask_question`: **`Export spec now`**, **`Resolve open/pending items first`**, or **`More to discuss`** (a quiet plain-chat pause per `plugins/flow-research-resolve/rules/AGENTS.md` emitting `0` cards and making `0` edits until the user replies). Early wrap-up requests are honored immediately at any turn.
+- **Anti-Over-Slicing & Small-Tail Merge (`REQ-22`, `REQ-23`)**: Cohesive single-cycle work (`<= ~10` prod files, no Phase 0 or staged rollout) stays in **`Now (Single Slice)`** without empty `Next`/`Later` buckets. If `Next (Slice 2)` has only `<= 2–3` items (`<= ~3–4` prod files) and combining `Now` + `Next` fits `<= ~15` prod files, Step 4 prompts to **Merge Slice 2 into Slice 1** vs. **Keep Slice 2 separate**.
+- **Readiness Gate, Light-Cycle Off-Ramp & Quiet Pause (`REQ-11`, `REQ-22`)**: Surfaces only high-impact gaps blocking `Now`, explicitly calls out remaining open, unconfirmed, and pending items in chat, and presents `ask_question`: **`Export spec now`**, **`Skip spec file — hand summary straight to /flow-plan (Light Cycle)`** *(offered when Light-Cycle-eligible: `<= ~10` prod files, zero Risk Zones, no Phase 0/schema/external contract, outputting a compact 5–8 line handoff summary without writing a spec file)*, **`Resolve open/pending items first`**, or **`More to discuss`** (a quiet plain-chat pause per `plugins/flow-research-resolve/rules/AGENTS.md` emitting `0` cards and making `0` edits until the user replies). Early wrap-up requests are honored immediately at any turn.
 
 On export, `docs/specs/<slug>-requirements.md` writes the 8-section contract (`spec-template.md`):
 1. *Problem Statement, Goals & Non-Goals* (with 3-line User Profile, `Anti-Goals`, and `Hard Boundaries & Confirmation Gates`)
@@ -216,5 +224,5 @@ Six 2023–2025 primary sources from `docs/research/deep-dive-discuss-design-dos
 `/flow-discuss-design` synthesizes and adapts mechanisms from three upstream sources (zero code copied verbatim; full license metadata recorded in `docs/deep-dive-series-manifest.js`):
 
 - **GitHub Spec Kit** — [`https://github.com/github/spec-kit`](https://github.com/github/spec-kit) (`MIT`): `Now / Next / Later` vertical slicing, inline constrained `Key Entities & Rules`, `[ ]`/`[x]` Given/When/Then acceptance scenarios, and living-spec evolution.
-- **Obra Superpowers** — [`https://github.com/obra/superpowers`](https://github.com/obra/superpowers) (`MIT`): Trigger-only `SKILL.md` frontmatter description, explicit `Anti-Goals`, and clarify-first / anti-sycophancy inquiry rigor.
+- **Obra Superpowers** — [`https://github.com/obra/superpowers`](https://github.com/obra/superpowers) (`MIT`): Trigger-only `SKILL.md` frontmatter description, explicit `Anti-Goals`, clarify-first / anti-sycophancy inquiry rigor, and adapted greenfield brainstorming patterns in `references/greenfield-guide.md` (open-first Socratic discovery, bounded *Play It Back*, 1-turn *Approaches* gate, and *My Call* attribution).
 - **Built, Not Coded** — [`https://builtnotcoded.com/free`](https://builtnotcoded.com/free) (`Reference`): Context-gated Pre-Build Sanity & Blast-Radius filter (`REQ-19`), testable `Never` / `Never without my yes` Hard Boundaries (`REQ-20`), `>5`-item MVP Scope-Triage heuristic, and Zero Silent Product Additions (`REQ-21`).

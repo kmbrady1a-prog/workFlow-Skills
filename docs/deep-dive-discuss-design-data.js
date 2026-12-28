@@ -12,7 +12,7 @@ window.FLOW_DEEP_DIVE_DATA = {
     "cards": [
       {
         "title": "0-Byte Always-On Prefix Footprint",
-        "body": "Ships zero files in rules/. SKILL.md stays at 121 lines with trigger-only frontmatter, loading references/board-template.md (102 lines) in Step 2 and references/spec-template.md (135 lines) only on export (NFR-03)."
+        "body": "Ships zero files in rules/. SKILL.md stays at 111 lines with trigger-only frontmatter, loading references/board-template.md (113 lines) in Step 2, references/greenfield-guide.md (49 lines) only on greenfield apps, and references/spec-template.md (144 lines) only on export (NFR-03)."
       },
       {
         "title": "Hard Design-Only Write Boundary",
@@ -50,6 +50,13 @@ window.FLOW_DEEP_DIVE_DATA = {
         "blindSpot": "Prompt-enforced during discovery; hard runtime enforcement requires translating Never limits into server guards, tests, and /flow-security-audit checks."
       },
       {
+        "tabLabel": "Greenfield App Mode",
+        "tool": "REQ-24 — Lazy references/greenfield-guide.md (49 lines; 0 tokens on brownfield)",
+        "code": "# Trigger: Empty workspace OR explicit brand-new standalone app pitch ONLY\n1. Open-First Discovery: Plain-text Socratic questions (0 ask_question menus)\n   - Single gentle check-in after 3-4 open turns; zero nagging if staying open\n2. Short Play It Back (~150-200 words per newly settled bucket):\n   - Separates Your Decisions vs. My Call; ends with 'What's wrong or missing?'\n3. Dedicated 1-Turn Approaches Gate: 2-3 concrete approaches + trade-offs + pick\n4. My Call Attribution + 5-Row Red Flags Table (no silent REQ-* blending)\n5. Optional Section 2 Greenfield Structure Blueprint (Deep Spec multi-module only):\n   - Module/Front-Door table | State & Trust topology | 5-8 dir folder skeleton",
+        "catches": "Prevents premature option-steering on blank-slate apps and bridges the Day-0 architecture handoff to /flow-plan without adding any token cost to brownfield runs.",
+        "blindSpot": "Omitted in Quick Outline and trivial single-slice utilities; conceptual folder skeletons must never drift into file-by-file coding plans."
+      },
+      {
         "tabLabel": "Spec Revision & Legacy Import",
         "tool": "REQ-04 / REQ-12 / REQ-14 — Immutable IDs & Non-Destructive Archiving",
         "code": "## Traceability Rules (docs/specs/<slug>-requirements.md)\n1. Single-spec: REQ-01 / NFR-01 | Multi-spec: CORE-REQ-01, AUTH-REQ-01\n   (Spec #1 IDs remain immutable if a second spec is added later)\n2. Revising an existing structured spec:\n   - NEVER renumber existing IDs\n   - Removed: - ~~**REQ-04 — Legacy Export**~~ *(Deprecated / Superseded on 2026-12-17)*\n   - Added: Scan whole file (incl. deprecated) -> next unused sequential number\n   - Section 7: Copy Open Questions, Unconfirmed Assumptions & Pending Research verbatim\n3. Legacy .md Import Gate (ask_question):\n   - Discovery: Reference Only vs. One-Time Import, Audit & Rebuild (vs. live code)\n   - Post-Export: Move to docs/specs/archive/ | Add pointer banner | Leave untouched",
@@ -80,8 +87,8 @@ window.FLOW_DEEP_DIVE_DATA = {
             "detail": "Halts immediately if no active project folder is open in <user_information>; refuses temp/scratch fallbacks."
           },
           {
-            "lead": "Step 1 Discovery (REQ-03 / REQ-04)",
-            "detail": "Checks docs/PROJECT_MAP.md first, scans codebase/specs read-only (offline research subagent ok), and gates legacy .md import vs. reference."
+            "lead": "Step 1 Discovery & Lazy Greenfield (REQ-03 / REQ-04 / REQ-22 / REQ-24)",
+            "detail": "Checks docs/PROJECT_MAP.md first, auto-targets clearly mapped specs, gates legacy .md import, and lazy-loads references/greenfield-guide.md (49 lines) only on empty folders or standalone app pitches."
           },
           {
             "lead": "Step 2 Board & Pace (REQ-09 / REQ-16)",
@@ -92,8 +99,8 @@ window.FLOW_DEEP_DIVE_DATA = {
             "detail": "1-4 ask_question cards (1 when foundational) + neutral UX framing + tagged Stewarded Best Practices + 3-layer AGENTS.md review + Research Now/Later gate."
           },
           {
-            "lead": "Step 4 Readiness & Quiet Pause (REQ-11 / REQ-18)",
-            "detail": "10-category scan on Now slice, open-item callout, Export/Resolve/More-to-discuss gate (0 cards, 0 edits on pause), plus instant early wrap-up."
+            "lead": "Step 4 Readiness, Slice Merge & Off-Ramp (REQ-11 / REQ-18 / REQ-22 / REQ-23)",
+            "detail": "10-category scan on Now slice, small-tail Slice 2 merge prompt, Export / Skip-Spec Light Cycle / Resolve / More-to-discuss gate (0 cards, 0 edits on pause), plus instant early wrap-up."
           },
           {
             "lead": "Step 5 Export (REQ-12..REQ-14)",
@@ -107,7 +114,7 @@ window.FLOW_DEEP_DIVE_DATA = {
         "items": [
           {
             "lead": "Plugin Files (0 rules/)",
-            "detail": "plugin.json (v0.3.0, 3 starter prompts), SKILL.md (121 lines), board-template.md (102 lines), spec-template.md (135 lines)."
+            "detail": "plugin.json (v0.3.0, 3 starter prompts), SKILL.md (111 lines), board-template.md (113 lines), greenfield-guide.md (49 lines, lazy), spec-template.md (144 lines)."
           },
           {
             "lead": "Global Sync Command",
@@ -338,7 +345,7 @@ window.FLOW_DEEP_DIVE_DATA = {
       "name": "Obra Superpowers",
       "url": "https://github.com/obra/superpowers",
       "license": "MIT",
-      "mechanisms": "Trigger-only SKILL.md frontmatter description, explicit Anti-Goals, and clarify-first / anti-sycophancy inquiry rigor."
+      "mechanisms": "Trigger-only SKILL.md frontmatter description, explicit Anti-Goals, clarify-first / anti-sycophancy inquiry rigor, and adapted greenfield brainstorming patterns (open-first discovery, Play It Back, 1-turn Approaches gate, My-Call attribution)."
     },
     {
       "name": "Built, Not Coded",
